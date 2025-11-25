@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { TasksColumn } from "@/components/dashboard/TasksColumn";
 import { GoalsColumn } from "@/components/dashboard/GoalsColumn";
 import { AchievementsColumn } from "@/components/dashboard/AchievementsColumn";
@@ -6,6 +7,8 @@ import { FinanceColumn } from "@/components/dashboard/FinanceColumn";
 import { LevelUpModal } from "@/components/dashboard/LevelUpModal";
 import { useToast } from "@/hooks/use-toast";
 import { soundManager } from "@/lib/sounds";
+import { Button } from "@/components/ui/button";
+import { BarChart3 } from "lucide-react";
 
 export interface Task {
   id: string;
@@ -40,6 +43,7 @@ export interface Transaction {
 }
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const { toast } = useToast();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
@@ -121,13 +125,28 @@ const Dashboard = () => {
     }
   };
 
+  const handleViewStats = () => {
+    soundManager.playClick();
+    navigate("/statistics");
+  };
+
   return (
     <div className="min-h-screen bg-background p-4 md:p-6">
       {/* Header */}
-      <div className="mb-6 text-center">
-        <h1 className="text-4xl md:text-5xl font-bold text-primary text-glow-primary mb-2 animate-fade-in">
-          SOLO LEVELING
-        </h1>
+      <div className="mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <h1 className="text-4xl md:text-5xl font-bold text-primary text-glow-primary animate-fade-in">
+            SOLO LEVELING
+          </h1>
+          <Button
+            onClick={handleViewStats}
+            variant="outline"
+            className="border-primary/30 text-primary hover:bg-primary/10 glow-primary"
+          >
+            <BarChart3 className="w-4 h-4 mr-2" />
+            Statistics
+          </Button>
+        </div>
         <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
           <span>Level {level}</span>
           <div className="w-64 h-2 bg-muted rounded-full overflow-hidden border border-primary/30">
