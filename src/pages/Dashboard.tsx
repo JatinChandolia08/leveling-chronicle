@@ -5,6 +5,7 @@ import { AchievementsColumn } from "@/components/dashboard/AchievementsColumn";
 import { FinanceColumn } from "@/components/dashboard/FinanceColumn";
 import { LevelUpModal } from "@/components/dashboard/LevelUpModal";
 import { useToast } from "@/hooks/use-toast";
+import { soundManager } from "@/lib/sounds";
 
 export interface Task {
   id: string;
@@ -89,6 +90,7 @@ const Dashboard = () => {
       newExp = newExp - expToNextLevel;
       newLevel = level + 1;
       setShowLevelUp(true);
+      soundManager.playLevelUp();
       
       toast({
         title: "⚡ LEVEL UP!",
@@ -106,6 +108,7 @@ const Dashboard = () => {
         task.id === taskId ? { ...task, completed: true } : task
       )
     );
+    soundManager.playTaskComplete();
     addExp(1);
     setTasksCompleted((prev) => prev + 1);
 

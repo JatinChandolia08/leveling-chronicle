@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Zap, Target } from "lucide-react";
+import { soundManager } from "@/lib/sounds";
 
 const Index = () => {
   const navigate = useNavigate();
   const [isAnimating, setIsAnimating] = useState(false);
 
   const handleStart = () => {
+    soundManager.playClick();
     setIsAnimating(true);
     setTimeout(() => {
       navigate("/dashboard");

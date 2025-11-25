@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Coins, TrendingUp, TrendingDown, Plus } from "lucide-react";
 import { Transaction } from "@/pages/Dashboard";
+import { soundManager } from "@/lib/sounds";
 import {
   Dialog,
   DialogContent,
@@ -55,6 +56,7 @@ export const FinanceColumn = ({
         description: "",
       });
       setIsDialogOpen(false);
+      soundManager.playTransaction();
     }
   };
 

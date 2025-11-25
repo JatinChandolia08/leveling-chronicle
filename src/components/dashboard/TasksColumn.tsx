@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar } from "@/components/ui/calendar";
 import { Plus, Calendar as CalendarIcon, Trash2 } from "lucide-react";
 import { Task } from "@/pages/Dashboard";
+import { soundManager } from "@/lib/sounds";
 
 interface TasksColumnProps {
   tasks: Task[];
@@ -31,6 +32,7 @@ export const TasksColumn = ({
       };
       setTasks([...tasks, task]);
       setNewTask("");
+      soundManager.playClick();
     }
   };
 
