@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Plus, Sprout, Target } from "lucide-react";
 import { Goal } from "@/pages/Dashboard";
+import { soundManager } from "@/lib/sounds";
 import {
   Dialog,
   DialogContent,
@@ -48,10 +49,19 @@ export const GoalsColumn = ({ goals, setGoals }: GoalsColumnProps) => {
       setGoals([...goals, goal]);
       setNewGoal({ title: "", description: "", category: "short" });
       setIsDialogOpen(false);
+      soundManager.playClick();
     }
   };
 
   const updateProgress = (goalId: string, progress: number) => {
+    const oldGoal = goals.find((g) => g.id === goalId);
+    const newProgress = progress;
+    
+    // Play sound if progress increased
+    if (oldGoal && newProgress > oldGoal.progress) {
+      soundManager.playGoalProgress();
+    }
+    
     setGoals(
       goals.map((goal) => (goal.id === goalId ? { ...goal, progress } : goal))
     );
