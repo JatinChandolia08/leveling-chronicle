@@ -8,8 +8,9 @@ import { LevelUpModal } from "@/components/dashboard/LevelUpModal";
 import { useToast } from "@/hooks/use-toast";
 import { soundManager } from "@/lib/sounds";
 import { Button } from "@/components/ui/button";
-import { BarChart3, BookOpen, Quote } from "lucide-react";
+import { BarChart3, BookOpen, Quote, Flame } from "lucide-react";
 import { getDailyQuote } from "@/lib/quotes";
+import { startOfDay, differenceInDays } from "date-fns";
 
 export interface Task {
   id: string;
@@ -43,6 +44,22 @@ export interface Transaction {
   date: Date;
 }
 
+export interface StreakData {
+  currentStreak: number;
+  longestStreak: number;
+  lastCompletionDate: string | null;
+  todayCompleted: boolean;
+}
+
+const STREAK_MILESTONES = [
+  { days: 3, bonus: 5, title: "3-Day Streak!" },
+  { days: 7, bonus: 10, title: "Week Warrior!" },
+  { days: 14, bonus: 20, title: "Two Week Champion!" },
+  { days: 30, bonus: 50, title: "Monthly Master!" },
+  { days: 60, bonus: 100, title: "Legendary Hunter!" },
+  { days: 100, bonus: 200, title: "Mythic Status!" },
+];
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -55,6 +72,12 @@ const Dashboard = () => {
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [tasksCompleted, setTasksCompleted] = useState(0);
   const [quote] = useState(getDailyQuote());
+  const [streak, setStreak] = useState<StreakData>({
+    currentStreak: 0,
+    longestStreak: 0,
+    lastCompletionDate: null,
+    todayCompleted: false,
+  });
 
   const expToNextLevel = 20;
   const maxLevel = 100;
@@ -70,6 +93,40 @@ const Dashboard = () => {
       setLevel(data.level || 1);
       setExp(data.exp || 0);
       setTasksCompleted(data.tasksCompleted || 0);
+      
+      // Load streak data and check if streak is still valid
+      if (data.streak) {
+        const loadedStreak = data.streak as StreakData;
+        const today = startOfDay(new Date());
+        const lastCompletion = loadedStreak.lastCompletionDate 
+          ? startOfDay(new Date(loadedStreak.lastCompletionDate))
+          : null;
+        
+        if (lastCompletion) {
+          const daysDiff = differenceInDays(today, lastCompletion);
+          
+          if (daysDiff === 0) {
+            // Same day - keep streak as is
+            setStreak(loadedStreak);
+          } else if (daysDiff === 1) {
+            // Yesterday - streak continues but not completed today
+            setStreak({
+              ...loadedStreak,
+              todayCompleted: false,
+            });
+          } else {
+            // Streak broken
+            setStreak({
+              currentStreak: 0,
+              longestStreak: loadedStreak.longestStreak,
+              lastCompletionDate: null,
+              todayCompleted: false,
+            });
+          }
+        } else {
+          setStreak(loadedStreak);
+        }
+      }
     }
   }, []);
 
@@ -82,17 +139,18 @@ const Dashboard = () => {
       level,
       exp,
       tasksCompleted,
+      streak,
     };
     localStorage.setItem("soloLevelingData", JSON.stringify(data));
-  }, [tasks, goals, achievements, transactions, level, exp, tasksCompleted]);
+  }, [tasks, goals, achievements, transactions, level, exp, tasksCompleted, streak]);
 
   const addExp = (amount: number) => {
     let newExp = exp + amount;
     let newLevel = level;
 
-    if (newExp >= expToNextLevel && level < maxLevel) {
+    while (newExp >= expToNextLevel && newLevel < maxLevel) {
       newExp = newExp - expToNextLevel;
-      newLevel = level + 1;
+      newLevel = newLevel + 1;
       setShowLevelUp(true);
       soundManager.playLevelUp();
       
@@ -126,6 +184,39 @@ const Dashboard = () => {
     setLevel(newLevel);
   };
 
+  const updateStreak = () => {
+    const today = startOfDay(new Date()).toISOString();
+    
+    // If already completed today, don't update streak
+    if (streak.todayCompleted) return;
+
+    const newStreak = streak.currentStreak + 1;
+    const newLongestStreak = Math.max(newStreak, streak.longestStreak);
+
+    // Check for milestone bonuses
+    const milestone = STREAK_MILESTONES.find(m => m.days === newStreak);
+    if (milestone) {
+      soundManager.playLevelUp();
+      addExp(milestone.bonus);
+      toast({
+        title: `🔥 ${milestone.title}`,
+        description: `${newStreak} day streak! +${milestone.bonus} bonus EXP awarded!`,
+      });
+    } else if (newStreak > 1) {
+      toast({
+        title: "🔥 Streak Extended!",
+        description: `${newStreak} day streak! Keep the fire burning, Hunter!`,
+      });
+    }
+
+    setStreak({
+      currentStreak: newStreak,
+      longestStreak: newLongestStreak,
+      lastCompletionDate: today,
+      todayCompleted: true,
+    });
+  };
+
   const toggleTask = (taskId: string) => {
     const task = tasks.find((t) => t.id === taskId);
     if (!task) return;
@@ -139,6 +230,9 @@ const Dashboard = () => {
       soundManager.playTaskComplete();
       addExp(1);
       setTasksCompleted((prev) => prev + 1);
+      
+      // Update streak on first task completion of the day
+      updateStreak();
 
       if ((tasksCompleted + 1) % 10 === 0) {
         toast({
@@ -213,6 +307,22 @@ const Dashboard = () => {
           </div>
         </div>
 
+        {/* Streak Banner */}
+        {streak.currentStreak > 0 && (
+          <div className="mb-4 p-3 rounded-lg bg-gradient-to-r from-orange-500/20 to-red-500/20 border border-orange-500/30 animate-slide-up flex items-center justify-center gap-3">
+            <Flame className={`w-6 h-6 text-orange-500 ${streak.currentStreak >= 7 ? 'animate-glow' : ''}`} />
+            <span className="text-lg font-bold text-orange-500">
+              {streak.currentStreak} Day Streak!
+            </span>
+            {streak.todayCompleted && (
+              <span className="text-xs px-2 py-1 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                ✓ Today
+              </span>
+            )}
+            <Flame className={`w-6 h-6 text-orange-500 ${streak.currentStreak >= 7 ? 'animate-glow' : ''}`} />
+          </div>
+        )}
+
         {/* Daily Quote Banner */}
         <div className="mb-4 p-4 rounded-lg bg-gradient-gold border border-gold/30 animate-slide-up flex items-center gap-3">
           <Quote className="w-5 h-5 text-gold shrink-0" />
@@ -250,6 +360,7 @@ const Dashboard = () => {
           level={level}
           exp={exp}
           tasksCompleted={tasksCompleted}
+          streak={streak}
         />
         <FinanceColumn
           transactions={transactions}
