@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, TrendingUp, Target, Coins, Zap } from "lucide-react";
+import { ArrowLeft, TrendingUp, Target, Coins, Zap, Download, FileJson, FileSpreadsheet } from "lucide-react";
 import { soundManager } from "@/lib/sounds";
+import { exportToJSON, exportToCSV } from "@/lib/export";
 import {
   LineChart,
   Line,
@@ -150,6 +151,16 @@ const Statistics = () => {
     navigate("/dashboard");
   };
 
+  const handleExportJSON = () => {
+    soundManager.playClick();
+    exportToJSON(data!);
+  };
+
+  const handleExportCSV = () => {
+    soundManager.playClick();
+    exportToCSV(data!);
+  };
+
   if (!data) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -170,10 +181,32 @@ const Statistics = () => {
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Dashboard
         </Button>
-        <h1 className="text-4xl md:text-5xl font-bold text-primary text-glow-primary mb-2 animate-fade-in">
-          HUNTER STATISTICS
-        </h1>
-        <p className="text-muted-foreground">Your journey at a glance</p>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold text-primary text-glow-primary mb-2 animate-fade-in">
+              HUNTER STATISTICS
+            </h1>
+            <p className="text-muted-foreground">Your journey at a glance</p>
+          </div>
+          <div className="flex gap-2 animate-fade-in">
+            <Button
+              onClick={handleExportJSON}
+              variant="outline"
+              className="border-primary/30 text-primary hover:bg-primary/10"
+            >
+              <FileJson className="w-4 h-4 mr-2" />
+              Export JSON
+            </Button>
+            <Button
+              onClick={handleExportCSV}
+              variant="outline"
+              className="border-secondary/30 text-secondary hover:bg-secondary/10"
+            >
+              <FileSpreadsheet className="w-4 h-4 mr-2" />
+              Export CSV
+            </Button>
+          </div>
+        </div>
       </div>
 
       {/* Summary Cards */}
