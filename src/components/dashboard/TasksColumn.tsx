@@ -4,26 +4,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar } from "@/components/ui/calendar";
-import { Plus, Calendar as CalendarIcon, Trash2 } from "lucide-react";
+import { Plus, Calendar as CalendarIcon, Trash2, Undo2 } from "lucide-react";
 import { Task } from "@/pages/Dashboard";
 import { soundManager } from "@/lib/sounds";
 
 interface TasksColumnProps {
   tasks: Task[];
   setTasks: (tasks: Task[]) => void;
-  onCompleteTask: (taskId: string) => void;
+  onToggleTask: (taskId: string) => void;
 }
 
 export const TasksColumn = ({
   tasks,
   setTasks,
-  onCompleteTask,
+  onToggleTask,
 }: TasksColumnProps) => {
   const [newTask, setNewTask] = useState("");
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
 
   const addTask = () => {
     if (newTask.trim()) {
+      soundManager.playClick();
       const task: Task = {
         id: Date.now().toString(),
         text: newTask,
@@ -32,11 +33,11 @@ export const TasksColumn = ({
       };
       setTasks([...tasks, task]);
       setNewTask("");
-      soundManager.playClick();
     }
   };
 
   const deleteTask = (taskId: string) => {
+    soundManager.playClick();
     setTasks(tasks.filter((task) => task.id !== taskId));
   };
 
@@ -46,11 +47,11 @@ export const TasksColumn = ({
   );
 
   return (
-    <Card className="p-6 bg-card border-glow-secondary animate-slide-up">
+    <Card className="p-6 bg-card border-glow-secondary animate-slide-up hover:border-secondary/50 transition-all">
       <div className="flex items-center gap-2 mb-4">
-        <CalendarIcon className="w-5 h-5 text-secondary" />
+        <CalendarIcon className="w-5 h-5 text-secondary animate-glow" />
         <h2 className="text-xl font-bold text-secondary text-glow-secondary">
-          Daily Tasks
+          Daily Quests
         </h2>
       </div>
 
@@ -60,13 +61,13 @@ export const TasksColumn = ({
           value={newTask}
           onChange={(e) => setNewTask(e.target.value)}
           onKeyPress={(e) => e.key === "Enter" && addTask()}
-          placeholder="New task..."
-          className="bg-muted border-secondary/30"
+          placeholder="New quest..."
+          className="bg-muted border-secondary/30 focus:border-secondary transition-all"
         />
         <Button
           onClick={addTask}
           size="icon"
-          className="bg-secondary hover:bg-secondary/80 glow-secondary"
+          className="bg-secondary hover:bg-secondary/80 glow-secondary transition-all hover:scale-110"
         >
           <Plus className="w-4 h-4" />
         </Button>
@@ -74,22 +75,23 @@ export const TasksColumn = ({
 
       {/* Task List */}
       <div className="space-y-2 mb-4 max-h-60 overflow-y-auto">
-        {todayTasks.map((task) => (
+        {todayTasks.map((task, index) => (
           <div
             key={task.id}
-            className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${
+            className={`flex items-center gap-3 p-3 rounded-lg border transition-all hover:scale-[1.02] ${
               task.completed
                 ? "bg-muted/50 border-muted"
-                : "bg-gradient-secondary border-secondary/30"
+                : "bg-gradient-secondary border-secondary/30 hover:border-secondary/50"
             }`}
+            style={{ animationDelay: `${index * 50}ms` }}
           >
             <Checkbox
               checked={task.completed}
-              onCheckedChange={() => !task.completed && onCompleteTask(task.id)}
-              className="border-secondary"
+              onCheckedChange={() => onToggleTask(task.id)}
+              className="border-secondary data-[state=checked]:bg-secondary data-[state=checked]:border-secondary transition-all"
             />
             <span
-              className={`flex-1 ${
+              className={`flex-1 transition-all ${
                 task.completed
                   ? "line-through text-muted-foreground"
                   : "text-foreground"
@@ -97,19 +99,30 @@ export const TasksColumn = ({
             >
               {task.text}
             </span>
+            {task.completed && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onToggleTask(task.id)}
+                className="h-8 w-8 text-muted-foreground hover:text-secondary hover:bg-secondary/10 transition-all"
+                title="Undo completion (-1 EXP)"
+              >
+                <Undo2 className="w-4 h-4" />
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"
               onClick={() => deleteTask(task.id)}
-              className="h-8 w-8 text-destructive hover:bg-destructive/10"
+              className="h-8 w-8 text-destructive hover:bg-destructive/10 transition-all hover:scale-110"
             >
               <Trash2 className="w-4 h-4" />
             </Button>
           </div>
         ))}
         {todayTasks.length === 0 && (
-          <p className="text-center text-muted-foreground py-8">
-            No tasks for today. Add one above!
+          <p className="text-center text-muted-foreground py-8 animate-fade-in">
+            No quests for today. Add one above!
           </p>
         )}
       </div>

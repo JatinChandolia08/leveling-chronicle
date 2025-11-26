@@ -8,7 +8,8 @@ import { LevelUpModal } from "@/components/dashboard/LevelUpModal";
 import { useToast } from "@/hooks/use-toast";
 import { soundManager } from "@/lib/sounds";
 import { Button } from "@/components/ui/button";
-import { BarChart3 } from "lucide-react";
+import { BarChart3, BookOpen, Quote } from "lucide-react";
+import { getDailyQuote } from "@/lib/quotes";
 
 export interface Task {
   id: string;
@@ -53,12 +54,12 @@ const Dashboard = () => {
   const [exp, setExp] = useState(0);
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [tasksCompleted, setTasksCompleted] = useState(0);
+  const [quote] = useState(getDailyQuote());
 
   const expToNextLevel = 20;
   const maxLevel = 100;
 
   useEffect(() => {
-    // Load data from localStorage
     const savedData = localStorage.getItem("soloLevelingData");
     if (savedData) {
       const data = JSON.parse(savedData);
@@ -73,7 +74,6 @@ const Dashboard = () => {
   }, []);
 
   useEffect(() => {
-    // Save data to localStorage
     const data = {
       tasks,
       goals,
@@ -106,21 +106,59 @@ const Dashboard = () => {
     setLevel(newLevel);
   };
 
-  const completeTask = (taskId: string) => {
-    setTasks(
-      tasks.map((task) =>
-        task.id === taskId ? { ...task, completed: true } : task
-      )
-    );
-    soundManager.playTaskComplete();
-    addExp(1);
-    setTasksCompleted((prev) => prev + 1);
+  const removeExp = (amount: number) => {
+    let newExp = exp - amount;
+    let newLevel = level;
 
-    // Check if bot should give a harder challenge (every 10 tasks)
-    if ((tasksCompleted + 1) % 10 === 0) {
+    if (newExp < 0 && level > 1) {
+      newLevel = level - 1;
+      newExp = expToNextLevel + newExp;
+      
       toast({
-        title: "🤖 Bot Challenge",
-        description: "Hunter, you're getting stronger! Ready for a harder quest?",
+        title: "📉 Level Down",
+        description: `You've dropped to Level ${newLevel}. Stay focused, Hunter!`,
+      });
+    } else if (newExp < 0) {
+      newExp = 0;
+    }
+
+    setExp(newExp);
+    setLevel(newLevel);
+  };
+
+  const toggleTask = (taskId: string) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (!task) return;
+
+    if (!task.completed) {
+      setTasks(
+        tasks.map((t) =>
+          t.id === taskId ? { ...t, completed: true } : t
+        )
+      );
+      soundManager.playTaskComplete();
+      addExp(1);
+      setTasksCompleted((prev) => prev + 1);
+
+      if ((tasksCompleted + 1) % 10 === 0) {
+        toast({
+          title: "🤖 Bot Challenge",
+          description: "Hunter, you're getting stronger! Ready for a harder quest?",
+        });
+      }
+    } else {
+      setTasks(
+        tasks.map((t) =>
+          t.id === taskId ? { ...t, completed: false } : t
+        )
+      );
+      soundManager.playClick();
+      removeExp(1);
+      setTasksCompleted((prev) => Math.max(0, prev - 1));
+      
+      toast({
+        title: "↩️ Task Undone",
+        description: "-1 EXP. The quest continues, Hunter.",
       });
     }
   };
@@ -130,30 +168,68 @@ const Dashboard = () => {
     navigate("/statistics");
   };
 
+  const handleViewJournal = () => {
+    soundManager.playClick();
+    navigate("/journal");
+  };
+
   return (
-    <div className="min-h-screen bg-background p-4 md:p-6">
+    <div className="min-h-screen bg-background p-4 md:p-6 relative overflow-hidden">
+      {/* Animated Background Particles */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-20 left-20 w-2 h-2 bg-primary/30 rounded-full animate-float" />
+        <div className="absolute top-40 right-32 w-3 h-3 bg-secondary/30 rounded-full animate-float [animation-delay:0.5s]" />
+        <div className="absolute bottom-32 left-40 w-2 h-2 bg-accent/30 rounded-full animate-float [animation-delay:1s]" />
+        <div className="absolute bottom-20 right-20 w-3 h-3 bg-gold/30 rounded-full animate-float [animation-delay:1.5s]" />
+        <div className="absolute top-1/2 left-1/4 w-2 h-2 bg-primary/20 rounded-full animate-float [animation-delay:2s]" />
+        <div className="absolute top-1/3 right-1/4 w-2 h-2 bg-secondary/20 rounded-full animate-float [animation-delay:2.5s]" />
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl animate-glow-pulse" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/5 rounded-full blur-3xl animate-glow-pulse [animation-delay:1s]" />
+      </div>
+
       {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center justify-between mb-4">
+      <div className="relative z-10 mb-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
           <h1 className="text-4xl md:text-5xl font-bold text-primary text-glow-primary animate-fade-in">
             SOLO LEVELING
           </h1>
-          <Button
-            onClick={handleViewStats}
-            variant="outline"
-            className="border-primary/30 text-primary hover:bg-primary/10 glow-primary"
-          >
-            <BarChart3 className="w-4 h-4 mr-2" />
-            Statistics
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              onClick={handleViewJournal}
+              variant="outline"
+              className="border-gold/30 text-gold hover:bg-gold/10 glow-gold transition-all hover:scale-105"
+            >
+              <BookOpen className="w-4 h-4 mr-2" />
+              Journal
+            </Button>
+            <Button
+              onClick={handleViewStats}
+              variant="outline"
+              className="border-primary/30 text-primary hover:bg-primary/10 glow-primary transition-all hover:scale-105"
+            >
+              <BarChart3 className="w-4 h-4 mr-2" />
+              Statistics
+            </Button>
+          </div>
         </div>
+
+        {/* Daily Quote Banner */}
+        <div className="mb-4 p-4 rounded-lg bg-gradient-gold border border-gold/30 animate-slide-up flex items-center gap-3">
+          <Quote className="w-5 h-5 text-gold shrink-0" />
+          <p className="text-sm text-foreground italic flex-1">
+            "{quote.quote}" <span className="text-gold">— {quote.character}</span>
+          </p>
+        </div>
+
+        {/* Level Progress */}
         <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
-          <span>Level {level}</span>
-          <div className="w-64 h-2 bg-muted rounded-full overflow-hidden border border-primary/30">
+          <span className="text-primary font-bold animate-glow-pulse">Level {level}</span>
+          <div className="w-64 h-3 bg-muted rounded-full overflow-hidden border border-primary/30 relative">
             <div
               className="h-full bg-gradient-to-r from-primary to-secondary transition-all duration-500 glow-primary"
               style={{ width: `${(exp / expToNextLevel) * 100}%` }}
             />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer" />
           </div>
           <span>
             {exp}/{expToNextLevel} EXP
@@ -162,11 +238,11 @@ const Dashboard = () => {
       </div>
 
       {/* 4 Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
         <TasksColumn
           tasks={tasks}
           setTasks={setTasks}
-          onCompleteTask={completeTask}
+          onToggleTask={toggleTask}
         />
         <GoalsColumn goals={goals} setGoals={setGoals} />
         <AchievementsColumn
