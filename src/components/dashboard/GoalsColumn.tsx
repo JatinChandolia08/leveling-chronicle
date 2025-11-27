@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { Plus, Sprout, Target } from "lucide-react";
+import { Plus, Sprout, Target, TreePine, Leaf, Mountain } from "lucide-react";
 import { Goal } from "@/pages/Dashboard";
 import { soundManager } from "@/lib/sounds";
 import {
@@ -57,7 +57,6 @@ export const GoalsColumn = ({ goals, setGoals }: GoalsColumnProps) => {
     const oldGoal = goals.find((g) => g.id === goalId);
     const newProgress = progress;
     
-    // Play sound if progress increased
     if (oldGoal && newProgress > oldGoal.progress) {
       soundManager.playGoalProgress();
     }
@@ -67,120 +66,148 @@ export const GoalsColumn = ({ goals, setGoals }: GoalsColumnProps) => {
     );
   };
 
-  const quotes = [
-    "The only way to do great work is to love what you do.",
-    "Growth is never by mere chance; it is the result of forces working together.",
-    "Don't watch the clock; do what it does. Keep going.",
-  ];
+  const deleteGoal = (goalId: string) => {
+    soundManager.playClick();
+    setGoals(goals.filter((goal) => goal.id !== goalId));
+  };
 
-  const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+  const getProgressIcon = (progress: number) => {
+    if (progress >= 100) return <TreePine className="w-4 h-4 text-accent" />;
+    if (progress >= 50) return <Sprout className="w-4 h-4 text-accent" />;
+    return <Leaf className="w-4 h-4 text-accent/60" />;
+  };
 
   return (
-    <Card className="p-6 bg-card border-glow-accent animate-slide-up [animation-delay:100ms]">
-      <div className="flex items-center gap-2 mb-4">
-        <Sprout className="w-5 h-5 text-accent" />
-        <h2 className="text-xl font-bold text-accent text-glow-accent">
-          Growth Garden
-        </h2>
-      </div>
-
-      {/* Quote */}
-      <div className="mb-4 p-3 rounded-lg bg-gradient-accent border border-accent/30">
-        <p className="text-sm text-accent-foreground italic">"{randomQuote}"</p>
+    <Card className="p-6 bg-card border-accent/40 animate-slide-up [animation-delay:100ms] card-anime">
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-4">
+        <div className="relative">
+          <Mountain className="w-7 h-7 text-accent" />
+          <div className="absolute -inset-1 bg-accent/20 rounded-full blur-md -z-10" />
+        </div>
+        <div>
+          <h2 className="font-game text-xl font-bold text-accent text-glow-accent tracking-wide">
+            SKILL TREE
+          </h2>
+          <p className="font-ui text-xs text-muted-foreground">
+            {goals.filter(g => g.progress >= 100).length}/{goals.length} mastered
+          </p>
+        </div>
       </div>
 
       {/* Add Goal Button */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogTrigger asChild>
-          <Button className="w-full mb-4 bg-accent hover:bg-accent/80 glow-accent">
-            <Plus className="w-4 h-4 mr-2" />
-            Plant New Goal
+          <Button className="w-full mb-4 font-ui bg-accent hover:bg-accent/80 glow-accent group">
+            <Plus className="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform" />
+            New Skill
           </Button>
         </DialogTrigger>
-        <DialogContent className="bg-card border-accent/30">
+        <DialogContent className="bg-card border-accent/40 card-anime">
           <DialogHeader>
-            <DialogTitle className="text-accent">Plant a New Goal</DialogTitle>
+            <DialogTitle className="font-game text-accent text-glow-accent">UNLOCK NEW SKILL</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Title</Label>
+              <Label className="font-ui">Skill Name</Label>
               <Input
                 value={newGoal.title}
                 onChange={(e) =>
                   setNewGoal({ ...newGoal, title: e.target.value })
                 }
-                placeholder="Goal title..."
-                className="bg-muted border-accent/30"
+                placeholder="e.g., Learn Japanese"
+                className="font-ui bg-muted/50 border-accent/30 focus:border-accent"
               />
             </div>
             <div>
-              <Label>Description</Label>
+              <Label className="font-ui">Description</Label>
               <Textarea
                 value={newGoal.description}
                 onChange={(e) =>
                   setNewGoal({ ...newGoal, description: e.target.value })
                 }
-                placeholder="Describe your goal..."
-                className="bg-muted border-accent/30"
+                placeholder="Describe your skill goal..."
+                className="font-ui bg-muted/50 border-accent/30 focus:border-accent"
               />
             </div>
             <div>
-              <Label>Category</Label>
+              <Label className="font-ui">Difficulty</Label>
               <Select
                 value={newGoal.category}
                 onValueChange={(value: "short" | "long") =>
                   setNewGoal({ ...newGoal, category: value })
                 }
               >
-                <SelectTrigger className="bg-muted border-accent/30">
+                <SelectTrigger className="font-ui bg-muted/50 border-accent/30">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="short">Short-term</SelectItem>
-                  <SelectItem value="long">Long-term</SelectItem>
+                  <SelectItem value="short">⚡ Quick Skill (Short-term)</SelectItem>
+                  <SelectItem value="long">🏔️ Epic Skill (Long-term)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <Button
               onClick={addGoal}
-              className="w-full bg-accent hover:bg-accent/80"
+              className="w-full font-ui bg-accent hover:bg-accent/80 glow-accent"
             >
-              Add Goal
+              Unlock Skill
             </Button>
           </div>
         </DialogContent>
       </Dialog>
 
       {/* Goals List */}
-      <div className="space-y-4 max-h-[500px] overflow-y-auto">
-        {goals.map((goal) => (
+      <div className="space-y-4 max-h-[500px] overflow-y-auto pr-1">
+        {goals.map((goal, index) => (
           <div
             key={goal.id}
-            className="p-4 rounded-lg bg-gradient-accent border border-accent/30 space-y-2"
+            className="quest-item p-4 rounded-lg bg-gradient-accent border border-accent/30 space-y-3 group"
+            style={{ animationDelay: `${index * 50}ms` }}
           >
             <div className="flex items-start justify-between">
               <div className="flex-1">
-                <h3 className="font-semibold text-accent-foreground flex items-center gap-2">
-                  <Target className="w-4 h-4" />
+                <h3 className="font-ui font-semibold text-foreground flex items-center gap-2">
+                  {getProgressIcon(goal.progress)}
                   {goal.title}
+                  {goal.progress >= 100 && (
+                    <span className="font-game text-xs px-2 py-0.5 rounded bg-accent/20 text-accent border border-accent/30 animate-glow-pulse">
+                      MASTERED
+                    </span>
+                  )}
                 </h3>
                 {goal.description && (
-                  <p className="text-sm text-muted-foreground mt-1">
+                  <p className="font-ui text-sm text-muted-foreground mt-1">
                     {goal.description}
                   </p>
                 )}
               </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => deleteGoal(goal.id)}
+                className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-destructive/50 hover:text-destructive hover:bg-destructive/10"
+              >
+                ×
+              </Button>
             </div>
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">
-                  {goal.category === "short" ? "Short-term" : "Long-term"}
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs font-ui">
+                <span className="text-muted-foreground flex items-center gap-1">
+                  {goal.category === "short" ? "⚡" : "🏔️"}
+                  {goal.category === "short" ? "Quick" : "Epic"}
                 </span>
-                <span className="text-accent-foreground font-semibold">
+                <span className={`font-game font-bold ${goal.progress >= 100 ? 'text-accent text-glow-accent' : 'text-foreground'}`}>
                   {goal.progress}%
                 </span>
               </div>
-              <Progress value={goal.progress} className="h-2" />
+              <div className="relative">
+                <Progress value={goal.progress} className="h-3 bg-muted" />
+                <div 
+                  className="absolute top-0 left-0 h-3 rounded-full bg-gradient-to-r from-accent to-accent/70 transition-all duration-500"
+                  style={{ width: `${goal.progress}%` }}
+                />
+              </div>
               <Input
                 type="range"
                 min="0"
@@ -189,15 +216,21 @@ export const GoalsColumn = ({ goals, setGoals }: GoalsColumnProps) => {
                 onChange={(e) =>
                   updateProgress(goal.id, parseInt(e.target.value))
                 }
-                className="w-full h-2 cursor-pointer"
+                className="w-full h-2 cursor-pointer accent-accent"
               />
             </div>
           </div>
         ))}
         {goals.length === 0 && (
-          <p className="text-center text-muted-foreground py-8">
-            No goals yet. Plant your first one!
-          </p>
+          <div className="text-center py-8 animate-fade-in">
+            <Mountain className="w-12 h-12 text-accent/30 mx-auto mb-3" />
+            <p className="font-ui text-muted-foreground">
+              No skills yet.
+            </p>
+            <p className="font-ui text-sm text-muted-foreground/70">
+              Start building your skill tree!
+            </p>
+          </div>
         )}
       </div>
     </Card>

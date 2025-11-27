@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar } from "@/components/ui/calendar";
-import { Plus, Calendar as CalendarIcon, Trash2, Undo2 } from "lucide-react";
+import { Plus, Swords, Trash2, Undo2, CheckCircle2, Circle } from "lucide-react";
 import { Task } from "@/pages/Dashboard";
 import { soundManager } from "@/lib/sounds";
 
@@ -46,13 +46,29 @@ export const TasksColumn = ({
       new Date(task.date).toDateString() === new Date().toDateString()
   );
 
+  const completedCount = todayTasks.filter(t => t.completed).length;
+
   return (
-    <Card className="p-6 bg-card border-glow-secondary animate-slide-up hover:border-secondary/50 transition-all">
-      <div className="flex items-center gap-2 mb-4">
-        <CalendarIcon className="w-5 h-5 text-secondary animate-glow" />
-        <h2 className="text-xl font-bold text-secondary text-glow-secondary">
-          Daily Quests
-        </h2>
+    <Card className="p-6 bg-card border-secondary/40 animate-slide-up hover:border-secondary/60 transition-all card-anime">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Swords className="w-7 h-7 text-secondary animate-glow" />
+            <div className="absolute -inset-1 bg-secondary/20 rounded-full blur-md -z-10" />
+          </div>
+          <div>
+            <h2 className="font-game text-xl font-bold text-secondary text-glow-secondary tracking-wide">
+              DAILY QUESTS
+            </h2>
+            <p className="font-ui text-xs text-muted-foreground">
+              {completedCount}/{todayTasks.length} completed
+            </p>
+          </div>
+        </div>
+        <span className="font-game text-xs px-2 py-1 rounded bg-secondary/20 text-secondary border border-secondary/30">
+          +1 EXP
+        </span>
       </div>
 
       {/* Add Task */}
@@ -62,36 +78,41 @@ export const TasksColumn = ({
           onChange={(e) => setNewTask(e.target.value)}
           onKeyPress={(e) => e.key === "Enter" && addTask()}
           placeholder="New quest..."
-          className="bg-muted border-secondary/30 focus:border-secondary transition-all"
+          className="font-ui bg-muted/50 border-secondary/30 focus:border-secondary focus:ring-secondary/30 transition-all placeholder:text-muted-foreground/50"
         />
         <Button
           onClick={addTask}
           size="icon"
-          className="bg-secondary hover:bg-secondary/80 glow-secondary transition-all hover:scale-110"
+          className="bg-secondary hover:bg-secondary/80 glow-secondary transition-all hover:scale-110 power-surge"
         >
           <Plus className="w-4 h-4" />
         </Button>
       </div>
 
       {/* Task List */}
-      <div className="space-y-2 mb-4 max-h-60 overflow-y-auto">
+      <div className="space-y-2 mb-4 max-h-60 overflow-y-auto pr-1">
         {todayTasks.map((task, index) => (
           <div
             key={task.id}
-            className={`flex items-center gap-3 p-3 rounded-lg border transition-all hover:scale-[1.02] ${
+            className={`quest-item flex items-center gap-3 p-3 rounded-lg border transition-all ${
               task.completed
-                ? "bg-muted/50 border-muted"
+                ? "bg-muted/30 border-muted-foreground/20"
                 : "bg-gradient-secondary border-secondary/30 hover:border-secondary/50"
             }`}
             style={{ animationDelay: `${index * 50}ms` }}
           >
-            <Checkbox
-              checked={task.completed}
-              onCheckedChange={() => onToggleTask(task.id)}
-              className="border-secondary data-[state=checked]:bg-secondary data-[state=checked]:border-secondary transition-all"
-            />
+            <button
+              onClick={() => onToggleTask(task.id)}
+              className="flex-shrink-0 transition-all hover:scale-110"
+            >
+              {task.completed ? (
+                <CheckCircle2 className="w-6 h-6 text-secondary glow-secondary" />
+              ) : (
+                <Circle className="w-6 h-6 text-secondary/50 hover:text-secondary transition-colors" />
+              )}
+            </button>
             <span
-              className={`flex-1 transition-all ${
+              className={`flex-1 font-ui transition-all ${
                 task.completed
                   ? "line-through text-muted-foreground"
                   : "text-foreground"
@@ -114,26 +135,32 @@ export const TasksColumn = ({
               variant="ghost"
               size="icon"
               onClick={() => deleteTask(task.id)}
-              className="h-8 w-8 text-destructive hover:bg-destructive/10 transition-all hover:scale-110"
+              className="h-8 w-8 text-destructive/50 hover:text-destructive hover:bg-destructive/10 transition-all hover:scale-110"
             >
               <Trash2 className="w-4 h-4" />
             </Button>
           </div>
         ))}
         {todayTasks.length === 0 && (
-          <p className="text-center text-muted-foreground py-8 animate-fade-in">
-            No quests for today. Add one above!
-          </p>
+          <div className="text-center py-8 animate-fade-in">
+            <Swords className="w-12 h-12 text-secondary/30 mx-auto mb-3" />
+            <p className="font-ui text-muted-foreground">
+              No quests for today.
+            </p>
+            <p className="font-ui text-sm text-muted-foreground/70">
+              Add your first quest above!
+            </p>
+          </div>
         )}
       </div>
 
       {/* Mini Calendar */}
-      <div className="border-t border-secondary/30 pt-4">
+      <div className="border-t border-secondary/20 pt-4">
         <Calendar
           mode="single"
           selected={selectedDate}
           onSelect={setSelectedDate}
-          className="rounded-md border border-secondary/30 p-3"
+          className="rounded-lg border border-secondary/30 p-3 font-ui"
         />
       </div>
     </Card>
