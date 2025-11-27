@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Coins, TrendingUp, TrendingDown, Plus } from "lucide-react";
+import { Coins, TrendingUp, TrendingDown, Plus, Gem, Wallet } from "lucide-react";
 import { Transaction } from "@/pages/Dashboard";
 import { soundManager } from "@/lib/sounds";
 import {
@@ -71,40 +71,56 @@ export const FinanceColumn = ({
   const balance = totalIncome - totalExpenses;
 
   return (
-    <Card className="p-6 bg-card border-glow-gold animate-slide-up [animation-delay:300ms]">
-      <div className="flex items-center gap-2 mb-4">
-        <Coins className="w-5 h-5 text-gold" />
-        <h2 className="text-xl font-bold text-gold text-glow-gold">
-          Treasury
-        </h2>
+    <Card className="p-6 bg-card border-gold/40 animate-slide-up [animation-delay:300ms] card-anime">
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-4">
+        <div className="relative">
+          <Gem className="w-7 h-7 text-gold" />
+          <div className="absolute -inset-1 bg-gold/20 rounded-full blur-md -z-10" />
+        </div>
+        <div>
+          <h2 className="font-game text-xl font-bold text-gold text-glow-gold tracking-wide">
+            TREASURY
+          </h2>
+          <p className="font-ui text-xs text-muted-foreground">
+            {transactions.length} transactions
+          </p>
+        </div>
       </div>
 
       {/* Balance Display */}
-      <div className="mb-6 p-4 rounded-lg bg-gradient-gold border border-gold/30 text-center">
-        <p className="text-sm text-gold-foreground mb-1">Total Balance</p>
-        <p className="text-3xl font-bold text-gold text-glow-gold">
-          {balance.toLocaleString()} Coins
-        </p>
+      <div className="mb-6 p-5 rounded-lg bg-gradient-gold border border-gold/40 text-center relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-24 h-24 bg-gold/20 rounded-full blur-2xl" />
+        <div className="relative">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <Wallet className="w-5 h-5 text-gold" />
+            <p className="font-ui text-sm text-muted-foreground">Total Balance</p>
+          </div>
+          <p className="font-game text-4xl font-bold text-gold text-glow-gold">
+            {balance.toLocaleString()}
+          </p>
+          <p className="font-game text-xs text-gold/80 mt-1">GOLD COINS</p>
+        </div>
       </div>
 
       {/* Income/Expense Stats */}
       <div className="grid grid-cols-2 gap-3 mb-4">
-        <div className="p-3 rounded-lg bg-gradient-accent border border-accent/30">
-          <div className="flex items-center gap-2 mb-1">
-            <TrendingUp className="w-4 h-4 text-accent" />
-            <span className="text-xs text-muted-foreground">Income</span>
+        <div className="p-4 rounded-lg bg-gradient-accent border border-accent/30 group hover:scale-105 transition-all cursor-default">
+          <div className="flex items-center gap-2 mb-2">
+            <TrendingUp className="w-5 h-5 text-accent group-hover:animate-bounce" />
+            <span className="font-ui text-xs text-muted-foreground">Loot</span>
           </div>
-          <p className="text-lg font-bold text-accent">
-            {totalIncome.toLocaleString()}
+          <p className="font-game text-xl font-bold text-accent">
+            +{totalIncome.toLocaleString()}
           </p>
         </div>
-        <div className="p-3 rounded-lg bg-gradient-primary border border-destructive/30">
-          <div className="flex items-center gap-2 mb-1">
-            <TrendingDown className="w-4 h-4 text-destructive" />
-            <span className="text-xs text-muted-foreground">Expenses</span>
+        <div className="p-4 rounded-lg bg-gradient-primary border border-destructive/30 group hover:scale-105 transition-all cursor-default">
+          <div className="flex items-center gap-2 mb-2">
+            <TrendingDown className="w-5 h-5 text-destructive group-hover:animate-bounce" />
+            <span className="font-ui text-xs text-muted-foreground">Spent</span>
           </div>
-          <p className="text-lg font-bold text-destructive">
-            {totalExpenses.toLocaleString()}
+          <p className="font-game text-xl font-bold text-destructive">
+            -{totalExpenses.toLocaleString()}
           </p>
         </div>
       </div>
@@ -112,35 +128,35 @@ export const FinanceColumn = ({
       {/* Add Transaction Button */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogTrigger asChild>
-          <Button className="w-full mb-4 bg-gold hover:bg-gold/80 text-gold-foreground glow-gold">
-            <Plus className="w-4 h-4 mr-2" />
+          <Button className="w-full mb-4 font-ui bg-gold hover:bg-gold/80 text-gold-foreground glow-gold group">
+            <Plus className="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform" />
             Add Transaction
           </Button>
         </DialogTrigger>
-        <DialogContent className="bg-card border-gold/30">
+        <DialogContent className="bg-card border-gold/40 card-anime">
           <DialogHeader>
-            <DialogTitle className="text-gold">New Transaction</DialogTitle>
+            <DialogTitle className="font-game text-gold text-glow-gold">NEW TRANSACTION</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Type</Label>
+              <Label className="font-ui">Type</Label>
               <Select
                 value={newTransaction.type}
                 onValueChange={(value: "income" | "expense") =>
                   setNewTransaction({ ...newTransaction, type: value })
                 }
               >
-                <SelectTrigger className="bg-muted border-gold/30">
+                <SelectTrigger className="font-ui bg-muted/50 border-gold/30">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="income">Income</SelectItem>
-                  <SelectItem value="expense">Expense</SelectItem>
+                  <SelectItem value="income">💰 Loot (Income)</SelectItem>
+                  <SelectItem value="expense">💸 Spend (Expense)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label>Amount</Label>
+              <Label className="font-ui">Amount</Label>
               <Input
                 type="number"
                 value={newTransaction.amount}
@@ -148,11 +164,11 @@ export const FinanceColumn = ({
                   setNewTransaction({ ...newTransaction, amount: e.target.value })
                 }
                 placeholder="0"
-                className="bg-muted border-gold/30"
+                className="font-ui bg-muted/50 border-gold/30 focus:border-gold"
               />
             </div>
             <div>
-              <Label>Category</Label>
+              <Label className="font-ui">Category</Label>
               <Input
                 value={newTransaction.category}
                 onChange={(e) =>
@@ -161,12 +177,12 @@ export const FinanceColumn = ({
                     category: e.target.value,
                   })
                 }
-                placeholder="e.g., Salary, Food, etc."
-                className="bg-muted border-gold/30"
+                placeholder="e.g., Quest Reward, Equipment..."
+                className="font-ui bg-muted/50 border-gold/30 focus:border-gold"
               />
             </div>
             <div>
-              <Label>Description (Optional)</Label>
+              <Label className="font-ui">Description (Optional)</Label>
               <Input
                 value={newTransaction.description}
                 onChange={(e) =>
@@ -176,33 +192,41 @@ export const FinanceColumn = ({
                   })
                 }
                 placeholder="Add details..."
-                className="bg-muted border-gold/30"
+                className="font-ui bg-muted/50 border-gold/30 focus:border-gold"
               />
             </div>
             <Button
               onClick={addTransaction}
-              className="w-full bg-gold hover:bg-gold/80 text-gold-foreground"
+              className="w-full font-ui bg-gold hover:bg-gold/80 text-gold-foreground glow-gold"
             >
-              Add Transaction
+              Confirm Transaction
             </Button>
           </div>
         </DialogContent>
       </Dialog>
 
       {/* Transaction History */}
-      <div className="space-y-2 max-h-96 overflow-y-auto">
-        <h3 className="text-sm font-semibold text-muted-foreground mb-2">
-          Recent Transactions
+      <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+        <h3 className="font-game text-sm font-semibold text-muted-foreground mb-2 flex items-center gap-2">
+          <Coins className="w-4 h-4" />
+          TRANSACTION LOG
         </h3>
         {transactions.length === 0 ? (
-          <p className="text-center text-muted-foreground py-8 text-sm">
-            No transactions yet. Add one above!
-          </p>
+          <div className="text-center py-8 animate-fade-in">
+            <Gem className="w-12 h-12 text-gold/30 mx-auto mb-3" />
+            <p className="font-ui text-muted-foreground">
+              No transactions yet.
+            </p>
+            <p className="font-ui text-sm text-muted-foreground/70">
+              Start tracking your gold!
+            </p>
+          </div>
         ) : (
-          transactions.slice(0, 10).map((transaction) => (
+          transactions.slice(0, 10).map((transaction, index) => (
             <div
               key={transaction.id}
-              className="p-3 rounded-lg bg-gradient-gold border border-gold/30"
+              className="quest-item p-3 rounded-lg bg-gradient-gold border border-gold/30"
+              style={{ animationDelay: `${index * 50}ms` }}
             >
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center gap-2">
@@ -211,12 +235,12 @@ export const FinanceColumn = ({
                   ) : (
                     <TrendingDown className="w-4 h-4 text-destructive" />
                   )}
-                  <span className="text-sm font-semibold text-gold-foreground">
+                  <span className="font-ui text-sm font-semibold text-foreground">
                     {transaction.category}
                   </span>
                 </div>
                 <span
-                  className={`text-sm font-bold ${
+                  className={`font-game text-sm font-bold ${
                     transaction.type === "income"
                       ? "text-accent"
                       : "text-destructive"
@@ -227,11 +251,11 @@ export const FinanceColumn = ({
                 </span>
               </div>
               {transaction.description && (
-                <p className="text-xs text-muted-foreground">
+                <p className="font-ui text-xs text-muted-foreground">
                   {transaction.description}
                 </p>
               )}
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="font-ui text-xs text-muted-foreground/60 mt-1">
                 {new Date(transaction.date).toLocaleDateString()}
               </p>
             </div>

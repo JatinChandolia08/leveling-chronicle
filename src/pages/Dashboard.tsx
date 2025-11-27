@@ -8,7 +8,7 @@ import { LevelUpModal } from "@/components/dashboard/LevelUpModal";
 import { useToast } from "@/hooks/use-toast";
 import { soundManager } from "@/lib/sounds";
 import { Button } from "@/components/ui/button";
-import { BarChart3, BookOpen, Quote, Flame } from "lucide-react";
+import { BarChart3, BookOpen, Quote, Flame, Swords, Shield, Crown, Star, Zap } from "lucide-react";
 import { getDailyQuote } from "@/lib/quotes";
 import { startOfDay, differenceInDays } from "date-fns";
 
@@ -78,6 +78,16 @@ const Dashboard = () => {
     lastCompletionDate: null,
     todayCompleted: false,
   });
+  const [particles] = useState(() => 
+    Array.from({ length: 15 }, (_, i) => ({
+      id: i,
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      delay: Math.random() * 5,
+      size: Math.random() * 4 + 2,
+      color: ['primary', 'secondary', 'accent', 'gold'][Math.floor(Math.random() * 4)],
+    }))
+  );
 
   const expToNextLevel = 20;
   const maxLevel = 100;
@@ -94,7 +104,6 @@ const Dashboard = () => {
       setExp(data.exp || 0);
       setTasksCompleted(data.tasksCompleted || 0);
       
-      // Load streak data and check if streak is still valid
       if (data.streak) {
         const loadedStreak = data.streak as StreakData;
         const today = startOfDay(new Date());
@@ -106,16 +115,13 @@ const Dashboard = () => {
           const daysDiff = differenceInDays(today, lastCompletion);
           
           if (daysDiff === 0) {
-            // Same day - keep streak as is
             setStreak(loadedStreak);
           } else if (daysDiff === 1) {
-            // Yesterday - streak continues but not completed today
             setStreak({
               ...loadedStreak,
               todayCompleted: false,
             });
           } else {
-            // Streak broken
             setStreak({
               currentStreak: 0,
               longestStreak: loadedStreak.longestStreak,
@@ -143,6 +149,15 @@ const Dashboard = () => {
     };
     localStorage.setItem("soloLevelingData", JSON.stringify(data));
   }, [tasks, goals, achievements, transactions, level, exp, tasksCompleted, streak]);
+
+  const getRank = () => {
+    if (level >= 90) return { rank: "S", class: "rank-s" };
+    if (level >= 70) return { rank: "A", class: "rank-a" };
+    if (level >= 50) return { rank: "B", class: "rank-b" };
+    if (level >= 30) return { rank: "C", class: "rank-c" };
+    if (level >= 15) return { rank: "D", class: "rank-c" };
+    return { rank: "E", class: "rank-c" };
+  };
 
   const addExp = (amount: number) => {
     let newExp = exp + amount;
@@ -187,13 +202,11 @@ const Dashboard = () => {
   const updateStreak = () => {
     const today = startOfDay(new Date()).toISOString();
     
-    // If already completed today, don't update streak
     if (streak.todayCompleted) return;
 
     const newStreak = streak.currentStreak + 1;
     const newLongestStreak = Math.max(newStreak, streak.longestStreak);
 
-    // Check for milestone bonuses
     const milestone = STREAK_MILESTONES.find(m => m.days === newStreak);
     if (milestone) {
       soundManager.playLevelUp();
@@ -231,7 +244,6 @@ const Dashboard = () => {
       addExp(1);
       setTasksCompleted((prev) => prev + 1);
       
-      // Update streak on first task completion of the day
       updateStreak();
 
       if ((tasksCompleted + 1) % 10 === 0) {
@@ -267,41 +279,74 @@ const Dashboard = () => {
     navigate("/journal");
   };
 
+  const rankInfo = getRank();
+
   return (
-    <div className="min-h-screen bg-background p-4 md:p-6 relative overflow-hidden">
+    <div className="min-h-screen bg-background p-4 md:p-6 relative overflow-hidden cyber-grid">
       {/* Animated Background Particles */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-20 left-20 w-2 h-2 bg-primary/30 rounded-full animate-float" />
-        <div className="absolute top-40 right-32 w-3 h-3 bg-secondary/30 rounded-full animate-float [animation-delay:0.5s]" />
-        <div className="absolute bottom-32 left-40 w-2 h-2 bg-accent/30 rounded-full animate-float [animation-delay:1s]" />
-        <div className="absolute bottom-20 right-20 w-3 h-3 bg-gold/30 rounded-full animate-float [animation-delay:1.5s]" />
-        <div className="absolute top-1/2 left-1/4 w-2 h-2 bg-primary/20 rounded-full animate-float [animation-delay:2s]" />
-        <div className="absolute top-1/3 right-1/4 w-2 h-2 bg-secondary/20 rounded-full animate-float [animation-delay:2.5s]" />
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl animate-glow-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/5 rounded-full blur-3xl animate-glow-pulse [animation-delay:1s]" />
+        {particles.map((particle) => (
+          <div
+            key={particle.id}
+            className={`particle bg-${particle.color}`}
+            style={{
+              left: `${particle.x}%`,
+              top: `${particle.y}%`,
+              width: `${particle.size}px`,
+              height: `${particle.size}px`,
+              animationDelay: `${particle.delay}s`,
+              boxShadow: `0 0 10px hsl(var(--${particle.color}) / 0.5)`,
+            }}
+          />
+        ))}
+        
+        {/* Large ambient glows */}
+        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] animate-glow-pulse" />
+        <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-[80px] animate-glow-pulse [animation-delay:1s]" />
+        <div className="absolute top-1/2 right-1/3 w-[300px] h-[300px] bg-accent/5 rounded-full blur-[60px] animate-glow-pulse [animation-delay:2s]" />
+      </div>
+
+      {/* Floating Icons */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20">
+        <Swords className="absolute top-20 left-[10%] w-6 h-6 text-primary animate-float" />
+        <Shield className="absolute top-40 right-[15%] w-8 h-8 text-secondary animate-float [animation-delay:1s]" />
+        <Crown className="absolute bottom-40 left-[20%] w-7 h-7 text-gold animate-float [animation-delay:2s]" />
+        <Star className="absolute bottom-20 right-[25%] w-5 h-5 text-accent animate-float [animation-delay:0.5s]" />
+        <Zap className="absolute top-[60%] left-[5%] w-6 h-6 text-primary animate-float [animation-delay:1.5s]" />
       </div>
 
       {/* Header */}
       <div className="relative z-10 mb-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
-          <h1 className="text-4xl md:text-5xl font-bold text-primary text-glow-primary animate-fade-in">
-            SOLO LEVELING
-          </h1>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              <Swords className="w-12 h-12 text-primary glow-primary animate-glow-pulse" />
+              <div className="absolute -top-1 -right-1">
+                <span className={`rank-badge ${rankInfo.class} text-xs`}>{rankInfo.rank}</span>
+              </div>
+            </div>
+            <div>
+              <h1 className="font-game text-3xl md:text-4xl lg:text-5xl font-bold text-primary text-glow-primary animate-fade-in tracking-wider">
+                SOLO LEVELING
+              </h1>
+              <p className="font-ui text-sm text-muted-foreground">Hunter Status: Active</p>
+            </div>
+          </div>
+          <div className="flex gap-2 flex-wrap">
             <Button
               onClick={handleViewJournal}
               variant="outline"
-              className="border-gold/30 text-gold hover:bg-gold/10 glow-gold transition-all hover:scale-105"
+              className="font-ui border-gold/40 text-gold hover:bg-gold/10 glow-gold transition-all hover:scale-105 group"
             >
-              <BookOpen className="w-4 h-4 mr-2" />
+              <BookOpen className="w-4 h-4 mr-2 group-hover:animate-bounce" />
               Journal
             </Button>
             <Button
               onClick={handleViewStats}
               variant="outline"
-              className="border-primary/30 text-primary hover:bg-primary/10 glow-primary transition-all hover:scale-105"
+              className="font-ui border-primary/40 text-primary hover:bg-primary/10 glow-primary transition-all hover:scale-105 group"
             >
-              <BarChart3 className="w-4 h-4 mr-2" />
+              <BarChart3 className="w-4 h-4 mr-2 group-hover:animate-bounce" />
               Statistics
             </Button>
           </div>
@@ -309,41 +354,57 @@ const Dashboard = () => {
 
         {/* Streak Banner */}
         {streak.currentStreak > 0 && (
-          <div className="mb-4 p-3 rounded-lg bg-gradient-to-r from-orange-500/20 to-red-500/20 border border-orange-500/30 animate-slide-up flex items-center justify-center gap-3">
-            <Flame className={`w-6 h-6 text-orange-500 ${streak.currentStreak >= 7 ? 'animate-glow' : ''}`} />
-            <span className="text-lg font-bold text-orange-500">
-              {streak.currentStreak} Day Streak!
-            </span>
-            {streak.todayCompleted && (
-              <span className="text-xs px-2 py-1 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
-                ✓ Today
+          <div className="mb-4 p-4 rounded-lg bg-gradient-fire border border-destructive/40 animate-slide-up flex items-center justify-center gap-4 card-anime">
+            <Flame className={`w-8 h-8 text-destructive flame-icon ${streak.currentStreak >= 7 ? 'animate-fire-pulse' : ''}`} />
+            <div className="text-center">
+              <span className="font-game text-2xl font-bold text-destructive text-glow-fire">
+                {streak.currentStreak} DAY STREAK
               </span>
-            )}
-            <Flame className={`w-6 h-6 text-orange-500 ${streak.currentStreak >= 7 ? 'animate-glow' : ''}`} />
+              {streak.todayCompleted && (
+                <span className="ml-3 text-xs px-3 py-1 rounded-full bg-destructive/20 text-destructive border border-destructive/40 animate-glow-pulse">
+                  ✓ TODAY
+                </span>
+              )}
+            </div>
+            <Flame className={`w-8 h-8 text-destructive flame-icon ${streak.currentStreak >= 7 ? 'animate-fire-pulse' : ''}`} />
           </div>
         )}
 
         {/* Daily Quote Banner */}
-        <div className="mb-4 p-4 rounded-lg bg-gradient-gold border border-gold/30 animate-slide-up flex items-center gap-3">
-          <Quote className="w-5 h-5 text-gold shrink-0" />
-          <p className="text-sm text-foreground italic flex-1">
-            "{quote.quote}" <span className="text-gold">— {quote.character}</span>
+        <div className="mb-4 p-4 rounded-lg bg-gradient-gold border border-gold/40 animate-slide-up flex items-center gap-4 card-anime">
+          <Quote className="w-6 h-6 text-gold shrink-0 animate-glow" />
+          <p className="font-ui text-sm text-foreground italic flex-1">
+            "{quote.quote}" <span className="text-gold font-semibold">— {quote.character}</span>
           </p>
         </div>
 
-        {/* Level Progress */}
-        <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
-          <span className="text-primary font-bold animate-glow-pulse">Level {level}</span>
-          <div className="w-64 h-3 bg-muted rounded-full overflow-hidden border border-primary/30 relative">
-            <div
-              className="h-full bg-gradient-to-r from-primary to-secondary transition-all duration-500 glow-primary"
-              style={{ width: `${(exp / expToNextLevel) * 100}%` }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer" />
+        {/* Level Progress Bar */}
+        <div className="bg-card/50 backdrop-blur-sm rounded-xl p-4 border border-primary/30 card-anime">
+          <div className="flex items-center justify-between gap-4 text-sm mb-2">
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <Shield className="w-8 h-8 text-primary" />
+                <span className="absolute -bottom-1 -right-1 font-game text-xs bg-primary text-primary-foreground px-1.5 rounded">
+                  {level}
+                </span>
+              </div>
+              <div>
+                <span className="font-game text-primary text-lg">LEVEL {level}</span>
+                <p className="font-ui text-xs text-muted-foreground">{rankInfo.rank}-Rank Hunter</p>
+              </div>
+            </div>
+            <div className="font-ui text-muted-foreground">
+              <span className="text-primary font-bold">{exp}</span> / {expToNextLevel} EXP
+            </div>
           </div>
-          <span>
-            {exp}/{expToNextLevel} EXP
-          </span>
+          <div className="relative h-4 bg-muted rounded-full overflow-hidden border border-primary/30">
+            <div
+              className="h-full bg-gradient-to-r from-primary via-primary to-secondary transition-all duration-700 relative exp-bar-shimmer"
+              style={{ width: `${(exp / expToNextLevel) * 100}%` }}
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -374,6 +435,9 @@ const Dashboard = () => {
         onClose={() => setShowLevelUp(false)}
         level={level}
       />
+
+      {/* Scan lines overlay */}
+      <div className="absolute inset-0 scan-lines pointer-events-none" />
     </div>
   );
 };
