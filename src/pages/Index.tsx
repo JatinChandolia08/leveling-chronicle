@@ -46,7 +46,7 @@ const Index = () => {
     soundManager.playLevelUp();
     setIsAnimating(true);
     setTimeout(() => {
-      navigate("/dashboard");
+      navigate("/auth");
     }, 1200);
   };
 

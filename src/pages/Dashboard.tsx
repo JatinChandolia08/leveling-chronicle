@@ -12,15 +12,17 @@ import { HealthTracker } from "@/components/student/HealthTracker";
 import { FloatingCrystal } from "@/components/3d/FloatingCrystal";
 import { FloatingOrb } from "@/components/3d/FloatingOrb";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { soundManager } from "@/lib/sounds";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   BarChart3, BookOpen, Quote, Flame, Swords, Shield, Crown, Star, Zap,
-  Target, Heart, Timer, Sparkles, Trophy, GraduationCap
+  Target, Heart, Timer, Sparkles, Trophy, GraduationCap, LogOut, User, BookMarked, TrendingUp
 } from "lucide-react";
 import { getDailyQuote } from "@/lib/quotes";
 import { startOfDay, differenceInDays } from "date-fns";
+import { supabase } from "@/integrations/supabase/client";
 
 export interface Task {
   id: string;
@@ -72,6 +74,8 @@ const STREAK_MILESTONES = [
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const { user, loading: authLoading, signOut } = useAuth();
+  const [profile, setProfile] = useState<any>(null);
   const { toast } = useToast();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
@@ -146,6 +150,31 @@ const Dashboard = () => {
       }
     }
   }, []);
+
+  // Check authentication and load profile
+  useEffect(() => {
+    if (authLoading) return;
+    
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
+
+    // Load profile from database
+    const loadProfile = async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (data) {
+        setProfile(data);
+      }
+    };
+
+    loadProfile();
+  }, [user, authLoading, navigate]);
 
   useEffect(() => {
     const data = {
@@ -382,7 +411,13 @@ const Dashboard = () => {
               </div>
             </div>
           </div>
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2 flex-wrap items-center">
+            {profile && (
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-card/70 rounded-lg border border-primary/20 backdrop-blur-sm">
+                <User className="text-primary" size={16} />
+                <span className="font-ui font-semibold text-foreground text-sm">{profile.username}</span>
+              </div>
+            )}
             <Button
               onClick={handleViewJournal}
               variant="outline"
@@ -400,6 +435,15 @@ const Dashboard = () => {
             >
               <BarChart3 className="w-4 h-4 mr-1.5 group-hover:animate-bounce" />
               Stats
+            </Button>
+            <Button
+              onClick={signOut}
+              variant="outline"
+              size="sm"
+              className="font-ui border-destructive/40 text-destructive hover:bg-destructive/10 transition-all hover:scale-105 group"
+            >
+              <LogOut className="w-4 h-4 mr-1.5 group-hover:rotate-180 transition-transform" />
+              Exit
             </Button>
           </div>
         </div>
