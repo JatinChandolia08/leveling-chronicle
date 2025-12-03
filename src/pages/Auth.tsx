@@ -53,9 +53,15 @@ const Auth = () => {
         navigate("/dashboard");
       }
     } catch (error: any) {
+      let errorMessage = error.message;
+      if (error.message?.includes("User already registered")) {
+        errorMessage = "This email is already registered. Try logging in instead.";
+      } else if (error.message?.includes("Password")) {
+        errorMessage = "Password must be at least 6 characters long.";
+      }
       toast({
         title: "Registration Failed",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
@@ -83,9 +89,15 @@ const Auth = () => {
         navigate("/dashboard");
       }
     } catch (error: any) {
+      let errorMessage = error.message;
+      if (error.message?.includes("Invalid login credentials")) {
+        errorMessage = "Invalid email or password. Please check your credentials and try again.";
+      } else if (error.message?.includes("Email not confirmed")) {
+        errorMessage = "Please verify your email before logging in.";
+      }
       toast({
         title: "Login Failed",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
