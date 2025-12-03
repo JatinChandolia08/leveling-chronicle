@@ -1,6 +1,5 @@
 import { useState, useEffect, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
-import { TasksColumn } from "@/components/dashboard/TasksColumn";
 import { GoalsColumn } from "@/components/dashboard/GoalsColumn";
 import { AchievementsColumn } from "@/components/dashboard/AchievementsColumn";
 import { FinanceColumn } from "@/components/dashboard/FinanceColumn";
@@ -11,8 +10,12 @@ import { StudySchedule } from "@/components/student/StudySchedule";
 import { HealthTracker } from "@/components/student/HealthTracker";
 import { FloatingCrystal } from "@/components/3d/FloatingCrystal";
 import { FloatingOrb } from "@/components/3d/FloatingOrb";
+import { QuestPanel } from "@/components/dashboard/QuestPanel";
+import { PlayerStatsCard } from "@/components/dashboard/PlayerStatsCard";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { usePlayerStats } from "@/hooks/usePlayerStats";
+import { useTasks } from "@/hooks/useTasks";
 import { soundManager } from "@/lib/sounds";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -75,16 +78,14 @@ const STREAK_MILESTONES = [
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading, signOut } = useAuth();
+  const { currentLevel, currentExp, rankInfo, stats } = usePlayerStats();
+  const { completedTasks: dbCompletedTasks } = useTasks();
   const [profile, setProfile] = useState<any>(null);
   const { toast } = useToast();
-  const [tasks, setTasks] = useState<Task[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [level, setLevel] = useState(1);
-  const [exp, setExp] = useState(0);
   const [showLevelUp, setShowLevelUp] = useState(false);
-  const [tasksCompleted, setTasksCompleted] = useState(0);
   const [quote] = useState(getDailyQuote());
   const [activeTab, setActiveTab] = useState("quests");
   const [streak, setStreak] = useState<StreakData>({
@@ -104,20 +105,22 @@ const Dashboard = () => {
     }))
   );
 
-  const expToNextLevel = 20;
-  const maxLevel = 100;
+  // Use database values for level/exp
+  const playerLevel = currentLevel;
+  const playerExp = currentExp;
+  const completedTasksCount = dbCompletedTasks.length;
 
+  const expToNextLevel = 20;
+  const maxLevel = 300;
+
+  // Load local data for goals, achievements, transactions, streak (not tasks/level/exp which are DB-driven)
   useEffect(() => {
     const savedData = localStorage.getItem("soloLevelingData");
     if (savedData) {
       const data = JSON.parse(savedData);
-      setTasks(data.tasks || []);
       setGoals(data.goals || []);
       setAchievements(data.achievements || []);
       setTransactions(data.transactions || []);
-      setLevel(data.level || 1);
-      setExp(data.exp || 0);
-      setTasksCompleted(data.tasksCompleted || 0);
       
       if (data.streak) {
         const loadedStreak = data.streak as StreakData;
@@ -176,68 +179,16 @@ const Dashboard = () => {
     loadProfile();
   }, [user, authLoading, navigate]);
 
+  // Save local data (only goals, achievements, transactions, streak)
   useEffect(() => {
     const data = {
-      tasks,
       goals,
       achievements,
       transactions,
-      level,
-      exp,
-      tasksCompleted,
       streak,
     };
     localStorage.setItem("soloLevelingData", JSON.stringify(data));
-  }, [tasks, goals, achievements, transactions, level, exp, tasksCompleted, streak]);
-
-  const getRank = () => {
-    if (level >= 90) return { rank: "S", class: "rank-s", color: "gold" };
-    if (level >= 70) return { rank: "A", class: "rank-a", color: "primary" };
-    if (level >= 50) return { rank: "B", class: "rank-b", color: "secondary" };
-    if (level >= 30) return { rank: "C", class: "rank-c", color: "accent" };
-    if (level >= 15) return { rank: "D", class: "rank-c", color: "muted-foreground" };
-    return { rank: "E", class: "rank-c", color: "muted-foreground" };
-  };
-
-  const addExp = (amount: number) => {
-    let newExp = exp + amount;
-    let newLevel = level;
-
-    while (newExp >= expToNextLevel && newLevel < maxLevel) {
-      newExp = newExp - expToNextLevel;
-      newLevel = newLevel + 1;
-      setShowLevelUp(true);
-      soundManager.playLevelUp();
-      
-      toast({
-        title: "⚡ LEVEL UP!",
-        description: `You've reached Level ${newLevel}! Keep pushing forward, Hunter.`,
-      });
-    }
-
-    setExp(newExp);
-    setLevel(newLevel);
-  };
-
-  const removeExp = (amount: number) => {
-    let newExp = exp - amount;
-    let newLevel = level;
-
-    if (newExp < 0 && level > 1) {
-      newLevel = level - 1;
-      newExp = expToNextLevel + newExp;
-      
-      toast({
-        title: "📉 Level Down",
-        description: `You've dropped to Level ${newLevel}. Stay focused, Hunter!`,
-      });
-    } else if (newExp < 0) {
-      newExp = 0;
-    }
-
-    setExp(newExp);
-    setLevel(newLevel);
-  };
+  }, [goals, achievements, transactions, streak]);
 
   const updateStreak = () => {
     const today = startOfDay(new Date()).toISOString();
@@ -250,10 +201,9 @@ const Dashboard = () => {
     const milestone = STREAK_MILESTONES.find(m => m.days === newStreak);
     if (milestone) {
       soundManager.playLevelUp();
-      addExp(milestone.bonus);
       toast({
         title: `🔥 ${milestone.title}`,
-        description: `${newStreak} day streak! +${milestone.bonus} bonus EXP awarded!`,
+        description: `${newStreak} day streak! Bonus EXP will be added when integrated.`,
       });
     } else if (newStreak > 1) {
       toast({
@@ -270,57 +220,20 @@ const Dashboard = () => {
     });
   };
 
-  const toggleTask = (taskId: string) => {
-    const task = tasks.find((t) => t.id === taskId);
-    if (!task) return;
-
-    if (!task.completed) {
-      setTasks(
-        tasks.map((t) =>
-          t.id === taskId ? { ...t, completed: true } : t
-        )
-      );
-      soundManager.playTaskComplete();
-      addExp(1);
-      setTasksCompleted((prev) => prev + 1);
-      
-      updateStreak();
-
-      if ((tasksCompleted + 1) % 10 === 0) {
-        toast({
-          title: "🤖 Bot Challenge",
-          description: "Hunter, you're getting stronger! Ready for a harder quest?",
-        });
-      }
-    } else {
-      setTasks(
-        tasks.map((t) =>
-          t.id === taskId ? { ...t, completed: false } : t
-        )
-      );
-      soundManager.playClick();
-      removeExp(1);
-      setTasksCompleted((prev) => Math.max(0, prev - 1));
-      
-      toast({
-        title: "↩️ Task Undone",
-        description: "-1 EXP. The quest continues, Hunter.",
-      });
-    }
-  };
-
   const handlePomodoroComplete = (type: 'work' | 'break') => {
     if (type === 'work') {
-      addExp(2);
       toast({
         title: "🧠 Focus Session Complete!",
-        description: "+2 EXP for your concentration, Hunter.",
+        description: "Great concentration session, Hunter!",
       });
     }
   };
 
   const handleHabitComplete = () => {
-    addExp(1);
+    toast({
+      title: "✓ Habit Completed!",
+      description: "Keep building those habits, Hunter!",
+    });
   };
 
   const handleViewStats = () => {
@@ -332,8 +245,6 @@ const Dashboard = () => {
     soundManager.playClick();
     navigate("/journal");
   };
-
-  const rankInfo = getRank();
 
   return (
     <div className="min-h-screen bg-background p-3 md:p-6 relative overflow-hidden">
@@ -481,22 +392,22 @@ const Dashboard = () => {
               <div className="relative">
                 <Shield className="w-7 h-7 md:w-8 md:h-8 text-primary" />
                 <span className="absolute -bottom-1 -right-1 font-game text-[10px] md:text-xs bg-primary text-primary-foreground px-1 md:px-1.5 rounded">
-                  {level}
+                  {playerLevel}
                 </span>
               </div>
               <div>
-                <span className="font-game text-primary text-base md:text-lg">LEVEL {level}</span>
+                <span className="font-game text-primary text-base md:text-lg">LEVEL {playerLevel}</span>
                 <p className="font-ui text-[10px] md:text-xs text-muted-foreground">{rankInfo.rank}-Rank Hunter</p>
               </div>
             </div>
             <div className="font-ui text-muted-foreground text-xs md:text-sm">
-              <span className="text-primary font-bold">{exp}</span> / {expToNextLevel} EXP
+              <span className="text-primary font-bold">{playerExp}</span> / {expToNextLevel} EXP
             </div>
           </div>
           <div className="relative h-3 md:h-4 bg-muted rounded-full overflow-hidden border border-primary/30">
             <div
               className="h-full bg-gradient-to-r from-primary via-primary to-secondary transition-all duration-700 relative"
-              style={{ width: `${(exp / expToNextLevel) * 100}%` }}
+              style={{ width: `${(playerExp / expToNextLevel) * 100}%` }}
             >
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
             </div>
@@ -541,17 +452,13 @@ const Dashboard = () => {
           {/* Quests Tab */}
           <TabsContent value="quests" className="mt-0">
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
-              <TasksColumn
-                tasks={tasks}
-                setTasks={setTasks}
-                onToggleTask={toggleTask}
-              />
+              <QuestPanel />
               <GoalsColumn goals={goals} setGoals={setGoals} />
               <AchievementsColumn
                 achievements={achievements}
-                level={level}
-                exp={exp}
-                tasksCompleted={tasksCompleted}
+                level={playerLevel}
+                exp={playerExp}
+                tasksCompleted={completedTasksCount}
                 streak={streak}
               />
               <FinanceColumn
@@ -568,9 +475,9 @@ const Dashboard = () => {
               <GoalsColumn goals={goals} setGoals={setGoals} />
               <AchievementsColumn
                 achievements={achievements}
-                level={level}
-                exp={exp}
-                tasksCompleted={tasksCompleted}
+                level={playerLevel}
+                exp={playerExp}
+                tasksCompleted={completedTasksCount}
                 streak={streak}
               />
             </div>
@@ -582,11 +489,7 @@ const Dashboard = () => {
               <PomodoroTimer onSessionComplete={handlePomodoroComplete} />
               <StudySchedule />
               <div className="space-y-3 md:space-y-4">
-                <TasksColumn
-                  tasks={tasks}
-                  setTasks={setTasks}
-                  onToggleTask={toggleTask}
-                />
+                <QuestPanel />
               </div>
             </div>
           </TabsContent>
@@ -609,7 +512,7 @@ const Dashboard = () => {
       <LevelUpModal
         open={showLevelUp}
         onClose={() => setShowLevelUp(false)}
-        level={level}
+        level={playerLevel}
       />
 
       {/* Scan lines overlay */}
