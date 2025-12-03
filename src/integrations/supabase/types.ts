@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      player_stats: {
+        Row: {
+          created_at: string | null
+          current_exp: number
+          current_streak: number
+          id: string
+          last_task_date: string | null
+          level: number
+          longest_streak: number
+          total_exp: number
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          current_exp?: number
+          current_streak?: number
+          id?: string
+          last_task_date?: string | null
+          level?: number
+          longest_streak?: number
+          total_exp?: number
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          current_exp?: number
+          current_streak?: number
+          id?: string
+          last_task_date?: string | null
+          level?: number
+          longest_streak?: number
+          total_exp?: number
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -41,12 +80,52 @@ export type Database = {
         }
         Relationships: []
       }
+      tasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          description: string | null
+          exp_reward: number
+          id: string
+          is_completed: boolean
+          is_special: boolean
+          title: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          description?: string | null
+          exp_reward?: number
+          id?: string
+          is_completed?: boolean
+          is_special?: boolean
+          title: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          description?: string | null
+          exp_reward?: number
+          id?: string
+          is_completed?: boolean
+          is_special?: boolean
+          title?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      calculate_level: { Args: { total_exp: number }; Returns: number }
+      calculate_rank: { Args: { player_level: number }; Returns: string }
     }
     Enums: {
       [_ in never]: never
