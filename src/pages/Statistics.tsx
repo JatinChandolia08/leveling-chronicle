@@ -55,6 +55,7 @@ const Statistics = () => {
   const getTaskCompletionData = () => {
     if (!data) return [];
 
+    const tasks = data.tasks || [];
     const last7Days = Array.from({ length: 7 }, (_, i) => {
       const date = subDays(new Date(), 6 - i);
       return {
@@ -64,7 +65,7 @@ const Statistics = () => {
     });
 
     return last7Days.map(({ date, fullDate }) => {
-      const completedTasks = data.tasks.filter((task) => {
+      const completedTasks = tasks.filter((task) => {
         if (!task.completed) return false;
         const taskDate = startOfDay(new Date(task.date));
         return taskDate.getTime() === fullDate.getTime();
@@ -99,6 +100,7 @@ const Statistics = () => {
   const getFinancialTrendsData = () => {
     if (!data) return [];
 
+    const transactions = data.transactions || [];
     const last7Days = Array.from({ length: 7 }, (_, i) => {
       const date = subDays(new Date(), 6 - i);
       return {
@@ -108,7 +110,7 @@ const Statistics = () => {
     });
 
     return last7Days.map(({ date, fullDate }) => {
-      const dayTransactions = data.transactions.filter((t) => {
+      const dayTransactions = transactions.filter((t) => {
         const tDate = startOfDay(new Date(t.date));
         return tDate.getTime() === fullDate.getTime();
       });
@@ -134,17 +136,20 @@ const Statistics = () => {
   const getSummaryStats = () => {
     if (!data) return { totalTasks: 0, totalGoals: 0, totalIncome: 0, totalExpenses: 0 };
 
-    const totalIncome = data.transactions
+    const transactions = data.transactions || [];
+    const goals = data.goals || [];
+
+    const totalIncome = transactions
       .filter((t) => t.type === "income")
       .reduce((sum, t) => sum + t.amount, 0);
 
-    const totalExpenses = data.transactions
+    const totalExpenses = transactions
       .filter((t) => t.type === "expense")
       .reduce((sum, t) => sum + t.amount, 0);
 
     return {
-      totalTasks: data.tasksCompleted,
-      totalGoals: data.goals.length,
+      totalTasks: data.tasksCompleted || 0,
+      totalGoals: goals.length,
       totalIncome,
       totalExpenses,
     };
@@ -411,12 +416,12 @@ const Statistics = () => {
           Goal Progress Overview
         </h2>
         <div className="space-y-4">
-          {data.goals.length === 0 ? (
+          {(data.goals || []).length === 0 ? (
             <p className="text-center text-muted-foreground py-8">
               No goals set yet. Plant your first goal to track progress!
             </p>
           ) : (
-            data.goals.map((goal) => (
+            (data.goals || []).map((goal) => (
               <div
                 key={goal.id}
                 className="p-4 rounded-lg bg-gradient-accent border border-accent/30"
