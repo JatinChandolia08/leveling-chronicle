@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,6 +30,7 @@ const moods = [
 
 const Journal = () => {
   const navigate = useNavigate();
+  const { user, loading } = useAuth();
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [currentEntry, setCurrentEntry] = useState("");
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
@@ -46,6 +48,13 @@ const Journal = () => {
 
   const today = format(new Date(), "yyyy-MM-dd");
   const todayFormatted = format(new Date(), "MMMM dd, yyyy");
+
+  // Redirect to auth if not logged in
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/auth");
+    }
+  }, [user, loading, navigate]);
 
   useEffect(() => {
     const savedEntries = localStorage.getItem("soloLevelingJournal");
