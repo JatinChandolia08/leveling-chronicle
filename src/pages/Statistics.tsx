@@ -1,14 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { useTasks } from "@/hooks/useTasks";
+import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, TrendingUp, Target, Coins, Zap, Download, FileJson, FileSpreadsheet } from "lucide-react";
+import { ArrowLeft, TrendingUp, Target, Zap, Download, FileJson, FileSpreadsheet } from "lucide-react";
 import { soundManager } from "@/lib/sounds";
-import { exportToJSON, exportToCSV } from "@/lib/export";
 import {
-  LineChart,
-  Line,
   BarChart,
   Bar,
   AreaChart,
@@ -18,44 +17,24 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Legend,
 } from "recharts";
-import { format, subDays, startOfDay } from "date-fns";
-
-interface StatisticsData {
-  tasks: any[];
-  goals: any[];
-  achievements: any[];
-  transactions: any[];
-  level: number;
-  exp: number;
-  tasksCompleted: number;
-}
+import { format, subDays, startOfDay, parseISO } from "date-fns";
 
 const Statistics = () => {
   const navigate = useNavigate();
-  const { user, loading } = useAuth();
-  const [data, setData] = useState<StatisticsData | null>(null);
+  const { user, loading: authLoading } = useAuth();
+  const { tasks, completedTasks, loading: tasksLoading } = useTasks();
+  const { stats, currentLevel, loading: statsLoading } = usePlayerStats();
 
   // Redirect to auth if not logged in
   useEffect(() => {
-    if (!loading && !user) {
+    if (!authLoading && !user) {
       navigate("/auth");
     }
-  }, [user, loading, navigate]);
-
-  useEffect(() => {
-    const savedData = localStorage.getItem("soloLevelingData");
-    if (savedData) {
-      setData(JSON.parse(savedData));
-    }
-  }, []);
+  }, [user, authLoading, navigate]);
 
   // Generate task completion data for last 7 days
   const getTaskCompletionData = () => {
-    if (!data) return [];
-
-    const tasks = data.tasks || [];
     const last7Days = Array.from({ length: 7 }, (_, i) => {
       const date = subDays(new Date(), 6 - i);
       return {
@@ -65,100 +44,42 @@ const Statistics = () => {
     });
 
     return last7Days.map(({ date, fullDate }) => {
-      const completedTasks = tasks.filter((task) => {
-        if (!task.completed) return false;
-        const taskDate = startOfDay(new Date(task.date));
+      const completedOnDay = (completedTasks || []).filter((task) => {
+        if (!task.completed_at) return false;
+        const taskDate = startOfDay(parseISO(task.completed_at));
         return taskDate.getTime() === fullDate.getTime();
       }).length;
 
       return {
         date,
-        completed: completedTasks,
+        completed: completedOnDay,
       };
     });
   };
 
   // Generate level progression data
   const getLevelProgressionData = () => {
-    if (!data) return [];
-
-    // Simulate historical level data based on current progress
-    const totalLevels = data.level;
+    const totalLevels = currentLevel;
     const dataPoints = Math.min(totalLevels, 10);
 
+    if (dataPoints === 0) return [{ milestone: "Level 1", level: 1, exp: 0 }];
+
     return Array.from({ length: dataPoints }, (_, i) => {
-      const level = Math.floor((totalLevels / dataPoints) * (i + 1));
+      const level = Math.max(1, Math.floor((totalLevels / dataPoints) * (i + 1)));
       return {
         milestone: `Level ${level}`,
         level: level,
-        exp: level * 20, // Simplified calculation
+        exp: level * 20,
       };
     });
-  };
-
-  // Generate financial trends data for last 7 days
-  const getFinancialTrendsData = () => {
-    if (!data) return [];
-
-    const transactions = data.transactions || [];
-    const last7Days = Array.from({ length: 7 }, (_, i) => {
-      const date = subDays(new Date(), 6 - i);
-      return {
-        date: format(date, "MMM dd"),
-        fullDate: startOfDay(date),
-      };
-    });
-
-    return last7Days.map(({ date, fullDate }) => {
-      const dayTransactions = transactions.filter((t) => {
-        const tDate = startOfDay(new Date(t.date));
-        return tDate.getTime() === fullDate.getTime();
-      });
-
-      const income = dayTransactions
-        .filter((t) => t.type === "income")
-        .reduce((sum, t) => sum + t.amount, 0);
-
-      const expenses = dayTransactions
-        .filter((t) => t.type === "expense")
-        .reduce((sum, t) => sum + t.amount, 0);
-
-      return {
-        date,
-        income,
-        expenses,
-        net: income - expenses,
-      };
-    });
-  };
-
-  // Calculate summary statistics
-  const getSummaryStats = () => {
-    if (!data) return { totalTasks: 0, totalGoals: 0, totalIncome: 0, totalExpenses: 0 };
-
-    const transactions = data.transactions || [];
-    const goals = data.goals || [];
-
-    const totalIncome = transactions
-      .filter((t) => t.type === "income")
-      .reduce((sum, t) => sum + t.amount, 0);
-
-    const totalExpenses = transactions
-      .filter((t) => t.type === "expense")
-      .reduce((sum, t) => sum + t.amount, 0);
-
-    return {
-      totalTasks: data.tasksCompleted || 0,
-      totalGoals: goals.length,
-      totalIncome,
-      totalExpenses,
-    };
   };
 
   const taskData = getTaskCompletionData();
   const levelData = getLevelProgressionData();
-  const financialData = getFinancialTrendsData();
-  const summary = getSummaryStats();
+  const totalTasksCompleted = completedTasks?.length || 0;
+  const totalExp = stats?.total_exp || 0;
+  const currentStreak = stats?.current_streak || 0;
+  const longestStreak = stats?.longest_streak || 0;
 
   const handleBack = () => {
     soundManager.playClick();
@@ -167,15 +88,50 @@ const Statistics = () => {
 
   const handleExportJSON = () => {
     soundManager.playClick();
-    exportToJSON(data!);
+    const exportData = {
+      tasks: tasks || [],
+      stats: stats,
+      exportedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `hunter-stats-${format(new Date(), "yyyy-MM-dd")}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleExportCSV = () => {
     soundManager.playClick();
-    exportToCSV(data!);
+    const taskRows = (tasks || []).map((task) => ({
+      type: "task",
+      title: task.title,
+      completed: task.is_completed,
+      exp_reward: task.exp_reward,
+      is_special: task.is_special,
+      completed_at: task.completed_at || "",
+      created_at: task.created_at,
+    }));
+
+    const headers = ["type", "title", "completed", "exp_reward", "is_special", "completed_at", "created_at"];
+    const csvContent = [
+      headers.join(","),
+      ...taskRows.map((row) => headers.map((h) => `"${row[h as keyof typeof row] || ""}"`).join(",")),
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `hunter-stats-${format(new Date(), "yyyy-MM-dd")}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
-  if (loading || !user || !data) {
+  const isLoading = authLoading || tasksLoading || statsLoading;
+
+  if (isLoading || !user) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <p className="text-muted-foreground">Loading statistics...</p>
@@ -229,7 +185,7 @@ const Statistics = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground mb-1">Current Level</p>
-              <p className="text-3xl font-bold text-primary">{data.level}</p>
+              <p className="text-3xl font-bold text-primary">{currentLevel}</p>
             </div>
             <Zap className="w-10 h-10 text-primary glow-primary" />
           </div>
@@ -239,7 +195,7 @@ const Statistics = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground mb-1">Total Quests</p>
-              <p className="text-3xl font-bold text-secondary">{summary.totalTasks}</p>
+              <p className="text-3xl font-bold text-secondary">{totalTasksCompleted}</p>
             </div>
             <Target className="w-10 h-10 text-secondary glow-secondary" />
           </div>
@@ -248,8 +204,8 @@ const Statistics = () => {
         <Card className="p-6 bg-card border-glow-accent animate-slide-up [animation-delay:200ms]">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground mb-1">Active Goals</p>
-              <p className="text-3xl font-bold text-accent">{summary.totalGoals}</p>
+              <p className="text-sm text-muted-foreground mb-1">Total EXP</p>
+              <p className="text-3xl font-bold text-accent">{totalExp}</p>
             </div>
             <TrendingUp className="w-10 h-10 text-accent glow-accent" />
           </div>
@@ -258,12 +214,10 @@ const Statistics = () => {
         <Card className="p-6 bg-card border-glow-gold animate-slide-up [animation-delay:300ms]">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground mb-1">Net Balance</p>
-              <p className="text-3xl font-bold text-gold">
-                {(summary.totalIncome - summary.totalExpenses).toLocaleString()}
-              </p>
+              <p className="text-sm text-muted-foreground mb-1">Best Streak</p>
+              <p className="text-3xl font-bold text-gold">{longestStreak} days</p>
             </div>
-            <Coins className="w-10 h-10 text-gold glow-gold" />
+            <Download className="w-10 h-10 text-gold glow-gold" />
           </div>
         </Card>
       </div>
@@ -354,95 +308,57 @@ const Statistics = () => {
           </ResponsiveContainer>
         </Card>
 
-        {/* Financial Trends Chart */}
+        {/* Streak Progress */}
         <Card className="p-6 bg-card border-glow-gold animate-fade-in [animation-delay:200ms] lg:col-span-2">
           <h2 className="text-xl font-bold text-gold mb-4 flex items-center gap-2">
-            <Coins className="w-5 h-5" />
-            Treasury Trends (Last 7 Days)
+            <TrendingUp className="w-5 h-5" />
+            Streak Progress
           </h2>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={financialData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-              <XAxis
-                dataKey="date"
-                stroke="hsl(var(--muted-foreground))"
-                style={{ fontSize: "12px" }}
-              />
-              <YAxis
-                stroke="hsl(var(--muted-foreground))"
-                style={{ fontSize: "12px" }}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "hsl(var(--card))",
-                  border: "1px solid hsl(var(--border))",
-                  borderRadius: "8px",
-                }}
-              />
-              <Legend />
-              <Line
-                type="monotone"
-                dataKey="income"
-                stroke="hsl(var(--accent))"
-                strokeWidth={2}
-                dot={{ fill: "hsl(var(--accent))", r: 4 }}
-                name="Income"
-              />
-              <Line
-                type="monotone"
-                dataKey="expenses"
-                stroke="hsl(var(--destructive))"
-                strokeWidth={2}
-                dot={{ fill: "hsl(var(--destructive))", r: 4 }}
-                name="Expenses"
-              />
-              <Line
-                type="monotone"
-                dataKey="net"
-                stroke="hsl(var(--gold))"
-                strokeWidth={3}
-                dot={{ fill: "hsl(var(--gold))", r: 5 }}
-                name="Net"
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-6 rounded-lg bg-gradient-to-br from-gold/10 to-gold/5 border border-gold/30">
+              <p className="text-sm text-muted-foreground mb-2">Current Streak</p>
+              <p className="text-5xl font-bold text-gold">{currentStreak}</p>
+              <p className="text-sm text-muted-foreground mt-2">consecutive days</p>
+            </div>
+            <div className="p-6 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/30">
+              <p className="text-sm text-muted-foreground mb-2">Longest Streak</p>
+              <p className="text-5xl font-bold text-primary">{longestStreak}</p>
+              <p className="text-sm text-muted-foreground mt-2">consecutive days</p>
+            </div>
+          </div>
         </Card>
       </div>
 
-      {/* Goals Progress Overview */}
+      {/* Recent Activity */}
       <Card className="p-6 bg-card border-glow-accent mt-6 animate-fade-in [animation-delay:300ms]">
         <h2 className="text-xl font-bold text-accent mb-4 flex items-center gap-2">
-          <TrendingUp className="w-5 h-5" />
-          Goal Progress Overview
+          <Target className="w-5 h-5" />
+          Recent Completed Quests
         </h2>
-        <div className="space-y-4">
-          {(data.goals || []).length === 0 ? (
+        <div className="space-y-3">
+          {completedTasks?.length === 0 ? (
             <p className="text-center text-muted-foreground py-8">
-              No goals set yet. Plant your first goal to track progress!
+              No completed quests yet. Start your journey!
             </p>
           ) : (
-            (data.goals || []).map((goal) => (
+            completedTasks?.slice(0, 5).map((task) => (
               <div
-                key={goal.id}
-                className="p-4 rounded-lg bg-gradient-accent border border-accent/30"
+                key={task.id}
+                className="p-4 rounded-lg bg-gradient-to-r from-accent/10 to-transparent border border-accent/30"
               >
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-accent-foreground">
-                    {goal.title}
+                    {task.title}
                   </h3>
                   <span className="text-sm font-bold text-accent">
-                    {goal.progress}%
+                    +{task.exp_reward} EXP
                   </span>
                 </div>
-                <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-accent transition-all duration-500"
-                    style={{ width: `${goal.progress}%` }}
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground mt-2">
-                  {goal.category === "short" ? "Short-term" : "Long-term"} Goal
-                </p>
+                {task.completed_at && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Completed {format(parseISO(task.completed_at), "MMM dd, yyyy 'at' h:mm a")}
+                  </p>
+                )}
               </div>
             ))
           )}
