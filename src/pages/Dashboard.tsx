@@ -2,7 +2,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoalsColumn } from "@/components/dashboard/GoalsColumn";
 import { AchievementsColumn } from "@/components/dashboard/AchievementsColumn";
-import { FinanceColumn } from "@/components/dashboard/FinanceColumn";
+import { TreasuryPanel } from "@/components/dashboard/TreasuryPanel";
 import { LevelUpModal } from "@/components/dashboard/LevelUpModal";
 import { PomodoroTimer } from "@/components/student/PomodoroTimer";
 import { HabitTracker } from "@/components/student/HabitTracker";
@@ -50,14 +50,6 @@ export interface Achievement {
   exp: number;
 }
 
-export interface Transaction {
-  id: string;
-  type: "income" | "expense";
-  amount: number;
-  category: string;
-  description: string;
-  date: Date;
-}
 
 export interface StreakData {
   currentStreak: number;
@@ -84,7 +76,7 @@ const Dashboard = () => {
   const { toast } = useToast();
   const [goals, setGoals] = useState<Goal[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [quote] = useState(getDailyQuote());
   const [activeTab, setActiveTab] = useState("quests");
@@ -120,7 +112,7 @@ const Dashboard = () => {
       const data = JSON.parse(savedData);
       setGoals(data.goals || []);
       setAchievements(data.achievements || []);
-      setTransactions(data.transactions || []);
+      
       
       if (data.streak) {
         const loadedStreak = data.streak as StreakData;
@@ -179,16 +171,15 @@ const Dashboard = () => {
     loadProfile();
   }, [user, authLoading, navigate]);
 
-  // Save local data (only goals, achievements, transactions, streak)
+  // Save local data (only goals, achievements, streak)
   useEffect(() => {
     const data = {
       goals,
       achievements,
-      transactions,
       streak,
     };
     localStorage.setItem("soloLevelingData", JSON.stringify(data));
-  }, [goals, achievements, transactions, streak]);
+  }, [goals, achievements, streak]);
 
   const updateStreak = () => {
     const today = startOfDay(new Date()).toISOString();
@@ -461,10 +452,7 @@ const Dashboard = () => {
                 tasksCompleted={completedTasksCount}
                 streak={streak}
               />
-              <FinanceColumn
-                transactions={transactions}
-                setTransactions={setTransactions}
-              />
+              <TreasuryPanel />
             </div>
           </TabsContent>
 
@@ -499,10 +487,7 @@ const Dashboard = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
               <HealthTracker />
               <HabitTracker onHabitComplete={handleHabitComplete} />
-              <FinanceColumn
-                transactions={transactions}
-                setTransactions={setTransactions}
-              />
+              <TreasuryPanel />
             </div>
           </TabsContent>
         </Tabs>
