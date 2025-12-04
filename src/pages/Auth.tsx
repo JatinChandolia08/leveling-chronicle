@@ -15,8 +15,44 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      toast({
+        title: "Email Required",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setLoading(true);
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth`,
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "📧 Reset Email Sent!",
+        description: "Check your inbox for the password reset link.",
+      });
+      setShowForgotPassword(false);
+    } catch (error: any) {
+      toast({
+        title: "Reset Failed",
+        description: error.message || "Could not send reset email. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     // Check if user is already logged in
@@ -225,47 +261,95 @@ const Auth = () => {
 
               {/* Login Tab */}
               <TabsContent value="login">
-                <form onSubmit={handleSignIn} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="login-email" className="font-ui text-foreground/80">
-                      Email
-                    </Label>
-                    <Input
-                      id="login-email"
-                      type="email"
-                      placeholder="your@email.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
-                      required
-                      disabled={loading}
-                    />
-                  </div>
+                {showForgotPassword ? (
+                  <form onSubmit={handleForgotPassword} className="space-y-4">
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Enter your email and we'll send you a reset link.
+                    </p>
+                    <div className="space-y-2">
+                      <Label htmlFor="reset-email" className="font-ui text-foreground/80">
+                        Email
+                      </Label>
+                      <Input
+                        id="reset-email"
+                        type="email"
+                        placeholder="your@email.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
+                        required
+                        disabled={loading}
+                      />
+                    </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="login-password" className="font-ui text-foreground/80">
-                      Password
-                    </Label>
-                    <Input
-                      id="login-password"
-                      type="password"
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
-                      required
+                    <Button
+                      type="submit"
+                      className="w-full mt-6 bg-gradient-primary text-primary-foreground hover:shadow-glow transition-all font-game"
                       disabled={loading}
-                    />
-                  </div>
+                    >
+                      {loading ? "SENDING..." : "SEND RESET LINK"}
+                    </Button>
 
-                  <Button
-                    type="submit"
-                    className="w-full mt-6 bg-gradient-primary text-primary-foreground hover:shadow-glow transition-all font-game"
-                    disabled={loading}
-                  >
-                    {loading ? "ENTERING..." : "RETURN TO GUILD"}
-                  </Button>
-                </form>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="w-full text-muted-foreground"
+                      onClick={() => setShowForgotPassword(false)}
+                    >
+                      Back to Login
+                    </Button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleSignIn} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="login-email" className="font-ui text-foreground/80">
+                        Email
+                      </Label>
+                      <Input
+                        id="login-email"
+                        type="email"
+                        placeholder="your@email.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
+                        required
+                        disabled={loading}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="login-password" className="font-ui text-foreground/80">
+                        Password
+                      </Label>
+                      <Input
+                        id="login-password"
+                        type="password"
+                        placeholder="••••••••"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
+                        required
+                        disabled={loading}
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      className="text-sm text-primary hover:underline"
+                      onClick={() => setShowForgotPassword(true)}
+                    >
+                      Forgot password?
+                    </button>
+
+                    <Button
+                      type="submit"
+                      className="w-full mt-4 bg-gradient-primary text-primary-foreground hover:shadow-glow transition-all font-game"
+                      disabled={loading}
+                    >
+                      {loading ? "ENTERING..." : "RETURN TO GUILD"}
+                    </Button>
+                  </form>
+                )}
               </TabsContent>
             </Tabs>
           </div>
