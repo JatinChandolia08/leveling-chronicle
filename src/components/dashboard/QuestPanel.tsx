@@ -45,6 +45,7 @@ export const QuestPanel = () => {
           onKeyPress={handleKeyPress}
           placeholder="Enter new quest..."
           className="bg-background/50 border-primary/20 text-sm"
+          maxLength={200}
         />
         <Button
           onClick={() => setIsSpecial(!isSpecial)}
