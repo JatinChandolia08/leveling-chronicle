@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 import { useToast } from "./use-toast";
 import { soundManager } from "@/lib/sounds";
+
+const taskTitleSchema = z.string().min(1, "Task title is required").max(200, "Task title must be 200 characters or less").trim();
 
 export interface Task {
   id: string;
@@ -78,13 +81,25 @@ export const useTasks = () => {
   }, [user]);
 
   const addTask = async (title: string, isSpecial: boolean = false) => {
-    if (!user || !title.trim()) return;
+    if (!user) return;
 
+    // Validate input with zod
+    const validationResult = taskTitleSchema.safeParse(title);
+    if (!validationResult.success) {
+      toast({
+        title: "Invalid Quest Title",
+        description: validationResult.error.errors[0]?.message || "Please enter a valid title",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const validatedTitle = validationResult.data;
     const expReward = isSpecial ? 5 : 1;
 
     const { error } = await supabase.from("tasks").insert({
       user_id: user.id,
-      title: title.trim(),
+      title: validatedTitle,
       exp_reward: expReward,
       is_special: isSpecial,
     });
