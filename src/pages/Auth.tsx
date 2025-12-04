@@ -89,9 +89,9 @@ const Auth = () => {
         navigate("/dashboard");
       }
     } catch (error: any) {
-      let errorMessage = error.message;
+      let errorMessage = "Something went wrong. Please try again.";
       if (error.message?.includes("Invalid login credentials")) {
-        errorMessage = "Invalid email or password. Please check your credentials and try again.";
+        errorMessage = "Wrong email or password. Make sure you're using the email you signed up with.";
       } else if (error.message?.includes("Email not confirmed")) {
         errorMessage = "Please verify your email before logging in.";
       }
@@ -188,7 +188,7 @@ const Auth = () => {
                     <Input
                       id="signup-email"
                       type="email"
-                      placeholder="hunter@guild.com"
+                      placeholder="your@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
@@ -233,7 +233,7 @@ const Auth = () => {
                     <Input
                       id="login-email"
                       type="email"
-                      placeholder="hunter@guild.com"
+                      placeholder="your@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
