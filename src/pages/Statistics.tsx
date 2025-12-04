@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, TrendingUp, Target, Coins, Zap, Download, FileJson, FileSpreadsheet } from "lucide-react";
@@ -33,7 +34,15 @@ interface StatisticsData {
 
 const Statistics = () => {
   const navigate = useNavigate();
+  const { user, loading } = useAuth();
   const [data, setData] = useState<StatisticsData | null>(null);
+
+  // Redirect to auth if not logged in
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/auth");
+    }
+  }, [user, loading, navigate]);
 
   useEffect(() => {
     const savedData = localStorage.getItem("soloLevelingData");
@@ -161,7 +170,7 @@ const Statistics = () => {
     exportToCSV(data!);
   };
 
-  if (!data) {
+  if (loading || !user || !data) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <p className="text-muted-foreground">Loading statistics...</p>
