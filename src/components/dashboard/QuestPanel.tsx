@@ -1,23 +1,31 @@
 import { useState } from "react";
-import { useTasks, Task } from "@/hooks/useTasks";
+import { useTasks, Task, TaskCategory } from "@/hooks/useTasks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  Plus, Star, Trash2, Swords, Sparkles, CheckCircle2, Circle
+  Plus, Star, Trash2, Swords, Sparkles, CheckCircle2, Circle, 
+  Calendar, CalendarDays, Clock
 } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+
+const CATEGORY_CONFIG: Record<TaskCategory, { label: string; icon: typeof Calendar; color: string; exp: number }> = {
+  daily: { label: 'Daily', icon: Calendar, color: 'primary', exp: 1 },
+  weekly: { label: 'Weekly', icon: CalendarDays, color: 'secondary', exp: 3 },
+  special: { label: 'Special', icon: Star, color: 'gold', exp: 5 },
+};
 
 export const QuestPanel = () => {
-  const { tasks, addTask, toggleTask, deleteTask, pendingTasks, completedTasks } = useTasks();
+  const { tasks, addTask, toggleTask, deleteTask, pendingTasks, completedTasks, dailyTasks, weeklyTasks, specialCategoryTasks } = useTasks();
   const [newTask, setNewTask] = useState("");
-  const [isSpecial, setIsSpecial] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<TaskCategory>('daily');
+  const [activeTab, setActiveTab] = useState<TaskCategory | 'all'>('all');
 
   const handleAddTask = () => {
     if (newTask.trim()) {
-      addTask(newTask, isSpecial);
+      addTask(newTask, selectedCategory);
       setNewTask("");
-      setIsSpecial(false);
     }
   };
 
@@ -25,6 +33,22 @@ export const QuestPanel = () => {
     if (e.key === "Enter") {
       handleAddTask();
     }
+  };
+
+  const getFilteredPendingTasks = () => {
+    if (activeTab === 'all') return pendingTasks;
+    return pendingTasks.filter(t => t.category === activeTab);
+  };
+
+  const getFilteredCompletedTasks = () => {
+    if (activeTab === 'all') return completedTasks;
+    return completedTasks.filter(t => t.category === activeTab);
+  };
+
+  const getCategoryCount = (category: TaskCategory) => {
+    const categoryTasks = tasks.filter(t => t.category === category);
+    const completed = categoryTasks.filter(t => t.is_completed).length;
+    return `${completed}/${categoryTasks.length}`;
   };
 
   return (
@@ -37,25 +61,41 @@ export const QuestPanel = () => {
         </span>
       </div>
 
+      {/* Category Selector for New Tasks */}
+      <div className="flex gap-1 mb-3">
+        {(Object.keys(CATEGORY_CONFIG) as TaskCategory[]).map((cat) => {
+          const config = CATEGORY_CONFIG[cat];
+          const Icon = config.icon;
+          return (
+            <Button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              variant="outline"
+              size="sm"
+              className={`flex-1 text-xs transition-all ${
+                selectedCategory === cat
+                  ? `bg-${config.color}/20 border-${config.color} text-${config.color}`
+                  : "border-muted text-muted-foreground"
+              }`}
+            >
+              <Icon className="w-3 h-3 mr-1" />
+              {config.label}
+              <span className="ml-1 opacity-70">+{config.exp}</span>
+            </Button>
+          );
+        })}
+      </div>
+
       {/* Add New Task */}
       <div className="flex gap-2 mb-4">
         <Input
           value={newTask}
           onChange={(e) => setNewTask(e.target.value)}
           onKeyPress={handleKeyPress}
-          placeholder="Enter new quest..."
+          placeholder={`New ${selectedCategory} quest...`}
           className="bg-background/50 border-primary/20 text-sm"
           maxLength={200}
         />
-        <Button
-          onClick={() => setIsSpecial(!isSpecial)}
-          variant="outline"
-          size="icon"
-          className={`shrink-0 ${isSpecial ? "bg-gold/20 border-gold text-gold" : "border-muted"}`}
-          title="Toggle Special Quest (+5 EXP)"
-        >
-          <Star className={`w-4 h-4 ${isSpecial ? "fill-gold" : ""}`} />
-        </Button>
         <Button
           onClick={handleAddTask}
           size="icon"
@@ -65,20 +105,31 @@ export const QuestPanel = () => {
         </Button>
       </div>
 
-      {isSpecial && (
-        <p className="text-xs text-gold mb-3 flex items-center gap-1">
-          <Sparkles className="w-3 h-3" />
-          Special Quest: +5 EXP on completion
-        </p>
-      )}
+      {/* Category Filter Tabs */}
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TaskCategory | 'all')} className="mb-3">
+        <TabsList className="w-full grid grid-cols-4 h-8 bg-muted/50">
+          <TabsTrigger value="all" className="text-xs data-[state=active]:bg-primary/20">
+            All
+          </TabsTrigger>
+          <TabsTrigger value="daily" className="text-xs data-[state=active]:bg-primary/20">
+            📅 {getCategoryCount('daily')}
+          </TabsTrigger>
+          <TabsTrigger value="weekly" className="text-xs data-[state=active]:bg-secondary/20">
+            📆 {getCategoryCount('weekly')}
+          </TabsTrigger>
+          <TabsTrigger value="special" className="text-xs data-[state=active]:bg-gold/20">
+            ⭐ {getCategoryCount('special')}
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
-      <ScrollArea className="h-[300px] pr-2">
+      <ScrollArea className="h-[280px] pr-2">
         {/* Pending Quests */}
-        {pendingTasks.length > 0 && (
+        {getFilteredPendingTasks().length > 0 && (
           <div className="mb-4">
             <p className="text-xs text-muted-foreground mb-2 font-ui">ACTIVE QUESTS</p>
             <div className="space-y-2">
-              {pendingTasks.map((task) => (
+              {getFilteredPendingTasks().map((task) => (
                 <TaskItem 
                   key={task.id} 
                   task={task} 
@@ -91,11 +142,11 @@ export const QuestPanel = () => {
         )}
 
         {/* Completed Quests */}
-        {completedTasks.length > 0 && (
+        {getFilteredCompletedTasks().length > 0 && (
           <div>
             <p className="text-xs text-muted-foreground mb-2 font-ui">COMPLETED</p>
             <div className="space-y-2">
-              {completedTasks.slice(0, 10).map((task) => (
+              {getFilteredCompletedTasks().slice(0, 10).map((task) => (
                 <TaskItem 
                   key={task.id} 
                   task={task} 
@@ -113,6 +164,13 @@ export const QuestPanel = () => {
             <p className="font-ui text-sm">No quests yet. Add your first quest!</p>
           </div>
         )}
+
+        {tasks.length > 0 && getFilteredPendingTasks().length === 0 && getFilteredCompletedTasks().length === 0 && (
+          <div className="text-center py-8 text-muted-foreground">
+            <Calendar className="w-10 h-10 mx-auto mb-2 opacity-30" />
+            <p className="font-ui text-sm">No quests in this category</p>
+          </div>
+        )}
       </ScrollArea>
     </div>
   );
@@ -125,13 +183,21 @@ interface TaskItemProps {
 }
 
 const TaskItem = ({ task, onToggle, onDelete }: TaskItemProps) => {
+  const config = CATEGORY_CONFIG[task.category];
+  const Icon = config.icon;
+  const isOverdue = task.deadline && new Date(task.deadline) < new Date() && !task.is_completed;
+
   return (
     <div
       className={`group flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer hover:scale-[1.02] ${
         task.is_completed
           ? "bg-primary/5 border-primary/20 opacity-70"
-          : task.is_special
+          : isOverdue
+          ? "bg-destructive/10 border-destructive/40"
+          : task.category === 'special'
           ? "bg-gold/5 border-gold/30 hover:border-gold/50"
+          : task.category === 'weekly'
+          ? "bg-secondary/5 border-secondary/30 hover:border-secondary/50"
           : "bg-background/30 border-border/50 hover:border-primary/50"
       }`}
       onClick={() => onToggle(task.id)}
@@ -140,7 +206,11 @@ const TaskItem = ({ task, onToggle, onDelete }: TaskItemProps) => {
         {task.is_completed ? (
           <CheckCircle2 className="w-5 h-5 text-primary" />
         ) : (
-          <Circle className={`w-5 h-5 ${task.is_special ? "text-gold" : "text-muted-foreground"}`} />
+          <Circle className={`w-5 h-5 ${
+            task.category === 'special' ? "text-gold" : 
+            task.category === 'weekly' ? "text-secondary" : 
+            "text-muted-foreground"
+          }`} />
         )}
       </div>
       
@@ -148,13 +218,24 @@ const TaskItem = ({ task, onToggle, onDelete }: TaskItemProps) => {
         <p className={`font-ui text-sm ${task.is_completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
           {task.title}
         </p>
-        <div className="flex items-center gap-2 mt-0.5">
-          {task.is_special && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-gold/20 text-gold flex items-center gap-1">
-              <Star className="w-2.5 h-2.5 fill-gold" /> SPECIAL
+        <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+          <span className={`text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 ${
+            task.category === 'special' 
+              ? "bg-gold/20 text-gold" 
+              : task.category === 'weekly'
+              ? "bg-secondary/20 text-secondary"
+              : "bg-primary/20 text-primary"
+          }`}>
+            <Icon className="w-2.5 h-2.5" />
+            {config.label}
+          </span>
+          <span className="text-[10px] text-muted-foreground">+{task.exp_reward} EXP</span>
+          {task.deadline && !task.is_completed && (
+            <span className={`text-[10px] flex items-center gap-0.5 ${isOverdue ? "text-destructive" : "text-muted-foreground"}`}>
+              <Clock className="w-2.5 h-2.5" />
+              {isOverdue ? "Overdue" : formatDistanceToNow(new Date(task.deadline), { addSuffix: true })}
             </span>
           )}
-          <span className="text-[10px] text-muted-foreground">+{task.exp_reward} EXP</span>
         </div>
       </div>
 
