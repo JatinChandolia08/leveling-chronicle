@@ -82,8 +82,10 @@ export type Database = {
       }
       tasks: {
         Row: {
+          category: string
           completed_at: string | null
           created_at: string | null
+          deadline: string | null
           description: string | null
           exp_reward: number
           id: string
@@ -94,8 +96,10 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          category?: string
           completed_at?: string | null
           created_at?: string | null
+          deadline?: string | null
           description?: string | null
           exp_reward?: number
           id?: string
@@ -106,8 +110,10 @@ export type Database = {
           user_id: string
         }
         Update: {
+          category?: string
           completed_at?: string | null
           created_at?: string | null
+          deadline?: string | null
           description?: string | null
           exp_reward?: number
           id?: string

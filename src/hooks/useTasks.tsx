@@ -7,6 +7,8 @@ import { soundManager } from "@/lib/sounds";
 
 const taskTitleSchema = z.string().min(1, "Task title is required").max(200, "Task title must be 200 characters or less").trim();
 
+export type TaskCategory = 'daily' | 'weekly' | 'special';
+
 export interface Task {
   id: string;
   user_id: string;
@@ -18,7 +20,15 @@ export interface Task {
   completed_at: string | null;
   created_at: string;
   updated_at: string;
+  category: TaskCategory;
+  deadline: string | null;
 }
+
+const CATEGORY_EXP: Record<TaskCategory, number> = {
+  daily: 1,
+  weekly: 3,
+  special: 5,
+};
 
 export const useTasks = () => {
   const { user } = useAuth();
@@ -38,7 +48,7 @@ export const useTasks = () => {
     if (error) {
       console.error("Error fetching tasks:", error);
     } else {
-      setTasks(data || []);
+      setTasks((data || []) as Task[]);
     }
     setLoading(false);
   };
@@ -80,7 +90,7 @@ export const useTasks = () => {
     };
   }, [user]);
 
-  const addTask = async (title: string, isSpecial: boolean = false) => {
+  const addTask = async (title: string, category: TaskCategory = 'daily') => {
     if (!user) return;
 
     // Validate input with zod
@@ -95,13 +105,28 @@ export const useTasks = () => {
     }
 
     const validatedTitle = validationResult.data;
-    const expReward = isSpecial ? 5 : 1;
+    const expReward = CATEGORY_EXP[category];
+    const isSpecial = category === 'special';
+    
+    // Calculate deadline based on category
+    let deadline: string | null = null;
+    const now = new Date();
+    if (category === 'daily') {
+      deadline = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59).toISOString();
+    } else if (category === 'weekly') {
+      const endOfWeek = new Date(now);
+      endOfWeek.setDate(now.getDate() + (7 - now.getDay()));
+      endOfWeek.setHours(23, 59, 59);
+      deadline = endOfWeek.toISOString();
+    }
 
     const { error } = await supabase.from("tasks").insert({
       user_id: user.id,
       title: validatedTitle,
       exp_reward: expReward,
       is_special: isSpecial,
+      category,
+      deadline,
     });
 
     if (error) {
@@ -112,8 +137,9 @@ export const useTasks = () => {
       });
     } else {
       soundManager.playClick();
+      const categoryLabels = { daily: '📅 Daily', weekly: '📆 Weekly', special: '⭐ Special' };
       toast({
-        title: isSpecial ? "⭐ Special Quest Created!" : "📋 Quest Created!",
+        title: `${categoryLabels[category]} Quest Created!`,
         description: `+${expReward} EXP on completion`,
       });
     }
@@ -188,6 +214,11 @@ export const useTasks = () => {
   const pendingTasks = tasks.filter((t) => !t.is_completed);
   const specialTasks = tasks.filter((t) => t.is_special);
   const completedSpecialTasks = specialTasks.filter((t) => t.is_completed);
+  
+  // Category-based filtering
+  const dailyTasks = tasks.filter((t) => t.category === 'daily');
+  const weeklyTasks = tasks.filter((t) => t.category === 'weekly');
+  const specialCategoryTasks = tasks.filter((t) => t.category === 'special');
 
   return {
     tasks,
@@ -199,6 +230,9 @@ export const useTasks = () => {
     pendingTasks,
     specialTasks,
     completedSpecialTasks,
+    dailyTasks,
+    weeklyTasks,
+    specialCategoryTasks,
     refetch: fetchTasks,
   };
 };
