@@ -1,4 +1,4 @@
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoalsColumn } from "@/components/dashboard/GoalsColumn";
 import { AchievementsColumn } from "@/components/dashboard/AchievementsColumn";
@@ -8,8 +8,6 @@ import { PomodoroTimer } from "@/components/student/PomodoroTimer";
 import { HabitTracker } from "@/components/student/HabitTracker";
 import { StudySchedule } from "@/components/student/StudySchedule";
 import { HealthTracker } from "@/components/student/HealthTracker";
-import { FloatingCrystal } from "@/components/3d/FloatingCrystal";
-import { FloatingOrb } from "@/components/3d/FloatingOrb";
 import { QuestPanel } from "@/components/dashboard/QuestPanel";
 import { PlayerStatsCard } from "@/components/dashboard/PlayerStatsCard";
 import { useToast } from "@/hooks/use-toast";
@@ -21,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   BarChart3, BookOpen, Quote, Flame, Swords, Shield, Crown, Star, Zap,
-  Target, Heart, Timer, Sparkles, Trophy, GraduationCap, LogOut, User, BookMarked, TrendingUp
+  Target, Heart, Sparkles, Trophy, GraduationCap, LogOut, User
 } from "lucide-react";
 import { getDailyQuote } from "@/lib/quotes";
 import { startOfDay, differenceInDays } from "date-fns";
@@ -86,16 +84,17 @@ const Dashboard = () => {
     lastCompletionDate: null,
     todayCompleted: false,
   });
-  const [particles] = useState(() => 
-    Array.from({ length: 20 }, (_, i) => ({
+  // Memoize particles for performance
+  const particles = useMemo(() => 
+    Array.from({ length: 12 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
       delay: Math.random() * 5,
-      size: Math.random() * 5 + 2,
+      size: Math.random() * 4 + 2,
       color: ['primary', 'secondary', 'accent', 'gold'][Math.floor(Math.random() * 4)],
     }))
-  );
+  , []);
 
   // Use database values for level/exp
   const playerLevel = currentLevel;
@@ -269,16 +268,13 @@ const Dashboard = () => {
         <div className="absolute bottom-0 left-1/3 w-[300px] h-[300px] bg-gold/5 rounded-full blur-[60px] animate-glow-pulse [animation-delay:0.5s]" />
       </div>
 
-      {/* 3D Decorative Elements */}
-      <div className="absolute top-4 right-4 w-20 h-20 pointer-events-none opacity-60 hidden lg:block">
-        <Suspense fallback={null}>
-          <FloatingCrystal color="#8b5cf6" scale={0.5} />
-        </Suspense>
+      {/* Decorative Elements - Using CSS instead of 3D for performance */}
+      <div className="absolute top-4 right-4 w-16 h-16 pointer-events-none hidden lg:block">
+        <div className="w-full h-full bg-gradient-to-br from-primary/30 to-secondary/30 rounded-xl rotate-45 animate-float blur-sm" />
+        <div className="absolute inset-2 bg-gradient-to-br from-primary/50 to-secondary/50 rounded-lg rotate-45 animate-float [animation-delay:0.5s]" />
       </div>
-      <div className="absolute bottom-24 left-4 w-24 h-24 pointer-events-none opacity-50 hidden lg:block">
-        <Suspense fallback={null}>
-          <FloatingOrb color="#00d4ff" scale={0.6} />
-        </Suspense>
+      <div className="absolute bottom-24 left-4 w-12 h-12 pointer-events-none hidden lg:block">
+        <div className="w-full h-full bg-gradient-radial from-accent/40 to-transparent rounded-full animate-pulse-glow" />
       </div>
 
       {/* Floating Icons */}
