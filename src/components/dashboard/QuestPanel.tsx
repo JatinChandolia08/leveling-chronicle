@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useTasks, Task, TaskCategory } from "@/hooks/useTasks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import {
   Calendar, CalendarDays, Clock
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { soundManager } from "@/lib/sounds";
 
 const CATEGORY_CONFIG: Record<TaskCategory, { label: string; icon: typeof Calendar; color: string; exp: number }> = {
   daily: { label: 'Daily', icon: Calendar, color: 'primary', exp: 1 },
@@ -22,8 +23,13 @@ export const QuestPanel = () => {
   const [selectedCategory, setSelectedCategory] = useState<TaskCategory>('daily');
   const [activeTab, setActiveTab] = useState<TaskCategory | 'all'>('all');
 
+  const playHover = useCallback(() => {
+    soundManager.playHover();
+  }, []);
+
   const handleAddTask = () => {
     if (newTask.trim()) {
+      soundManager.playClick();
       addTask(newTask, selectedCategory);
       setNewTask("");
     }
@@ -33,6 +39,11 @@ export const QuestPanel = () => {
     if (e.key === "Enter") {
       handleAddTask();
     }
+  };
+
+  const handleTabChange = (value: string) => {
+    soundManager.playClick();
+    setActiveTab(value as TaskCategory | 'all');
   };
 
   const getFilteredPendingTasks = () => {
@@ -63,27 +74,31 @@ export const QuestPanel = () => {
 
       {/* Category Selector for New Tasks */}
       <div className="flex gap-1 mb-3">
-        {(Object.keys(CATEGORY_CONFIG) as TaskCategory[]).map((cat) => {
-          const config = CATEGORY_CONFIG[cat];
-          const Icon = config.icon;
-          return (
-            <Button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              variant="outline"
-              size="sm"
-              className={`flex-1 text-xs transition-all ${
-                selectedCategory === cat
-                  ? `bg-${config.color}/20 border-${config.color} text-${config.color}`
-                  : "border-muted text-muted-foreground"
-              }`}
-            >
-              <Icon className="w-3 h-3 mr-1" />
-              {config.label}
-              <span className="ml-1 opacity-70">+{config.exp}</span>
-            </Button>
-          );
-        })}
+          {(Object.keys(CATEGORY_CONFIG) as TaskCategory[]).map((cat) => {
+            const config = CATEGORY_CONFIG[cat];
+            const Icon = config.icon;
+            return (
+              <Button
+                key={cat}
+                onClick={() => {
+                  soundManager.playClick();
+                  setSelectedCategory(cat);
+                }}
+                onMouseEnter={playHover}
+                variant="outline"
+                size="sm"
+                className={`flex-1 text-xs transition-all ${
+                  selectedCategory === cat
+                    ? `bg-${config.color}/20 border-${config.color} text-${config.color}`
+                    : "border-muted text-muted-foreground"
+                }`}
+              >
+                <Icon className="w-3 h-3 mr-1" />
+                {config.label}
+                <span className="ml-1 opacity-70">+{config.exp}</span>
+              </Button>
+            );
+          })}
       </div>
 
       {/* Add New Task */}
@@ -98,6 +113,7 @@ export const QuestPanel = () => {
         />
         <Button
           onClick={handleAddTask}
+          onMouseEnter={playHover}
           size="icon"
           className="shrink-0 bg-primary hover:bg-primary/80"
         >
@@ -106,18 +122,18 @@ export const QuestPanel = () => {
       </div>
 
       {/* Category Filter Tabs */}
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TaskCategory | 'all')} className="mb-3">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="mb-3">
         <TabsList className="w-full grid grid-cols-4 h-8 bg-muted/50">
-          <TabsTrigger value="all" className="text-xs data-[state=active]:bg-primary/20">
+          <TabsTrigger value="all" onMouseEnter={playHover} className="text-xs data-[state=active]:bg-primary/20">
             All
           </TabsTrigger>
-          <TabsTrigger value="daily" className="text-xs data-[state=active]:bg-primary/20">
+          <TabsTrigger value="daily" onMouseEnter={playHover} className="text-xs data-[state=active]:bg-primary/20">
             📅 {getCategoryCount('daily')}
           </TabsTrigger>
-          <TabsTrigger value="weekly" className="text-xs data-[state=active]:bg-secondary/20">
+          <TabsTrigger value="weekly" onMouseEnter={playHover} className="text-xs data-[state=active]:bg-secondary/20">
             📆 {getCategoryCount('weekly')}
           </TabsTrigger>
-          <TabsTrigger value="special" className="text-xs data-[state=active]:bg-gold/20">
+          <TabsTrigger value="special" onMouseEnter={playHover} className="text-xs data-[state=active]:bg-gold/20">
             ⭐ {getCategoryCount('special')}
           </TabsTrigger>
         </TabsList>
@@ -187,6 +203,15 @@ const TaskItem = ({ task, onToggle, onDelete }: TaskItemProps) => {
   const Icon = config.icon;
   const isOverdue = task.deadline && new Date(task.deadline) < new Date() && !task.is_completed;
 
+  const handleHover = () => {
+    soundManager.playHover();
+  };
+
+  const handleToggle = () => {
+    soundManager.playClick();
+    onToggle(task.id);
+  };
+
   return (
     <div
       className={`group flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer hover:scale-[1.02] ${
@@ -200,7 +225,8 @@ const TaskItem = ({ task, onToggle, onDelete }: TaskItemProps) => {
           ? "bg-secondary/5 border-secondary/30 hover:border-secondary/50"
           : "bg-background/30 border-border/50 hover:border-primary/50"
       }`}
-      onClick={() => onToggle(task.id)}
+      onClick={handleToggle}
+      onMouseEnter={handleHover}
     >
       <div className="shrink-0">
         {task.is_completed ? (
