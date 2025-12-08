@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoalsColumn } from "@/components/dashboard/GoalsColumn";
 import { AchievementsColumn } from "@/components/dashboard/AchievementsColumn";
@@ -236,6 +236,15 @@ const Dashboard = () => {
     navigate("/journal");
   };
 
+  const playHover = useCallback(() => {
+    soundManager.playHover();
+  }, []);
+
+  const handleTabChange = useCallback((value: string) => {
+    soundManager.playClick();
+    setActiveTab(value);
+  }, []);
+
   return (
     <div className="min-h-screen bg-background p-3 md:p-6 relative overflow-hidden">
       {/* Background Effects */}
@@ -318,6 +327,7 @@ const Dashboard = () => {
             )}
             <Button
               onClick={handleViewJournal}
+              onMouseEnter={playHover}
               variant="outline"
               size="sm"
               className="font-ui border-gold/40 text-gold hover:bg-gold/10 glow-gold transition-all hover:scale-105 group"
@@ -327,6 +337,7 @@ const Dashboard = () => {
             </Button>
             <Button
               onClick={handleViewStats}
+              onMouseEnter={playHover}
               variant="outline"
               size="sm"
               className="font-ui border-primary/40 text-primary hover:bg-primary/10 glow-primary transition-all hover:scale-105 group"
@@ -336,6 +347,7 @@ const Dashboard = () => {
             </Button>
             <Button
               onClick={signOut}
+              onMouseEnter={playHover}
               variant="outline"
               size="sm"
               className="font-ui border-destructive/40 text-destructive hover:bg-destructive/10 transition-all hover:scale-105 group"
@@ -404,10 +416,11 @@ const Dashboard = () => {
 
       {/* Main Content Tabs */}
       <div className="relative z-10">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
           <TabsList className="w-full grid grid-cols-4 mb-4 bg-card/60 backdrop-blur-sm border border-border/50 p-1 rounded-xl">
             <TabsTrigger 
               value="quests" 
+              onMouseEnter={playHover}
               className="font-ui text-xs md:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all"
             >
               <Swords className="w-4 h-4 mr-1 md:mr-2" />
@@ -415,6 +428,7 @@ const Dashboard = () => {
             </TabsTrigger>
             <TabsTrigger 
               value="growth"
+              onMouseEnter={playHover}
               className="font-ui text-xs md:text-sm data-[state=active]:bg-accent data-[state=active]:text-accent-foreground rounded-lg transition-all"
             >
               <Target className="w-4 h-4 mr-1 md:mr-2" />
@@ -422,6 +436,7 @@ const Dashboard = () => {
             </TabsTrigger>
             <TabsTrigger 
               value="student"
+              onMouseEnter={playHover}
               className="font-ui text-xs md:text-sm data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground rounded-lg transition-all"
             >
               <GraduationCap className="w-4 h-4 mr-1 md:mr-2" />
@@ -429,6 +444,7 @@ const Dashboard = () => {
             </TabsTrigger>
             <TabsTrigger 
               value="vitals"
+              onMouseEnter={playHover}
               className="font-ui text-xs md:text-sm data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground rounded-lg transition-all"
             >
               <Heart className="w-4 h-4 mr-1 md:mr-2" />
