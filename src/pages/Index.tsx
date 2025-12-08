@@ -1,34 +1,42 @@
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Swords, Shield, Crown, Flame, Zap, Star, ChevronRight, Sparkles, Trophy, Target, BookOpen, Heart } from "lucide-react";
+import { Swords, Shield, Crown, Flame, Zap, Star, Sparkles, Trophy, Target, ChevronRight } from "lucide-react";
 import { soundManager } from "@/lib/sounds";
-import { FloatingCrystal } from "@/components/3d/FloatingCrystal";
-import { MagicPortal } from "@/components/3d/MagicPortal";
 
 const Index = () => {
   const navigate = useNavigate();
   const [isAnimating, setIsAnimating] = useState(false);
-  const [showSubtitle, setShowSubtitle] = useState(false);
-  const [showButton, setShowButton] = useState(false);
-  const [showFeatures, setShowFeatures] = useState(false);
-  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; delay: number; color: string; size: number }>>([]);
+  const [showContent, setShowContent] = useState(false);
+  const [hoveredOrb, setHoveredOrb] = useState<number | null>(null);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+  const [clickRipples, setClickRipples] = useState<Array<{ id: number; x: number; y: number }>>([]);
 
-  useEffect(() => {
-    const newParticles = Array.from({ length: 30 }, (_, i) => ({
+  // Memoized particles for performance
+  const particles = useMemo(() => 
+    Array.from({ length: 40 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
-      delay: Math.random() * 5,
+      delay: Math.random() * 8,
+      duration: 3 + Math.random() * 4,
       color: ['primary', 'secondary', 'accent', 'gold'][Math.floor(Math.random() * 4)],
-      size: Math.random() * 6 + 2,
-    }));
-    setParticles(newParticles);
+      size: Math.random() * 5 + 2,
+    }))
+  , []);
 
-    setTimeout(() => setShowSubtitle(true), 600);
-    setTimeout(() => setShowButton(true), 1000);
-    setTimeout(() => setShowFeatures(true), 1400);
+  // Floating orbs configuration
+  const orbs = useMemo(() => [
+    { id: 1, icon: Swords, label: "QUESTS", color: "primary", x: 15, y: 25, size: 80 },
+    { id: 2, icon: Shield, label: "DEFENSE", color: "secondary", x: 85, y: 20, size: 70 },
+    { id: 3, icon: Crown, label: "RANK UP", color: "gold", x: 20, y: 70, size: 75 },
+    { id: 4, icon: Flame, label: "STREAKS", color: "destructive", x: 80, y: 75, size: 70 },
+    { id: 5, icon: Star, label: "SKILLS", color: "accent", x: 50, y: 15, size: 60 },
+    { id: 6, icon: Trophy, label: "GLORY", color: "gold", x: 50, y: 85, size: 65 },
+  ], []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowContent(true), 300);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -42,225 +50,259 @@ const Index = () => {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
-  const handleStart = () => {
+  const handleClick = useCallback((e: React.MouseEvent) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    
+    setClickRipples(prev => [...prev, { id: Date.now(), x, y }]);
+    soundManager.playClick();
+    
+    setTimeout(() => {
+      setClickRipples(prev => prev.slice(1));
+    }, 1000);
+  }, []);
+
+  const handleStart = useCallback(() => {
     soundManager.playLevelUp();
     setIsAnimating(true);
-    setTimeout(() => {
-      navigate("/auth");
-    }, 1200);
-  };
+    setTimeout(() => navigate("/auth"), 1200);
+  }, [navigate]);
 
   return (
-    <div className="relative min-h-screen bg-background overflow-hidden flex items-center justify-center">
-      {/* Dynamic Background */}
+    <div 
+      className="relative min-h-screen bg-background overflow-hidden flex items-center justify-center cursor-crosshair"
+      onClick={handleClick}
+    >
+      {/* Dynamic Background - Follows Mouse */}
       <div 
-        className="absolute inset-0 transition-all duration-1000"
+        className="absolute inset-0 transition-all duration-500"
         style={{
-          background: `radial-gradient(circle at ${mousePos.x}% ${mousePos.y}%, hsl(var(--primary) / 0.15) 0%, transparent 50%)`,
+          background: `
+            radial-gradient(circle at ${mousePos.x}% ${mousePos.y}%, hsl(var(--primary) / 0.2) 0%, transparent 40%),
+            radial-gradient(circle at ${100 - mousePos.x}% ${100 - mousePos.y}%, hsl(var(--secondary) / 0.15) 0%, transparent 35%),
+            radial-gradient(circle at 50% 50%, hsl(var(--accent) / 0.1) 0%, transparent 50%)
+          `,
         }}
       />
       
-      {/* Cyber Grid */}
-      <div className="absolute inset-0 cyber-grid opacity-30" />
-      <div className="absolute inset-0 hex-pattern" />
+      {/* Cyber Grid with Parallax */}
+      <div 
+        className="absolute inset-0 cyber-grid opacity-40 transition-transform duration-300"
+        style={{ transform: `translate(${(mousePos.x - 50) * 0.1}px, ${(mousePos.y - 50) * 0.1}px)` }}
+      />
+      <div className="absolute inset-0 hex-pattern opacity-20" />
+
+      {/* Click Ripple Effects */}
+      {clickRipples.map(ripple => (
+        <div
+          key={ripple.id}
+          className="absolute pointer-events-none animate-ripple"
+          style={{
+            left: `${ripple.x}%`,
+            top: `${ripple.y}%`,
+            transform: 'translate(-50%, -50%)',
+          }}
+        >
+          <div className="w-4 h-4 rounded-full border-2 border-primary animate-ping" />
+          <div className="absolute inset-0 w-4 h-4 rounded-full bg-primary/30 animate-pulse" />
+        </div>
+      ))}
 
       {/* Animated Particles */}
       <div className="absolute inset-0 pointer-events-none">
         {particles.map((particle) => (
           <div
             key={particle.id}
-            className={`particle bg-${particle.color}`}
+            className="absolute rounded-full animate-particle-float"
             style={{
               left: `${particle.x}%`,
               top: `${particle.y}%`,
               width: `${particle.size}px`,
               height: `${particle.size}px`,
+              backgroundColor: `hsl(var(--${particle.color}))`,
               animationDelay: `${particle.delay}s`,
-              boxShadow: `0 0 ${particle.size * 2}px hsl(var(--${particle.color}) / 0.6)`,
+              animationDuration: `${particle.duration}s`,
+              boxShadow: `0 0 ${particle.size * 3}px hsl(var(--${particle.color}) / 0.8)`,
             }}
           />
         ))}
       </div>
 
-      {/* Ambient Glows */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[150px] animate-glow-pulse" />
-        <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-secondary/10 rounded-full blur-[120px] animate-glow-pulse [animation-delay:1s]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gold/5 rounded-full blur-[100px] animate-glow-pulse [animation-delay:0.5s]" />
-        <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[400px] bg-accent/8 rounded-full blur-[80px] animate-glow-pulse [animation-delay:1.5s]" />
-      </div>
-
-      {/* 3D Elements */}
-      <div className="absolute top-10 left-10 w-32 h-32 pointer-events-none">
-        <Suspense fallback={null}>
-          <FloatingCrystal color="#8b5cf6" scale={0.8} />
-        </Suspense>
-      </div>
-      <div className="absolute top-20 right-16 w-28 h-28 pointer-events-none">
-        <Suspense fallback={null}>
-          <FloatingCrystal color="#00d4ff" scale={0.6} />
-        </Suspense>
-      </div>
-      <div className="absolute bottom-20 left-20 w-36 h-36 pointer-events-none">
-        <Suspense fallback={null}>
-          <FloatingCrystal color="#22c55e" scale={0.7} />
-        </Suspense>
-      </div>
-      <div className="absolute bottom-32 right-24 w-24 h-24 pointer-events-none">
-        <Suspense fallback={null}>
-          <FloatingCrystal color="#ffd700" scale={0.5} />
-        </Suspense>
-      </div>
-
-      {/* Floating Icons */}
+      {/* Ambient Energy Waves */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <Swords className="absolute top-[15%] left-[8%] w-10 h-10 text-primary/30 animate-float" />
-        <Shield className="absolute top-[25%] right-[10%] w-12 h-12 text-secondary/30 animate-float [animation-delay:0.5s]" />
-        <Crown className="absolute bottom-[25%] left-[12%] w-11 h-11 text-gold/30 animate-float [animation-delay:1s]" />
-        <Flame className="absolute bottom-[20%] right-[15%] w-10 h-10 text-destructive/30 animate-float [animation-delay:1.5s]" />
-        <Star className="absolute top-[45%] left-[5%] w-8 h-8 text-accent/30 animate-float [animation-delay:2s]" />
-        <Zap className="absolute top-[35%] right-[8%] w-9 h-9 text-primary/30 animate-float [animation-delay:2.5s]" />
-        <Trophy className="absolute top-[60%] right-[5%] w-10 h-10 text-gold/30 animate-float [animation-delay:0.8s]" />
-        <Target className="absolute bottom-[40%] left-[8%] w-9 h-9 text-destructive/30 animate-float [animation-delay:1.2s]" />
-        <Sparkles className="absolute top-[70%] left-[15%] w-8 h-8 text-secondary/30 animate-float [animation-delay:1.8s]" />
-        <BookOpen className="absolute top-[20%] left-[45%] w-8 h-8 text-accent/30 animate-float [animation-delay:2.2s]" />
-        <Heart className="absolute bottom-[15%] left-[40%] w-7 h-7 text-destructive/30 animate-float [animation-delay:0.3s]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%]">
+          <div className="absolute inset-0 rounded-full border border-primary/20 animate-energy-wave" />
+          <div className="absolute inset-[5%] rounded-full border border-secondary/15 animate-energy-wave [animation-delay:0.5s]" />
+          <div className="absolute inset-[10%] rounded-full border border-accent/10 animate-energy-wave [animation-delay:1s]" />
+        </div>
       </div>
 
-      {/* Main Content */}
+      {/* Interactive Floating Orbs */}
+      {orbs.map((orb) => {
+        const isHovered = hoveredOrb === orb.id;
+        const OrbIcon = orb.icon;
+        return (
+          <div
+            key={orb.id}
+            className={`absolute cursor-pointer transition-all duration-500 z-20 ${showContent ? 'opacity-100 scale-100' : 'opacity-0 scale-0'}`}
+            style={{
+              left: `${orb.x}%`,
+              top: `${orb.y}%`,
+              transform: `translate(-50%, -50%) scale(${isHovered ? 1.3 : 1})`,
+              transitionDelay: `${orb.id * 0.1}s`,
+            }}
+            onMouseEnter={() => {
+              setHoveredOrb(orb.id);
+              soundManager.playHover();
+            }}
+            onMouseLeave={() => setHoveredOrb(null)}
+          >
+            {/* Orb Glow */}
+            <div 
+              className={`absolute inset-0 rounded-full blur-xl transition-all duration-300 ${isHovered ? 'opacity-80 scale-150' : 'opacity-40'}`}
+              style={{ 
+                background: `radial-gradient(circle, hsl(var(--${orb.color})) 0%, transparent 70%)`,
+                width: orb.size,
+                height: orb.size,
+              }}
+            />
+            
+            {/* Orb Container */}
+            <div 
+              className={`relative rounded-full border-2 flex items-center justify-center animate-float backdrop-blur-sm transition-all duration-300 ${
+                isHovered ? `border-${orb.color} bg-${orb.color}/30` : `border-${orb.color}/50 bg-${orb.color}/10`
+              }`}
+              style={{ 
+                width: orb.size,
+                height: orb.size,
+                animationDelay: `${orb.id * 0.3}s`,
+                boxShadow: isHovered 
+                  ? `0 0 40px hsl(var(--${orb.color}) / 0.6), inset 0 0 20px hsl(var(--${orb.color}) / 0.2)`
+                  : `0 0 20px hsl(var(--${orb.color}) / 0.3)`,
+              }}
+            >
+              <OrbIcon 
+                className={`transition-all duration-300 text-${orb.color}`}
+                style={{ 
+                  width: orb.size * 0.4,
+                  height: orb.size * 0.4,
+                  filter: isHovered ? `drop-shadow(0 0 10px hsl(var(--${orb.color})))` : 'none',
+                }}
+              />
+              
+              {/* Orbiting particles */}
+              {isHovered && (
+                <>
+                  <div className="absolute w-2 h-2 rounded-full bg-current animate-orbit" style={{ color: `hsl(var(--${orb.color}))` }} />
+                  <div className="absolute w-1.5 h-1.5 rounded-full bg-current animate-orbit-reverse" style={{ color: `hsl(var(--${orb.color}))` }} />
+                </>
+              )}
+            </div>
+            
+            {/* Label */}
+            <div 
+              className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap transition-all duration-300 font-game text-xs tracking-wider ${
+                isHovered ? 'opacity-100 translate-y-2' : 'opacity-0 translate-y-0'
+              }`}
+              style={{ 
+                top: '100%',
+                color: `hsl(var(--${orb.color}))`,
+                textShadow: `0 0 10px hsl(var(--${orb.color}))`,
+              }}
+            >
+              {orb.label}
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Center Portal - Main CTA */}
       <div
-        className={`relative z-10 text-center px-4 max-w-5xl mx-auto transition-all duration-1000 ${
-          isAnimating ? "opacity-0 scale-150 blur-lg" : "opacity-100 scale-100"
+        className={`relative z-30 text-center transition-all duration-1000 ${
+          isAnimating ? "opacity-0 scale-[3] blur-lg" : showContent ? "opacity-100 scale-100" : "opacity-0 scale-50"
         }`}
       >
-        {/* 3D Portal Logo */}
-        <div className="mb-6 relative">
-          <div className="w-48 h-48 md:w-64 md:h-64 mx-auto relative">
-            <Suspense fallback={
-              <div className="w-full h-full flex items-center justify-center">
-                <Swords className="w-24 h-24 text-primary animate-glow-pulse" />
-              </div>
-            }>
-              <MagicPortal />
-            </Suspense>
-            {/* Orbiting badges */}
-            <div className="absolute -top-4 -right-4 animate-float">
-              <div className="rank-badge rank-s text-xs">S</div>
-            </div>
-            <div className="absolute -bottom-4 -left-4 animate-float [animation-delay:0.5s]">
-              <div className="rank-badge rank-a text-xs">A</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Title */}
-        <div className="mb-4 animate-fade-in">
-          <div className="inline-block relative">
-            <h1 
-              className="font-game text-5xl md:text-7xl lg:text-8xl font-black tracking-widest anime-title relative"
-              data-text="SOLO"
-            >
-              <span className="text-primary text-glow-primary bg-clip-text">SOLO</span>
-            </h1>
-            <div className="absolute -right-8 -top-2">
-              <Sparkles className="w-8 h-8 text-gold animate-glow-pulse" />
-            </div>
-          </div>
-          <h1 
-            className="font-game text-5xl md:text-7xl lg:text-8xl font-black tracking-widest anime-title mt-1"
-            data-text="LEVELING"
-          >
-            <span className="bg-gradient-to-r from-foreground via-secondary to-foreground bg-clip-text text-transparent">
-              LEVELING
-            </span>
-          </h1>
-          <p className="font-pixel text-xs md:text-sm text-gold mt-4 tracking-wider animate-glow-pulse">
-            ⚔️ STUDENT EDITION ⚔️
-          </p>
-        </div>
-
-        {/* Subtitle */}
-        <div className={`mb-8 transition-all duration-700 ${showSubtitle ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-          <p className="font-ui text-lg md:text-xl text-muted-foreground mb-4 max-w-2xl mx-auto">
-            Transform your daily routine into an epic adventure. 
-            <span className="text-primary font-semibold"> Level up</span> your productivity, 
-            <span className="text-accent font-semibold"> conquer</span> your goals, and become the 
-            <span className="text-gold font-semibold"> ultimate student hunter</span>.
-          </p>
+        {/* Portal Rings */}
+        <div className="relative w-64 h-64 md:w-80 md:h-80 mx-auto mb-6">
+          {/* Outer rotating ring */}
+          <div className="absolute inset-0 rounded-full border-4 border-primary/30 animate-spin-slow" />
+          <div className="absolute inset-4 rounded-full border-2 border-secondary/40 animate-spin-reverse" />
+          <div className="absolute inset-8 rounded-full border border-accent/50 animate-spin-slow [animation-duration:8s]" />
           
-          {/* Rank Progression */}
-          <div className="flex justify-center items-center gap-1 md:gap-2 flex-wrap">
-            <span className="rank-badge rank-c text-[10px] md:text-xs scale-90">E</span>
-            <ChevronRight className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground/50" />
-            <span className="rank-badge rank-c text-[10px] md:text-xs scale-95">D</span>
-            <ChevronRight className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground/50" />
-            <span className="rank-badge rank-c text-[10px] md:text-xs">C</span>
-            <ChevronRight className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground/50" />
-            <span className="rank-badge rank-b text-[10px] md:text-xs scale-105">B</span>
-            <ChevronRight className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground/50" />
-            <span className="rank-badge rank-a text-[10px] md:text-xs scale-110">A</span>
-            <ChevronRight className="w-4 h-4 md:w-5 md:h-5 text-muted-foreground/50" />
-            <span className="rank-badge rank-s text-[10px] md:text-xs scale-115 animate-glow-pulse">S</span>
-          </div>
-        </div>
-
-        {/* Start Button */}
-        <div className={`mb-8 transition-all duration-700 ${showButton ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-          <Button
-            onClick={handleStart}
-            size="lg"
-            className="font-game text-lg md:text-xl px-10 md:px-16 py-8 md:py-10 bg-gradient-to-r from-primary via-primary/90 to-primary hover:from-primary/90 hover:to-primary/80 text-primary-foreground glow-primary transition-all hover:scale-110 active:scale-95 power-surge group relative overflow-hidden"
+          {/* Energy core */}
+          <div className="absolute inset-12 rounded-full bg-gradient-to-br from-primary/20 via-secondary/20 to-accent/20 animate-pulse-glow backdrop-blur-md" />
+          
+          {/* Center content */}
+          <div 
+            className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer group"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleStart();
+            }}
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
-            <Swords className="w-6 h-6 md:w-7 md:h-7 mr-3 group-hover:rotate-45 transition-transform" />
-            <span className="relative">AWAKEN YOUR POWER</span>
-            <Zap className="w-6 h-6 md:w-7 md:h-7 ml-3 group-hover:animate-bounce" />
-          </Button>
-        </div>
-
-        {/* Feature Pills */}
-        <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 md:gap-3 transition-all duration-700 ${showFeatures ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-          {[
-            { icon: Swords, label: 'Daily Quests', color: 'secondary' },
-            { icon: Target, label: 'Skill Tree', color: 'accent' },
-            { icon: Flame, label: 'Streaks', color: 'destructive' },
-            { icon: Trophy, label: 'Achievements', color: 'gold' },
-            { icon: Heart, label: 'Vitality', color: 'destructive' },
-            { icon: BookOpen, label: 'Study Hub', color: 'primary' },
-          ].map((feature, index) => (
-            <div
-              key={feature.label}
-              className={`px-4 py-3 rounded-xl bg-gradient-${feature.color} border border-${feature.color}/40 text-sm text-foreground font-ui hover:scale-105 transition-all cursor-default flex items-center justify-center gap-2 backdrop-blur-sm`}
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              <feature.icon className={`w-4 h-4 text-${feature.color}`} />
-              <span className="hidden md:inline">{feature.label}</span>
+            {/* Main icon */}
+            <div className="relative mb-2">
+              <Swords className="w-16 h-16 md:w-20 md:h-20 text-primary group-hover:scale-125 transition-transform duration-300" 
+                style={{ filter: 'drop-shadow(0 0 20px hsl(var(--primary)))' }}
+              />
+              <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-gold animate-pulse" />
             </div>
-          ))}
+            
+            {/* Title */}
+            <h1 className="font-game text-3xl md:text-4xl font-black tracking-widest text-primary text-glow-primary group-hover:scale-110 transition-transform">
+              SOLO
+            </h1>
+            <h2 className="font-game text-2xl md:text-3xl font-bold tracking-wider bg-gradient-to-r from-secondary via-accent to-secondary bg-clip-text text-transparent">
+              LEVELING
+            </h2>
+            
+            {/* Start indicator */}
+            <div className="mt-4 flex items-center gap-2 text-muted-foreground group-hover:text-primary transition-colors">
+              <span className="font-ui text-sm animate-pulse">TAP TO ENTER</span>
+              <ChevronRight className="w-4 h-4 animate-bounce-horizontal" />
+            </div>
+          </div>
+          
+          {/* Rank badges orbiting */}
+          <div className="absolute -top-4 left-1/2 -translate-x-1/2 animate-float">
+            <span className="rank-badge rank-s text-sm animate-glow-pulse">S</span>
+          </div>
+          <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 animate-float [animation-delay:1s]">
+            <span className="rank-badge rank-a text-sm">A</span>
+          </div>
+          <div className="absolute top-1/2 -left-6 -translate-y-1/2 animate-float [animation-delay:0.5s]">
+            <span className="rank-badge rank-b text-xs">B</span>
+          </div>
+          <div className="absolute top-1/2 -right-6 -translate-y-1/2 animate-float [animation-delay:1.5s]">
+            <span className="rank-badge rank-c text-xs">C</span>
+          </div>
         </div>
 
-        {/* Stats Preview */}
-        <div className={`mt-8 flex justify-center gap-6 md:gap-12 transition-all duration-700 delay-300 ${showFeatures ? 'opacity-100' : 'opacity-0'}`}>
-          <div className="text-center">
-            <span className="font-game text-2xl md:text-3xl text-primary text-glow-primary">∞</span>
-            <p className="text-xs text-muted-foreground font-ui">Possibilities</p>
+        {/* Bottom Stats - Minimal */}
+        <div className={`flex justify-center gap-8 transition-all duration-700 delay-500 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <div className="text-center group cursor-default">
+            <span className="font-game text-3xl text-primary text-glow-primary group-hover:scale-125 inline-block transition-transform">∞</span>
+            <p className="text-xs text-muted-foreground font-ui opacity-0 group-hover:opacity-100 transition-opacity">LEVELS</p>
           </div>
-          <div className="text-center">
-            <span className="font-game text-2xl md:text-3xl text-accent text-glow-accent">100</span>
-            <p className="text-xs text-muted-foreground font-ui">Max Level</p>
+          <div className="text-center group cursor-default">
+            <span className="font-game text-3xl text-gold text-glow-gold group-hover:scale-125 inline-block transition-transform">S</span>
+            <p className="text-xs text-muted-foreground font-ui opacity-0 group-hover:opacity-100 transition-opacity">RANK</p>
           </div>
-          <div className="text-center">
-            <span className="font-game text-2xl md:text-3xl text-gold text-glow-gold">S</span>
-            <p className="text-xs text-muted-foreground font-ui">Top Rank</p>
+          <div className="text-center group cursor-default">
+            <span className="font-game text-3xl text-destructive group-hover:scale-125 inline-block transition-transform">🔥</span>
+            <p className="text-xs text-muted-foreground font-ui opacity-0 group-hover:opacity-100 transition-opacity">STREAKS</p>
           </div>
         </div>
       </div>
 
-      {/* Scan lines */}
-      <div className="absolute inset-0 scan-lines pointer-events-none opacity-50" />
+      {/* Scan lines overlay */}
+      <div className="absolute inset-0 scan-lines pointer-events-none opacity-30" />
       
-      {/* Bottom gradient fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent pointer-events-none" />
+      {/* Vignette */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        background: 'radial-gradient(circle at 50% 50%, transparent 30%, hsl(var(--background)) 100%)'
+      }} />
     </div>
   );
 };
