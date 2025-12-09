@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 import { useToast } from "./use-toast";
 import { soundManager } from "@/lib/sounds";
+import { useScreenEffects } from "./useScreenEffects";
 
 const taskTitleSchema = z.string().min(1, "Task title is required").max(200, "Task title must be 200 characters or less").trim();
 
@@ -33,6 +34,7 @@ const CATEGORY_EXP: Record<TaskCategory, number> = {
 export const useTasks = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { triggerTaskComplete } = useScreenEffects();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -166,6 +168,7 @@ export const useTasks = () => {
     } else {
       if (newCompleted) {
         soundManager.playTaskComplete();
+        triggerTaskComplete();
         toast({
           title: task.is_special ? "⭐ Special Quest Complete!" : "✅ Quest Complete!",
           description: `+${task.exp_reward} EXP earned!`,

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoalsColumn } from "@/components/dashboard/GoalsColumn";
 import { AchievementsColumn } from "@/components/dashboard/AchievementsColumn";
@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { useTasks } from "@/hooks/useTasks";
+import { useScreenEffects } from "@/hooks/useScreenEffects";
 import { soundManager } from "@/lib/sounds";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -70,6 +71,7 @@ const Dashboard = () => {
   const { user, loading: authLoading, signOut } = useAuth();
   const { currentLevel, currentExp, rankInfo, stats } = usePlayerStats();
   const { completedTasks: dbCompletedTasks } = useTasks();
+  const { triggerLevelUp } = useScreenEffects();
   const [profile, setProfile] = useState<any>(null);
   const { toast } = useToast();
   const [goals, setGoals] = useState<Goal[]>([]);
@@ -84,6 +86,9 @@ const Dashboard = () => {
     lastCompletionDate: null,
     todayCompleted: false,
   });
+  
+  // Track previous level to detect level ups
+  const prevLevelRef = useRef<number | null>(null);
   // Memoize particles for performance
   const particles = useMemo(() => 
     Array.from({ length: 12 }, (_, i) => ({
@@ -169,6 +174,16 @@ const Dashboard = () => {
 
     loadProfile();
   }, [user, authLoading, navigate]);
+
+  // Detect level ups and trigger effects
+  useEffect(() => {
+    if (prevLevelRef.current !== null && currentLevel > prevLevelRef.current) {
+      soundManager.playLevelUp();
+      triggerLevelUp();
+      setShowLevelUp(true);
+    }
+    prevLevelRef.current = currentLevel;
+  }, [currentLevel, triggerLevelUp]);
 
   // Save local data (only goals, achievements, streak)
   useEffect(() => {
