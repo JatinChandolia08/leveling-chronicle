@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, BookOpen, Calendar, Save, Trash2, Sparkles, Quote, Scroll, Feather, Star } from "lucide-react";
+import { ArrowLeft, BookOpen, Calendar, Save, Trash2, Sparkles, Quote, Scroll, Feather } from "lucide-react";
 import { soundManager } from "@/lib/sounds";
 import { getDailyQuote, getRandomQuote } from "@/lib/quotes";
 import { format } from "date-fns";
@@ -18,14 +18,14 @@ interface JournalEntry {
 }
 
 const moods = [
-  { emoji: "⚔️", label: "Warrior" },
-  { emoji: "🔥", label: "Fired Up" },
-  { emoji: "💪", label: "Strong" },
-  { emoji: "🌟", label: "Inspired" },
-  { emoji: "😌", label: "Peaceful" },
-  { emoji: "🤔", label: "Reflective" },
+  { emoji: "😊", label: "Happy" },
+  { emoji: "😌", label: "Calm" },
+  { emoji: "💪", label: "Motivated" },
+  { emoji: "🤔", label: "Thoughtful" },
   { emoji: "😤", label: "Determined" },
+  { emoji: "😔", label: "Low" },
   { emoji: "🎯", label: "Focused" },
+  { emoji: "✨", label: "Grateful" },
 ];
 
 const Journal = () => {
@@ -36,20 +36,10 @@ const Journal = () => {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [quote, setQuote] = useState(getDailyQuote());
   const [isWriting, setIsWriting] = useState(false);
-  const [particles] = useState(() =>
-    Array.from({ length: 12 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      delay: Math.random() * 5,
-      color: ['primary', 'secondary', 'gold'][Math.floor(Math.random() * 3)],
-    }))
-  );
 
   const today = format(new Date(), "yyyy-MM-dd");
-  const todayFormatted = format(new Date(), "MMMM dd, yyyy");
+  const todayFormatted = format(new Date(), "EEEE, MMMM dd, yyyy");
 
-  // Redirect to auth if not logged in
   useEffect(() => {
     if (!loading && !user) {
       navigate("/auth");
@@ -116,73 +106,54 @@ const Journal = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-6 relative overflow-hidden cyber-grid">
-      {/* Animated Background */}
-      <div className="absolute inset-0 pointer-events-none">
-        {particles.map((particle) => (
-          <div
-            key={particle.id}
-            className={`particle bg-${particle.color}`}
-            style={{
-              left: `${particle.x}%`,
-              top: `${particle.y}%`,
-              animationDelay: `${particle.delay}s`,
-              boxShadow: `0 0 10px hsl(var(--${particle.color}) / 0.5)`,
-            }}
-          />
-        ))}
-        <div className="absolute top-1/4 left-1/4 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px] animate-glow-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-[300px] h-[300px] bg-gold/5 rounded-full blur-[80px] animate-glow-pulse [animation-delay:1s]" />
-      </div>
-
+    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
       {/* Header */}
-      <div className="relative z-10 mb-6">
+      <div className="max-w-5xl mx-auto mb-8">
         <Button
           variant="ghost"
           onClick={handleBack}
-          className="mb-4 font-ui text-primary hover:text-primary/80 hover:scale-105 transition-all group"
+          className="mb-6 text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
         >
-          <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
+          <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Dashboard
         </Button>
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <Scroll className="w-12 h-12 text-primary glow-primary animate-glow-pulse" />
-              <Feather className="absolute -bottom-1 -right-1 w-6 h-6 text-gold" />
-            </div>
-            <div>
-              <h1 className="font-game text-3xl md:text-4xl lg:text-5xl font-bold text-primary text-glow-primary tracking-wider animate-fade-in">
-                HUNTER JOURNAL
-              </h1>
-              <p className="font-ui text-muted-foreground">Document your legendary journey</p>
-            </div>
+        
+        <div className="flex items-center gap-4 mb-2">
+          <div className="w-12 h-12 rounded-full bg-white border-2 border-emerald-500 flex items-center justify-center shadow-sm">
+            <Scroll className="w-6 h-6 text-gray-700" />
+          </div>
+          <div>
+            <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 tracking-tight">
+              Daily Journal
+            </h1>
+            <p className="text-gray-500 text-sm">Reflect on your day, track your thoughts</p>
           </div>
         </div>
       </div>
 
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Quote Card */}
-        <Card className="lg:col-span-3 p-6 bg-card border-gold/40 animate-slide-up overflow-hidden relative card-anime">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-gold/10 rounded-full blur-2xl" />
-          <div className="flex items-start gap-4 relative">
-            <Quote className="w-10 h-10 text-gold shrink-0 animate-glow" />
+        <Card className="lg:col-span-3 p-6 bg-white border border-emerald-200 shadow-sm">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+              <Quote className="w-5 h-5 text-emerald-600" />
+            </div>
             <div className="flex-1">
-              <p className="font-ui text-lg md:text-xl text-foreground italic mb-3 animate-fade-in">
+              <p className="text-lg text-gray-700 italic mb-3 leading-relaxed">
                 "{quote.quote}"
               </p>
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <p className="font-ui text-sm">
-                  <span className="text-gold font-semibold">— {quote.character}</span>
-                  <span className="text-muted-foreground">, {quote.anime}</span>
+                <p className="text-sm text-gray-500">
+                  <span className="font-medium text-gray-700">— {quote.character}</span>
+                  <span className="text-gray-400">, {quote.anime}</span>
                 </p>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={refreshQuote}
-                  className="font-ui text-gold hover:text-gold/80 hover:scale-105 transition-all group"
+                  className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
                 >
-                  <Sparkles className="w-4 h-4 mr-1 group-hover:animate-spin" />
+                  <Sparkles className="w-4 h-4 mr-1" />
                   New Quote
                 </Button>
               </div>
@@ -191,24 +162,26 @@ const Journal = () => {
         </Card>
 
         {/* Today's Entry */}
-        <Card className="lg:col-span-2 p-6 bg-card border-primary/40 animate-slide-up [animation-delay:100ms] card-anime">
-          <div className="flex items-center justify-between mb-4">
+        <Card className="lg:col-span-2 p-6 bg-white border border-gray-200 shadow-sm">
+          <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-3">
-              <Calendar className="w-6 h-6 text-primary" />
-              <h2 className="font-game text-xl font-bold text-primary text-glow-primary tracking-wide">
+              <div className="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center">
+                <Calendar className="w-4 h-4 text-gray-600" />
+              </div>
+              <h2 className="text-lg font-medium text-gray-900">
                 {todayFormatted}
               </h2>
             </div>
             {todayEntry && (
-              <span className="font-game text-xs px-3 py-1 rounded-full bg-primary/20 text-primary border border-primary/30 animate-glow-pulse">
-                ✓ SAVED
+              <span className="text-xs px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 font-medium">
+                ✓ Saved
               </span>
             )}
           </div>
 
           {/* Mood Selection */}
-          <div className="mb-4">
-            <p className="font-ui text-sm text-muted-foreground mb-3">How are you feeling, Hunter?</p>
+          <div className="mb-5">
+            <p className="text-sm text-gray-500 mb-3">How are you feeling today?</p>
             <div className="flex flex-wrap gap-2">
               {moods.map((mood) => (
                 <button
@@ -217,10 +190,10 @@ const Journal = () => {
                     soundManager.playClick();
                     setSelectedMood(mood.emoji);
                   }}
-                  className={`font-ui px-4 py-2 rounded-lg border transition-all hover:scale-105 ${
+                  className={`px-4 py-2 rounded-lg border transition-all ${
                     selectedMood === mood.emoji
-                      ? "bg-primary/20 border-primary text-primary glow-primary"
-                      : "bg-muted/50 border-border hover:border-primary/50"
+                      ? "bg-emerald-50 border-emerald-400 text-gray-900"
+                      : "bg-gray-50 border-gray-200 text-gray-600 hover:border-emerald-300 hover:bg-white"
                   }`}
                 >
                   <span className="mr-2 text-lg">{mood.emoji}</span>
@@ -238,12 +211,12 @@ const Journal = () => {
                 setCurrentEntry(e.target.value);
                 setIsWriting(true);
               }}
-              placeholder="Write about your day, your battles, your victories, your learnings..."
-              className="font-ui min-h-[250px] bg-muted/30 border-primary/30 focus:border-primary transition-all resize-none placeholder:text-muted-foreground/50"
+              placeholder="Write about your day, your thoughts, your goals, what you're grateful for..."
+              className="min-h-[250px] bg-gray-50 border-gray-200 focus:border-emerald-400 focus:ring-emerald-100 transition-all resize-none placeholder:text-gray-400 text-gray-700"
             />
             {isWriting && (
               <div className="absolute bottom-3 right-3">
-                <Feather className="w-5 h-5 text-primary/50 animate-bounce" />
+                <Feather className="w-5 h-5 text-emerald-400 animate-pulse" />
               </div>
             )}
           </div>
@@ -252,48 +225,53 @@ const Journal = () => {
             <Button
               onClick={handleSave}
               disabled={!currentEntry.trim()}
-              className={`font-ui bg-primary hover:bg-primary/80 glow-primary transition-all hover:scale-105 group ${
-                isWriting ? "animate-glow-pulse" : ""
-              }`}
+              className="bg-emerald-500 hover:bg-emerald-600 text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Save className="w-4 h-4 mr-2 group-hover:animate-bounce" />
+              <Save className="w-4 h-4 mr-2" />
               Save Entry
             </Button>
           </div>
         </Card>
 
         {/* Previous Entries */}
-        <Card className="p-6 bg-card border-secondary/40 animate-slide-up [animation-delay:200ms] card-anime">
-          <h2 className="font-game text-xl font-bold text-secondary text-glow-secondary mb-4 flex items-center gap-3 tracking-wide">
-            <BookOpen className="w-6 h-6" />
-            CHRONICLES
+        <Card className="p-6 bg-white border border-gray-200 shadow-sm">
+          <h2 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center">
+              <BookOpen className="w-4 h-4 text-gray-600" />
+            </div>
+            Past Entries
           </h2>
           <div className="space-y-3 max-h-[450px] overflow-y-auto pr-2">
             {entries.length === 0 ? (
-              <div className="text-center py-8 animate-fade-in">
-                <Scroll className="w-12 h-12 text-secondary/30 mx-auto mb-3" />
-                <p className="font-ui text-muted-foreground">
+              <div className="text-center py-8">
+                <div className="w-16 h-16 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center mx-auto mb-4">
+                  <Scroll className="w-8 h-8 text-gray-400" />
+                </div>
+                <p className="text-gray-500 text-sm">
                   No entries yet.
                 </p>
-                <p className="font-ui text-sm text-muted-foreground/70">
-                  Start writing your story!
+                <p className="text-gray-400 text-xs mt-1">
+                  Start writing your first entry!
                 </p>
               </div>
             ) : (
-              entries.map((entry, index) => (
+              entries.map((entry) => (
                 <div
                   key={entry.id}
-                  className="quest-item p-4 rounded-lg bg-gradient-secondary border border-secondary/30 hover:border-secondary/50 transition-all group"
-                  style={{ animationDelay: `${index * 50}ms` }}
+                  className={`p-4 rounded-lg border transition-all group ${
+                    entry.date === today
+                      ? "bg-emerald-50 border-emerald-200"
+                      : "bg-gray-50 border-gray-200 hover:border-gray-300"
+                  }`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       {entry.mood && <span className="text-lg">{entry.mood}</span>}
-                      <span className="font-game text-sm font-semibold text-secondary">
-                        {format(new Date(entry.date), "MMM dd")}
+                      <span className="text-sm font-medium text-gray-700">
+                        {format(new Date(entry.date), "MMM dd, yyyy")}
                       </span>
                       {entry.date === today && (
-                        <Star className="w-4 h-4 text-gold" />
+                        <span className="text-xs text-emerald-600 font-medium">Today</span>
                       )}
                     </div>
                     <Button
@@ -303,12 +281,12 @@ const Journal = () => {
                         e.stopPropagation();
                         handleDelete(entry.id);
                       }}
-                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-destructive/50 hover:text-destructive hover:bg-destructive/10"
+                      className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-red-500 hover:bg-red-50"
                     >
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </Button>
                   </div>
-                  <p className="font-ui text-sm text-muted-foreground line-clamp-3">
+                  <p className="text-sm text-gray-600 line-clamp-3 leading-relaxed">
                     {entry.content}
                   </p>
                 </div>
@@ -317,9 +295,6 @@ const Journal = () => {
           </div>
         </Card>
       </div>
-
-      {/* Scan lines overlay */}
-      <div className="absolute inset-0 scan-lines pointer-events-none" />
     </div>
   );
 };
