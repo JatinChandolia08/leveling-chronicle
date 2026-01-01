@@ -6,7 +6,6 @@ import { TreasuryPanel } from "@/components/dashboard/TreasuryPanel";
 import { LevelUpModal } from "@/components/dashboard/LevelUpModal";
 import { PomodoroTimer } from "@/components/student/PomodoroTimer";
 import { HabitTracker } from "@/components/student/HabitTracker";
-import { DailyStreakTracker } from "@/components/dashboard/DailyStreakTracker";
 import { StudySchedule } from "@/components/student/StudySchedule";
 import { HealthTracker } from "@/components/student/HealthTracker";
 import { QuestPanel } from "@/components/dashboard/QuestPanel";
@@ -21,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   BarChart3, BookOpen, Quote, Flame, Swords, Shield, Crown, Star, Zap,
-  Target, Heart, Sparkles, Trophy, GraduationCap, LogOut, User
+  Target, Heart, Sparkles, Trophy, GraduationCap, LogOut, User, Calendar
 } from "lucide-react";
 import { getDailyQuote } from "@/lib/quotes";
 import { startOfDay, differenceInDays } from "date-fns";
@@ -342,6 +341,16 @@ const Dashboard = () => {
               </div>
             )}
             <Button
+              onClick={() => { soundManager.playClick(); navigate("/streak"); }}
+              onMouseEnter={playHover}
+              variant="outline"
+              size="sm"
+              className="font-ui border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/10 transition-all hover:scale-105 group"
+            >
+              <Calendar className="w-4 h-4 mr-1.5 group-hover:animate-bounce" />
+              Streak
+            </Button>
+            <Button
               onClick={handleViewJournal}
               onMouseEnter={playHover}
               variant="outline"
@@ -486,22 +495,16 @@ const Dashboard = () => {
 
           {/* Growth Tab */}
           <TabsContent value="growth" className="mt-0">
-            <div className="grid grid-cols-1 gap-3 md:gap-4">
-              {/* Daily Streak Tracker - Full Width */}
-              <DailyStreakTracker />
-              
-              {/* Other Growth Components */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
-                <HabitTracker onHabitComplete={handleHabitComplete} />
-                <GoalsColumn goals={goals} setGoals={setGoals} />
-                <AchievementsColumn
-                  achievements={achievements}
-                  level={playerLevel}
-                  exp={playerExp}
-                  tasksCompleted={completedTasksCount}
-                  streak={streak}
-                />
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
+              <HabitTracker onHabitComplete={handleHabitComplete} />
+              <GoalsColumn goals={goals} setGoals={setGoals} />
+              <AchievementsColumn
+                achievements={achievements}
+                level={playerLevel}
+                exp={playerExp}
+                tasksCompleted={completedTasksCount}
+                streak={streak}
+              />
             </div>
           </TabsContent>
 
