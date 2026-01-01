@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        game: ['Orbitron', 'monospace'],
-        ui: ['Rajdhani', 'sans-serif'],
-        pixel: ['Press Start 2P', 'cursive'],
+        game: ['Quicksand', 'sans-serif'],
+        ui: ['Nunito', 'sans-serif'],
+        pixel: ['Comfortaa', 'cursive'],
       },
       colors: {
         border: "hsl(var(--border))",
