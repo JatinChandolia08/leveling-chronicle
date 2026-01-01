@@ -6,6 +6,7 @@ import { TreasuryPanel } from "@/components/dashboard/TreasuryPanel";
 import { LevelUpModal } from "@/components/dashboard/LevelUpModal";
 import { PomodoroTimer } from "@/components/student/PomodoroTimer";
 import { HabitTracker } from "@/components/student/HabitTracker";
+import { DailyStreakTracker } from "@/components/dashboard/DailyStreakTracker";
 import { StudySchedule } from "@/components/student/StudySchedule";
 import { HealthTracker } from "@/components/student/HealthTracker";
 import { QuestPanel } from "@/components/dashboard/QuestPanel";
@@ -485,16 +486,22 @@ const Dashboard = () => {
 
           {/* Growth Tab */}
           <TabsContent value="growth" className="mt-0">
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
-              <HabitTracker onHabitComplete={handleHabitComplete} />
-              <GoalsColumn goals={goals} setGoals={setGoals} />
-              <AchievementsColumn
-                achievements={achievements}
-                level={playerLevel}
-                exp={playerExp}
-                tasksCompleted={completedTasksCount}
-                streak={streak}
-              />
+            <div className="grid grid-cols-1 gap-3 md:gap-4">
+              {/* Daily Streak Tracker - Full Width */}
+              <DailyStreakTracker />
+              
+              {/* Other Growth Components */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
+                <HabitTracker onHabitComplete={handleHabitComplete} />
+                <GoalsColumn goals={goals} setGoals={setGoals} />
+                <AchievementsColumn
+                  achievements={achievements}
+                  level={playerLevel}
+                  exp={playerExp}
+                  tasksCompleted={completedTasksCount}
+                  streak={streak}
+                />
+              </div>
             </div>
           </TabsContent>
 
