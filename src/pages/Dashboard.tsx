@@ -25,7 +25,7 @@ import {
 import { getDailyQuote } from "@/lib/quotes";
 import { startOfDay, differenceInDays } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
-
+import NatureAmbience from "@/components/nature/NatureAmbience";
 export interface Task {
   id: string;
   text: string;
@@ -262,6 +262,16 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background p-3 md:p-6 relative overflow-hidden">
+      {/* Nature Ambience - Subtle for dashboard */}
+      <NatureAmbience 
+        showLeaves={true} 
+        showFireflies={true} 
+        showBreathing={true}
+        leavesCount={5}
+        firefliesCount={8}
+        breathingVariant="subtle"
+      />
+      
       {/* Background Effects */}
       <div className="absolute inset-0 cyber-grid opacity-20" />
       <div className="absolute inset-0 hex-pattern opacity-30" />
