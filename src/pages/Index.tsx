@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Swords, Shield, Crown, Flame, Zap, Star, Sparkles, Trophy, Target, ChevronRight } from "lucide-react";
 import { soundManager } from "@/lib/sounds";
-
+import NatureAmbience from "@/components/nature/NatureAmbience";
 const Index = () => {
   const navigate = useNavigate();
   const [isAnimating, setIsAnimating] = useState(false);
@@ -74,6 +74,16 @@ const Index = () => {
       className="relative min-h-screen bg-background overflow-hidden flex items-center justify-center cursor-crosshair"
       onClick={handleClick}
     >
+      {/* Nature Ambience Effects */}
+      <NatureAmbience 
+        showLeaves={true} 
+        showFireflies={true} 
+        showBreathing={true}
+        leavesCount={8}
+        firefliesCount={15}
+        breathingVariant="mist"
+      />
+      
       {/* Dynamic Background - Follows Mouse */}
       <div 
         className="absolute inset-0 transition-all duration-500"
