@@ -26,6 +26,7 @@ import { getDailyQuote } from "@/lib/quotes";
 import { startOfDay, differenceInDays } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import NatureAmbience from "@/components/nature/NatureAmbience";
+import AmbientSoundPlayer from "@/components/nature/AmbientSoundPlayer";
 export interface Task {
   id: string;
   text: string;
@@ -546,6 +547,11 @@ const Dashboard = () => {
         onClose={() => setShowLevelUp(false)}
         level={playerLevel}
       />
+
+      {/* Ambient Sound Player - Fixed position */}
+      <div className="fixed bottom-4 right-4 z-50">
+        <AmbientSoundPlayer />
+      </div>
 
       {/* Scan lines overlay */}
       <div className="absolute inset-0 scan-lines pointer-events-none opacity-30" />
