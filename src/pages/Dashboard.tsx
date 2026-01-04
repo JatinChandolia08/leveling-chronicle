@@ -28,6 +28,7 @@ import { supabase } from "@/integrations/supabase/client";
 import NatureAmbience from "@/components/nature/NatureAmbience";
 import AmbientSoundPlayer from "@/components/nature/AmbientSoundPlayer";
 import DarkModeToggle from "@/components/DarkModeToggle";
+import ProfileAvatar from "@/components/profile/ProfileAvatar";
 export interface Task {
   id: string;
   text: string;
@@ -346,9 +347,13 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="flex gap-2 flex-wrap items-center">
+            <ProfileAvatar 
+              profile={profile} 
+              size="md" 
+              onProfileUpdate={setProfile}
+            />
             {profile && (
               <div className="flex items-center gap-2 px-3 py-1.5 bg-card/70 rounded-lg border border-primary/20 backdrop-blur-sm">
-                <User className="text-primary" size={16} />
                 <span className="font-ui font-semibold text-foreground text-sm">{profile.username}</span>
               </div>
             )}
