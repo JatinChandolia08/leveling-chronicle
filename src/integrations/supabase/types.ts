@@ -186,6 +186,10 @@ export type Database = {
     Functions: {
       calculate_level: { Args: { total_exp: number }; Returns: number }
       calculate_rank: { Args: { player_level: number }; Returns: string }
+      calculate_role_from_level: {
+        Args: { player_level: number }
+        Returns: Database["public"]["Enums"]["app_role"]
+      }
       get_user_role: { Args: { _user_id: string }; Returns: string }
       has_role: {
         Args: {
