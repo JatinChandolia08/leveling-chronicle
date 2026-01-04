@@ -27,6 +27,7 @@ import { startOfDay, differenceInDays } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import NatureAmbience from "@/components/nature/NatureAmbience";
 import AmbientSoundPlayer from "@/components/nature/AmbientSoundPlayer";
+import DarkModeToggle from "@/components/DarkModeToggle";
 export interface Task {
   id: string;
   text: string;
@@ -351,6 +352,7 @@ const Dashboard = () => {
                 <span className="font-ui font-semibold text-foreground text-sm">{profile.username}</span>
               </div>
             )}
+            <DarkModeToggle />
             <Button
               onClick={() => { soundManager.playClick(); navigate("/streak"); }}
               onMouseEnter={playHover}
