@@ -26,6 +26,13 @@ interface UserProfileModalProps {
   onProfileUpdate: (profile: any) => void;
 }
 
+const ROLE_MILESTONES = [
+  { role: 'hunter', level: 1, label: "Hunter", icon: Swords, color: "text-primary", bgColor: "bg-primary/20", description: "Rookie adventurer" },
+  { role: 'elite_hunter', level: 25, label: "Elite Hunter", icon: Shield, color: "text-secondary", bgColor: "bg-secondary/20", description: "Proven warrior" },
+  { role: 'guild_master', level: 50, label: "Guild Master", icon: Crown, color: "text-gold", bgColor: "bg-gold/20", description: "Leader of hunters" },
+  { role: 'shadow_monarch', level: 100, label: "Shadow Monarch", icon: Sparkles, color: "text-accent", bgColor: "bg-accent/20", description: "Legendary being" },
+];
+
 const ROLE_INFO: Record<string, { label: string; icon: typeof Crown; color: string; description: string }> = {
   hunter: {
     label: "Hunter",
@@ -281,6 +288,79 @@ const UserProfileModal = ({ open, onOpenChange, profile, onProfileUpdate }: User
               <p className={`font-game text-lg ${roleData.color}`}>{roleData.label}</p>
               <p className="text-xs text-muted-foreground">{roleData.description}</p>
             </div>
+          </div>
+
+          {/* Role Milestones Progress */}
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-muted-foreground text-center">Role Milestones</p>
+            <div className="flex items-center justify-between gap-1">
+              {ROLE_MILESTONES.map((milestone, index) => {
+                const MilestoneIcon = milestone.icon;
+                const isUnlocked = currentLevel >= milestone.level;
+                const isActive = userRole === milestone.role;
+                const nextMilestone = ROLE_MILESTONES[index + 1];
+                const progressToNext = nextMilestone 
+                  ? Math.min(100, ((currentLevel - milestone.level) / (nextMilestone.level - milestone.level)) * 100)
+                  : 100;
+                
+                return (
+                  <div key={milestone.role} className="flex-1 flex flex-col items-center">
+                    <div 
+                      className={`relative w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all ${
+                        isUnlocked 
+                          ? `${milestone.bgColor} border-current ${milestone.color} ${isActive ? 'ring-2 ring-offset-2 ring-current scale-110' : ''}`
+                          : 'bg-muted/50 border-muted-foreground/30 text-muted-foreground/50'
+                      }`}
+                      title={`${milestone.label} - Level ${milestone.level}`}
+                    >
+                      <MilestoneIcon className={`w-5 h-5 ${isUnlocked ? '' : 'opacity-50'}`} />
+                      {isActive && (
+                        <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-card animate-pulse" />
+                      )}
+                    </div>
+                    <span className={`text-[10px] mt-1 font-medium ${isUnlocked ? milestone.color : 'text-muted-foreground/50'}`}>
+                      Lv.{milestone.level}
+                    </span>
+                    {/* Progress line to next */}
+                    {index < ROLE_MILESTONES.length - 1 && (
+                      <div className="absolute hidden" /> 
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            {/* Next role progress */}
+            {(() => {
+              const currentMilestoneIndex = ROLE_MILESTONES.findIndex(m => m.role === userRole);
+              const nextMilestone = ROLE_MILESTONES[currentMilestoneIndex + 1];
+              if (nextMilestone) {
+                const currentMilestone = ROLE_MILESTONES[currentMilestoneIndex];
+                const progress = ((currentLevel - currentMilestone.level) / (nextMilestone.level - currentMilestone.level)) * 100;
+                return (
+                  <div className="mt-2 space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Next: {nextMilestone.label}</span>
+                      <span className={nextMilestone.color}>{nextMilestone.level - currentLevel} levels to go</span>
+                    </div>
+                    <div className="relative h-2 bg-muted rounded-full overflow-hidden">
+                      <div 
+                        className={`h-full bg-gradient-to-r ${
+                          nextMilestone.role === 'elite_hunter' ? 'from-primary to-secondary' :
+                          nextMilestone.role === 'guild_master' ? 'from-secondary to-gold' :
+                          'from-gold to-accent'
+                        } transition-all duration-500`}
+                        style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <div className="mt-2 text-center">
+                  <span className="text-xs text-accent font-game">🎉 Maximum Role Achieved!</span>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Stats Grid */}
