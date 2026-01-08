@@ -37,6 +37,7 @@ export type Database = {
       }
       player_stats: {
         Row: {
+          available_talent_points: number
           created_at: string | null
           current_exp: number
           current_streak: number
@@ -45,10 +46,12 @@ export type Database = {
           level: number
           longest_streak: number
           total_exp: number
+          total_talent_points: number
           updated_at: string | null
           user_id: string
         }
         Insert: {
+          available_talent_points?: number
           created_at?: string | null
           current_exp?: number
           current_streak?: number
@@ -57,10 +60,12 @@ export type Database = {
           level?: number
           longest_streak?: number
           total_exp?: number
+          total_talent_points?: number
           updated_at?: string | null
           user_id: string
         }
         Update: {
+          available_talent_points?: number
           created_at?: string | null
           current_exp?: number
           current_streak?: number
@@ -69,6 +74,7 @@ export type Database = {
           level?: number
           longest_streak?: number
           total_exp?: number
+          total_talent_points?: number
           updated_at?: string | null
           user_id?: string
         }
@@ -98,6 +104,30 @@ export type Database = {
           rank?: string | null
           updated_at?: string | null
           username?: string
+        }
+        Relationships: []
+      }
+      skill_trees: {
+        Row: {
+          id: string
+          skill_key: string
+          skill_level: number
+          unlocked_at: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          skill_key: string
+          skill_level?: number
+          unlocked_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          skill_key?: string
+          skill_level?: number
+          unlocked_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -210,6 +240,10 @@ export type Database = {
       calculate_role_from_level: {
         Args: { player_level: number }
         Returns: Database["public"]["Enums"]["app_role"]
+      }
+      calculate_talent_points: {
+        Args: { player_level: number }
+        Returns: number
       }
       get_user_achievements: {
         Args: { p_user_id: string }

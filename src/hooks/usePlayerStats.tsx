@@ -11,6 +11,8 @@ export interface PlayerStats {
   current_streak: number;
   longest_streak: number;
   last_task_date: string | null;
+  available_talent_points: number;
+  total_talent_points: number;
 }
 
 export const usePlayerStats = () => {
