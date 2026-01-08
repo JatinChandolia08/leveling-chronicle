@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          achievement_key: string
+          id: string
+          unlocked_at: string
+          user_id: string
+        }
+        Insert: {
+          achievement_key: string
+          id?: string
+          unlocked_at?: string
+          user_id: string
+        }
+        Update: {
+          achievement_key?: string
+          id?: string
+          unlocked_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       player_stats: {
         Row: {
           created_at: string | null
@@ -190,12 +211,23 @@ export type Database = {
         Args: { player_level: number }
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      get_user_achievements: {
+        Args: { p_user_id: string }
+        Returns: {
+          achievement_key: string
+          unlocked_at: string
+        }[]
+      }
       get_user_role: { Args: { _user_id: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      unlock_achievement: {
+        Args: { p_achievement_key: string; p_user_id: string }
         Returns: boolean
       }
     }
