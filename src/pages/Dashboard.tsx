@@ -4,6 +4,8 @@ import { GoalsColumn } from "@/components/dashboard/GoalsColumn";
 import { AchievementsColumn } from "@/components/dashboard/AchievementsColumn";
 import { TreasuryPanel } from "@/components/dashboard/TreasuryPanel";
 import { LevelUpModal } from "@/components/dashboard/LevelUpModal";
+import { RoleUpgradeModal } from "@/components/dashboard/RoleUpgradeModal";
+import { AchievementUnlockModal } from "@/components/dashboard/AchievementUnlockModal";
 import { PomodoroTimer } from "@/components/student/PomodoroTimer";
 import { HabitTracker } from "@/components/student/HabitTracker";
 import { StudySchedule } from "@/components/student/StudySchedule";
@@ -15,6 +17,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { useTasks } from "@/hooks/useTasks";
 import { useScreenEffects } from "@/hooks/useScreenEffects";
+import { useAchievements } from "@/hooks/useAchievements";
 import { soundManager } from "@/lib/sounds";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -75,12 +78,22 @@ const Dashboard = () => {
   const { currentLevel, currentExp, rankInfo, stats } = usePlayerStats();
   const { completedTasks: dbCompletedTasks } = useTasks();
   const { triggerLevelUp } = useScreenEffects();
+  const { 
+    checkAndUnlockAchievements, 
+    newlyUnlocked, 
+    clearNewlyUnlocked,
+    getProgress: getAchievementProgress 
+  } = useAchievements();
   const [profile, setProfile] = useState<any>(null);
+  const [userRole, setUserRole] = useState<string>("hunter");
   const { toast } = useToast();
   const [goals, setGoals] = useState<Goal[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   
   const [showLevelUp, setShowLevelUp] = useState(false);
+  const [showRoleUpgrade, setShowRoleUpgrade] = useState(false);
+  const [newRole, setNewRole] = useState<'elite_hunter' | 'guild_master' | 'shadow_monarch' | null>(null);
+  const [previousLevel, setPreviousLevel] = useState<number | null>(null);
   const [quote] = useState(getDailyQuote());
   const [activeTab, setActiveTab] = useState("quests");
   const [streak, setStreak] = useState<StreakData>({
@@ -90,8 +103,10 @@ const Dashboard = () => {
     todayCompleted: false,
   });
   
-  // Track previous level to detect level ups
+  // Track previous level and role to detect upgrades
   const prevLevelRef = useRef<number | null>(null);
+  const prevRoleRef = useRef<string | null>(null);
+  
   // Memoize particles for performance
   const particles = useMemo(() => 
     Array.from({ length: 12 }, (_, i) => ({
@@ -153,7 +168,7 @@ const Dashboard = () => {
     }
   }, []);
 
-  // Check authentication and load profile
+  // Check authentication and load profile + role
   useEffect(() => {
     if (authLoading) return;
     
@@ -175,7 +190,17 @@ const Dashboard = () => {
       }
     };
 
+    // Load user role
+    const loadRole = async () => {
+      const { data, error } = await supabase.rpc('get_user_role', { _user_id: user.id });
+      if (!error && data) {
+        setUserRole(data);
+        prevRoleRef.current = data;
+      }
+    };
+
     loadProfile();
+    loadRole();
   }, [user, authLoading, navigate]);
 
   // Detect level ups and trigger effects
@@ -183,10 +208,41 @@ const Dashboard = () => {
     if (prevLevelRef.current !== null && currentLevel > prevLevelRef.current) {
       soundManager.playLevelUp();
       triggerLevelUp();
+      setPreviousLevel(prevLevelRef.current);
       setShowLevelUp(true);
+      
+      // Check for role upgrades
+      const checkRoleUpgrade = async () => {
+        if (!user) return;
+        const { data: newRoleData } = await supabase.rpc('get_user_role', { _user_id: user.id });
+        if (newRoleData && newRoleData !== prevRoleRef.current) {
+          setUserRole(newRoleData);
+          if (newRoleData === 'elite_hunter' || newRoleData === 'guild_master' || newRoleData === 'shadow_monarch') {
+            setTimeout(() => {
+              setNewRole(newRoleData as 'elite_hunter' | 'guild_master' | 'shadow_monarch');
+              setShowRoleUpgrade(true);
+            }, 2000); // Show after level up modal
+          }
+          prevRoleRef.current = newRoleData;
+        }
+      };
+      checkRoleUpgrade();
     }
     prevLevelRef.current = currentLevel;
-  }, [currentLevel, triggerLevelUp]);
+  }, [currentLevel, triggerLevelUp, user]);
+
+  // Check achievements when stats change
+  useEffect(() => {
+    if (stats && user) {
+      checkAndUnlockAchievements({
+        level: currentLevel,
+        totalExp: stats.total_exp || 0,
+        tasksCompleted: completedTasksCount,
+        currentStreak: stats.current_streak || 0,
+        longestStreak: stats.longest_streak || 0,
+      });
+    }
+  }, [currentLevel, stats, completedTasksCount, checkAndUnlockAchievements, user]);
 
   // Save local data (only goals, achievements, streak)
   useEffect(() => {
@@ -553,6 +609,27 @@ const Dashboard = () => {
         open={showLevelUp}
         onClose={() => setShowLevelUp(false)}
         level={playerLevel}
+        previousLevel={previousLevel ?? undefined}
+      />
+
+      {/* Role Upgrade Modal */}
+      {newRole && (
+        <RoleUpgradeModal
+          open={showRoleUpgrade}
+          onClose={() => {
+            setShowRoleUpgrade(false);
+            setNewRole(null);
+          }}
+          newRole={newRole}
+          level={playerLevel}
+        />
+      )}
+
+      {/* Achievement Unlock Modal */}
+      <AchievementUnlockModal
+        open={newlyUnlocked.length > 0}
+        onClose={clearNewlyUnlocked}
+        achievements={newlyUnlocked}
       />
 
       {/* Ambient Sound Player - Fixed position */}
