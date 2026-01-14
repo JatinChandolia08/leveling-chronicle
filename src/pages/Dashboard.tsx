@@ -11,6 +11,10 @@ import { PomodoroTimer } from "@/components/student/PomodoroTimer";
 import { HabitTracker } from "@/components/student/HabitTracker";
 import { StudySchedule } from "@/components/student/StudySchedule";
 import { HealthTracker } from "@/components/student/HealthTracker";
+import { BodyMetricsTracker } from "@/components/vitals/BodyMetricsTracker";
+import { NutritionTracker } from "@/components/vitals/NutritionTracker";
+import { ProteinFoodGuide } from "@/components/vitals/ProteinFoodGuide";
+import { VitalityDashboard } from "@/components/vitals/VitalityDashboard";
 import { QuestPanel } from "@/components/dashboard/QuestPanel";
 import { PlayerStatsCard } from "@/components/dashboard/PlayerStatsCard";
 import { useToast } from "@/hooks/use-toast";
@@ -598,10 +602,14 @@ const Dashboard = () => {
 
           {/* Vitals Tab */}
           <TabsContent value="vitals" className="mt-0">
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
-              <HealthTracker />
-              <HabitTracker onHabitComplete={handleHabitComplete} />
-              <TreasuryPanel />
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
+              <VitalityDashboard />
+              <BodyMetricsTracker />
+              <NutritionTracker />
+              <div className="space-y-3 md:space-y-4">
+                <ProteinFoodGuide />
+                <HealthTracker />
+              </div>
             </div>
           </TabsContent>
         </Tabs>
