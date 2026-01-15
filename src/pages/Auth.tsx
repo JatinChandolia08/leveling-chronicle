@@ -6,9 +6,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Swords, Shield, Crown, Sparkles, User } from "lucide-react";
+import { Swords, Shield, Crown, Sparkles, User, Eye, EyeOff, Lock, Mail, AlertCircle, CheckCircle2 } from "lucide-react";
 import { FloatingCrystal } from "@/components/3d/FloatingCrystal";
 import { FloatingOrb } from "@/components/3d/FloatingOrb";
+import { z } from "zod";
+
+// Validation schemas
+const emailSchema = z.string().trim().email({ message: "Please enter a valid email address" }).max(255, { message: "Email is too long" });
+const passwordSchema = z.string()
+  .min(8, { message: "Password must be at least 8 characters" })
+  .max(72, { message: "Password is too long" })
+  .regex(/[A-Z]/, { message: "Password must contain at least one uppercase letter" })
+  .regex(/[a-z]/, { message: "Password must contain at least one lowercase letter" })
+  .regex(/[0-9]/, { message: "Password must contain at least one number" });
+const usernameSchema = z.string().trim().min(2, { message: "Username must be at least 2 characters" }).max(30, { message: "Username is too long" }).regex(/^[a-zA-Z0-9_-]+$/, { message: "Username can only contain letters, numbers, underscores, and hyphens" }).optional().or(z.literal(""));
 
 const Auth = () => {
   const [loading, setLoading] = useState(false);
@@ -16,19 +27,43 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string }>({});
+  const [passwordStrength, setPasswordStrength] = useState(0);
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  // Calculate password strength
+  useEffect(() => {
+    let strength = 0;
+    if (password.length >= 8) strength++;
+    if (password.length >= 12) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[a-z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+    setPasswordStrength(Math.min(strength, 5));
+  }, [password]);
+
+  const validateField = (field: "email" | "password" | "username", value: string) => {
+    try {
+      if (field === "email") emailSchema.parse(value);
+      else if (field === "password") passwordSchema.parse(value);
+      else if (field === "username") usernameSchema.parse(value);
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+      return true;
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        setErrors((prev) => ({ ...prev, [field]: err.errors[0].message }));
+      }
+      return false;
+    }
+  };
+
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) {
-      toast({
-        title: "Email Required",
-        description: "Please enter your email address.",
-        variant: "destructive",
-      });
-      return;
-    }
+    if (!validateField("email", email)) return;
+    
     setLoading(true);
 
     try {
@@ -65,15 +100,30 @@ const Auth = () => {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate all fields
+    const emailValid = validateField("email", email);
+    const passwordValid = validateField("password", password);
+    const usernameValid = username ? validateField("username", username) : true;
+    
+    if (!emailValid || !passwordValid || !usernameValid) {
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors before continuing.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
       const { data, error } = await supabase.auth.signUp({
-        email,
+        email: email.trim().toLowerCase(),
         password,
         options: {
           data: {
-            username: username || email.split("@")[0],
+            username: username.trim() || email.split("@")[0],
           },
           emailRedirectTo: `${window.location.origin}/dashboard`,
         },
@@ -93,7 +143,9 @@ const Auth = () => {
       if (error.message?.includes("User already registered")) {
         errorMessage = "This email is already registered. Try logging in instead.";
       } else if (error.message?.includes("Password")) {
-        errorMessage = "Password must be at least 6 characters long.";
+        errorMessage = "Password must be at least 8 characters with uppercase, lowercase, and numbers.";
+      } else if (error.message?.includes("rate limit")) {
+        errorMessage = "Too many attempts. Please wait a moment and try again.";
       }
       toast({
         title: "Registration Failed",
@@ -107,11 +159,26 @@ const Auth = () => {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validateField("email", email)) {
+      toast({
+        title: "Validation Error",
+        description: "Please enter a valid email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!password) {
+      setErrors((prev) => ({ ...prev, password: "Password is required" }));
+      return;
+    }
+
     setLoading(true);
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim().toLowerCase(),
         password,
       });
 
@@ -127,9 +194,11 @@ const Auth = () => {
     } catch (error: any) {
       let errorMessage = "Something went wrong. Please try again.";
       if (error.message?.includes("Invalid login credentials")) {
-        errorMessage = "Wrong email or password. Make sure you're using the email you signed up with.";
+        errorMessage = "Wrong email or password. Please check and try again.";
       } else if (error.message?.includes("Email not confirmed")) {
         errorMessage = "Please verify your email before logging in.";
+      } else if (error.message?.includes("rate limit")) {
+        errorMessage = "Too many login attempts. Please wait a moment and try again.";
       }
       toast({
         title: "Login Failed",
@@ -139,6 +208,22 @@ const Auth = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const getStrengthColor = () => {
+    if (passwordStrength <= 1) return "bg-red-500";
+    if (passwordStrength <= 2) return "bg-orange-500";
+    if (passwordStrength <= 3) return "bg-yellow-500";
+    if (passwordStrength <= 4) return "bg-lime-500";
+    return "bg-green-500";
+  };
+
+  const getStrengthText = () => {
+    if (passwordStrength <= 1) return "Weak";
+    if (passwordStrength <= 2) return "Fair";
+    if (passwordStrength <= 3) return "Good";
+    if (passwordStrength <= 4) return "Strong";
+    return "Very Strong";
   };
 
   return (
@@ -211,14 +296,24 @@ const Auth = () => {
                       type="text"
                       placeholder="Choose your hunter name"
                       value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
+                      onChange={(e) => {
+                        setUsername(e.target.value);
+                        if (e.target.value) validateField("username", e.target.value);
+                      }}
+                      className={`bg-background/50 border-primary/20 focus:border-primary transition-colors ${errors.username ? 'border-red-500' : ''}`}
                       disabled={loading}
+                      autoComplete="username"
                     />
+                    {errors.username && (
+                      <p className="text-xs text-red-500 flex items-center gap-1">
+                        <AlertCircle size={12} /> {errors.username}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="signup-email" className="font-ui text-foreground/80">
+                      <Mail className="inline mr-2" size={16} />
                       Email
                     </Label>
                     <Input
@@ -226,27 +321,89 @@ const Auth = () => {
                       type="email"
                       placeholder="your@email.com"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        validateField("email", e.target.value);
+                      }}
+                      className={`bg-background/50 border-primary/20 focus:border-primary transition-colors ${errors.email ? 'border-red-500' : ''}`}
                       required
                       disabled={loading}
+                      autoComplete="email"
                     />
+                    {errors.email && (
+                      <p className="text-xs text-red-500 flex items-center gap-1">
+                        <AlertCircle size={12} /> {errors.email}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="signup-password" className="font-ui text-foreground/80">
+                      <Lock className="inline mr-2" size={16} />
                       Password
                     </Label>
-                    <Input
-                      id="signup-password"
-                      type="password"
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
-                      required
-                      disabled={loading}
-                    />
+                    <div className="relative">
+                      <Input
+                        id="signup-password"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="••••••••"
+                        value={password}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          validateField("password", e.target.value);
+                        }}
+                        className={`bg-background/50 border-primary/20 focus:border-primary transition-colors pr-10 ${errors.password ? 'border-red-500' : ''}`}
+                        required
+                        disabled={loading}
+                        autoComplete="new-password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                    {errors.password && (
+                      <p className="text-xs text-red-500 flex items-center gap-1">
+                        <AlertCircle size={12} /> {errors.password}
+                      </p>
+                    )}
+                    
+                    {/* Password Strength Indicator */}
+                    {password && (
+                      <div className="space-y-1">
+                        <div className="flex gap-1">
+                          {[...Array(5)].map((_, i) => (
+                            <div
+                              key={i}
+                              className={`h-1.5 flex-1 rounded-full transition-colors ${
+                                i < passwordStrength ? getStrengthColor() : 'bg-muted'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <p className={`text-xs ${passwordStrength >= 4 ? 'text-green-500' : 'text-muted-foreground'}`}>
+                          Password strength: {getStrengthText()}
+                        </p>
+                      </div>
+                    )}
+                    
+                    {/* Password Requirements */}
+                    <div className="grid grid-cols-2 gap-1 mt-2">
+                      {[
+                        { text: "8+ characters", check: password.length >= 8 },
+                        { text: "Uppercase", check: /[A-Z]/.test(password) },
+                        { text: "Lowercase", check: /[a-z]/.test(password) },
+                        { text: "Number", check: /[0-9]/.test(password) },
+                      ].map((req, i) => (
+                        <p key={i} className={`text-xs flex items-center gap-1 ${req.check ? 'text-green-500' : 'text-muted-foreground'}`}>
+                          {req.check ? <CheckCircle2 size={12} /> : <span className="w-3 h-3 rounded-full border border-current inline-block" />}
+                          {req.text}
+                        </p>
+                      ))}
+                    </div>
                   </div>
 
                   <Button
@@ -268,6 +425,7 @@ const Auth = () => {
                     </p>
                     <div className="space-y-2">
                       <Label htmlFor="reset-email" className="font-ui text-foreground/80">
+                        <Mail className="inline mr-2" size={16} />
                         Email
                       </Label>
                       <Input
@@ -275,11 +433,20 @@ const Auth = () => {
                         type="email"
                         placeholder="your@email.com"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          validateField("email", e.target.value);
+                        }}
+                        className={`bg-background/50 border-primary/20 focus:border-primary transition-colors ${errors.email ? 'border-red-500' : ''}`}
                         required
                         disabled={loading}
+                        autoComplete="email"
                       />
+                      {errors.email && (
+                        <p className="text-xs text-red-500 flex items-center gap-1">
+                          <AlertCircle size={12} /> {errors.email}
+                        </p>
+                      )}
                     </div>
 
                     <Button
@@ -303,6 +470,7 @@ const Auth = () => {
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="login-email" className="font-ui text-foreground/80">
+                        <Mail className="inline mr-2" size={16} />
                         Email
                       </Label>
                       <Input
@@ -310,27 +478,55 @@ const Auth = () => {
                         type="email"
                         placeholder="your@email.com"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          validateField("email", e.target.value);
+                        }}
+                        className={`bg-background/50 border-primary/20 focus:border-primary transition-colors ${errors.email ? 'border-red-500' : ''}`}
                         required
                         disabled={loading}
+                        autoComplete="email"
                       />
+                      {errors.email && (
+                        <p className="text-xs text-red-500 flex items-center gap-1">
+                          <AlertCircle size={12} /> {errors.email}
+                        </p>
+                      )}
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="login-password" className="font-ui text-foreground/80">
+                        <Lock className="inline mr-2" size={16} />
                         Password
                       </Label>
-                      <Input
-                        id="login-password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="bg-background/50 border-primary/20 focus:border-primary transition-colors"
-                        required
-                        disabled={loading}
-                      />
+                      <div className="relative">
+                        <Input
+                          id="login-password"
+                          type={showPassword ? "text" : "password"}
+                          placeholder="••••••••"
+                          value={password}
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            setErrors((prev) => ({ ...prev, password: undefined }));
+                          }}
+                          className={`bg-background/50 border-primary/20 focus:border-primary transition-colors pr-10 ${errors.password ? 'border-red-500' : ''}`}
+                          required
+                          disabled={loading}
+                          autoComplete="current-password"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
+                      {errors.password && (
+                        <p className="text-xs text-red-500 flex items-center gap-1">
+                          <AlertCircle size={12} /> {errors.password}
+                        </p>
+                      )}
                     </div>
 
                     <button

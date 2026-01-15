@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { soundManager } from "@/lib/sounds";
 import { format, getDaysInMonth, startOfMonth, getDay } from "date-fns";
+import DarkModeToggle from "@/components/DarkModeToggle";
 
 interface RoutineTask {
   id: string;
@@ -127,54 +128,57 @@ const Streak = () => {
   };
 
   return (
-    <div className="min-h-screen bg-stone-100 p-4 md:p-8">
+    <div className="min-h-screen bg-background p-4 md:p-8 transition-colors duration-300">
       {/* Header */}
       <div className="max-w-7xl mx-auto mb-8">
-        <Button
-          variant="ghost"
-          onClick={handleBack}
-          className="mb-6 text-stone-500 hover:text-stone-700 hover:bg-stone-200/50"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Dashboard
-        </Button>
+        <div className="flex items-center justify-between mb-6">
+          <Button
+            variant="ghost"
+            onClick={handleBack}
+            className="text-muted-foreground hover:text-foreground hover:bg-muted/50"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Dashboard
+          </Button>
+          <DarkModeToggle />
+        </div>
         
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-3xl md:text-4xl font-semibold text-stone-700 tracking-tight">
+            <h1 className="text-3xl md:text-4xl font-semibold text-foreground tracking-tight">
               Daily Streak
             </h1>
-            <p className="text-stone-400 mt-1">Track your daily habits and build consistency</p>
+            <p className="text-muted-foreground mt-1">Track your daily habits and build consistency</p>
           </div>
           
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-4 py-2 bg-stone-50 rounded-lg border border-stone-200">
-              <Calendar className="w-5 h-5 text-teal-600" />
-              <span className="font-medium text-stone-600">{currentMonth}</span>
+            <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-lg border border-border">
+              <Calendar className="w-5 h-5 text-primary" />
+              <span className="font-medium text-foreground">{currentMonth}</span>
             </div>
             
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-teal-600 hover:bg-teal-700 text-white shadow-sm">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm">
                   <Plus className="w-4 h-4 mr-2" />
                   Add Task
                 </Button>
               </DialogTrigger>
-              <DialogContent className="bg-stone-50 border-stone-200">
+              <DialogContent className="bg-card border-border">
                 <DialogHeader>
-                  <DialogTitle className="text-stone-700">Add New Routine</DialogTitle>
+                  <DialogTitle className="text-foreground">Add New Routine</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 pt-2">
                   <Input
                     placeholder="Enter task name..."
                     value={newTaskName}
                     onChange={(e) => setNewTaskName(e.target.value)}
-                    className="border-stone-300 bg-white focus:border-teal-500 focus:ring-teal-500 text-stone-700"
+                    className="border-border bg-background focus:border-primary focus:ring-primary text-foreground"
                     onKeyDown={(e) => e.key === 'Enter' && addTask()}
                   />
                   <Button 
                     onClick={addTask} 
-                    className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
                   >
                     Add Task
                   </Button>
@@ -187,39 +191,39 @@ const Streak = () => {
 
       {/* Main Grid */}
       <div className="max-w-7xl mx-auto">
-        <div className="bg-stone-50 rounded-xl border border-stone-200 overflow-hidden">
+        <div className="bg-card rounded-xl border border-border overflow-hidden">
           <div className="overflow-x-auto">
             <div className="min-w-[900px]">
               {/* Header Row */}
-              <div className="flex items-center border-b border-stone-200 bg-stone-100/50">
-                <div className="w-48 shrink-0 px-4 py-3 border-r border-stone-200">
-                  <span className="text-sm font-medium text-stone-500">Routine</span>
+              <div className="flex items-center border-b border-border bg-muted/50">
+                <div className="w-48 shrink-0 px-4 py-3 border-r border-border">
+                  <span className="text-sm font-medium text-muted-foreground">Routine</span>
                 </div>
                 <div className="flex-1 flex">
                   {days.map((day) => (
                     <div 
                       key={day.day}
-                      className={`w-8 flex-shrink-0 py-3 text-center border-r border-stone-100 last:border-r-0 ${
-                        day.isToday ? 'bg-teal-50/50' : ''
+                      className={`w-8 flex-shrink-0 py-3 text-center border-r border-border/50 last:border-r-0 ${
+                        day.isToday ? 'bg-primary/10' : ''
                       }`}
                     >
                       <span className={`text-xs font-medium ${
                         day.isToday 
-                          ? 'text-teal-600' 
+                          ? 'text-primary' 
                           : day.isPast 
-                            ? 'text-stone-300' 
-                            : 'text-stone-400'
+                            ? 'text-muted-foreground/50' 
+                            : 'text-muted-foreground'
                       }`}>
                         {day.day}
                       </span>
                     </div>
                   ))}
                 </div>
-                <div className="w-20 shrink-0 px-3 py-3 text-center border-l border-stone-200">
-                  <span className="text-xs font-medium text-stone-500">Streak</span>
+                <div className="w-20 shrink-0 px-3 py-3 text-center border-l border-border">
+                  <span className="text-xs font-medium text-muted-foreground">Streak</span>
                 </div>
-                <div className="w-20 shrink-0 px-3 py-3 text-center border-l border-stone-200">
-                  <span className="text-xs font-medium text-stone-500">Done</span>
+                <div className="w-20 shrink-0 px-3 py-3 text-center border-l border-border">
+                  <span className="text-xs font-medium text-muted-foreground">Done</span>
                 </div>
               </div>
 
@@ -231,20 +235,20 @@ const Streak = () => {
                 return (
                   <div 
                     key={task.id} 
-                    className={`flex items-center border-b border-stone-100 last:border-b-0 hover:bg-stone-100/30 transition-colors group ${
-                      idx % 2 === 0 ? 'bg-stone-50' : 'bg-stone-100/20'
+                    className={`flex items-center border-b border-border/50 last:border-b-0 hover:bg-muted/30 transition-colors group ${
+                      idx % 2 === 0 ? 'bg-card' : 'bg-muted/20'
                     }`}
                   >
                     {/* Task Name */}
-                    <div className="w-48 shrink-0 px-4 py-3 border-r border-stone-200">
+                    <div className="w-48 shrink-0 px-4 py-3 border-r border-border">
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => deleteTask(task.id)}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity text-stone-300 hover:text-rose-400"
+                          className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
                         >
                           <X className="w-4 h-4" />
                         </button>
-                        <span className="text-sm text-stone-600 truncate" title={task.name}>
+                        <span className="text-sm text-foreground truncate" title={task.name}>
                           {task.name}
                         </span>
                       </div>
@@ -259,19 +263,19 @@ const Streak = () => {
                           <button
                             key={day.date}
                             onClick={() => toggleTaskForDate(task.id, day.date)}
-                            className={`w-8 h-10 flex-shrink-0 flex items-center justify-center border-r border-stone-100 last:border-r-0 transition-all ${
-                              day.isToday ? 'bg-teal-50/30' : ''
+                            className={`w-8 h-10 flex-shrink-0 flex items-center justify-center border-r border-border/50 last:border-r-0 transition-all ${
+                              day.isToday ? 'bg-primary/5' : ''
                             }`}
                           >
                             <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
                               isCompleted
-                                ? 'bg-teal-500 border-teal-500'
+                                ? 'bg-primary border-primary'
                                 : day.isToday
-                                  ? 'border-teal-300 hover:border-teal-400 bg-white'
-                                  : 'border-stone-300 hover:border-stone-400 bg-white'
+                                  ? 'border-primary/50 hover:border-primary bg-background'
+                                  : 'border-muted-foreground/30 hover:border-muted-foreground/50 bg-background'
                             }`}>
                               {isCompleted && (
-                                <Check className="w-3 h-3 text-white" strokeWidth={3} />
+                                <Check className="w-3 h-3 text-primary-foreground" strokeWidth={3} />
                               )}
                             </div>
                           </button>
@@ -280,28 +284,28 @@ const Streak = () => {
                     </div>
                     
                     {/* Streak */}
-                    <div className="w-20 shrink-0 px-3 py-3 text-center border-l border-stone-200">
+                    <div className="w-20 shrink-0 px-3 py-3 text-center border-l border-border">
                       {streak > 0 ? (
                         <div className="flex items-center justify-center gap-1">
                           <Flame className={`w-4 h-4 ${
-                            streak >= 7 ? 'text-amber-500' : 'text-stone-300'
+                            streak >= 7 ? 'text-orange-500' : 'text-muted-foreground'
                           }`} />
                           <span className={`text-sm font-medium ${
-                            streak >= 7 ? 'text-amber-600' : 'text-stone-500'
+                            streak >= 7 ? 'text-orange-500' : 'text-foreground'
                           }`}>
                             {streak}
                           </span>
                         </div>
                       ) : (
-                        <span className="text-sm text-stone-300">—</span>
+                        <span className="text-sm text-muted-foreground">—</span>
                       )}
                     </div>
                     
                     {/* Monthly Count */}
-                    <div className="w-20 shrink-0 px-3 py-3 text-center border-l border-stone-200">
+                    <div className="w-20 shrink-0 px-3 py-3 text-center border-l border-border">
                       <div className="flex items-center justify-center gap-1">
-                        <span className="text-sm font-medium text-stone-600">{monthlyCount}</span>
-                        <span className="text-xs text-stone-400">/ {Math.min(30, daysInMonth)}</span>
+                        <span className="text-sm font-medium text-foreground">{monthlyCount}</span>
+                        <span className="text-xs text-muted-foreground">/ {Math.min(30, daysInMonth)}</span>
                       </div>
                     </div>
                   </div>
@@ -309,10 +313,10 @@ const Streak = () => {
               })}
 
               {routineTasks.length === 0 && (
-                <div className="py-16 text-center bg-stone-50">
-                  <Calendar className="w-12 h-12 text-stone-300 mx-auto mb-3" />
-                  <p className="text-stone-500">No routines added yet</p>
-                  <p className="text-stone-400 text-sm">Click "Add Task" to get started</p>
+                <div className="py-16 text-center bg-card">
+                  <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-foreground">No routines added yet</p>
+                  <p className="text-muted-foreground text-sm">Click "Add Task" to get started</p>
                 </div>
               )}
             </div>
@@ -321,54 +325,54 @@ const Streak = () => {
 
         {/* Summary Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-          <div className="bg-stone-50 rounded-xl border border-stone-200 p-4">
+          <div className="bg-card rounded-xl border border-border p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-teal-100/50 flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-teal-600" />
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-semibold text-stone-700">{routineTasks.length}</p>
-                <p className="text-xs text-stone-400 uppercase tracking-wide">Total Routines</p>
+                <p className="text-2xl font-semibold text-foreground">{routineTasks.length}</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">Total Routines</p>
               </div>
             </div>
           </div>
           
-          <div className="bg-stone-50 rounded-xl border border-stone-200 p-4">
+          <div className="bg-card rounded-xl border border-border p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-teal-100/50 flex items-center justify-center">
-                <Check className="w-5 h-5 text-teal-600" />
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Check className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-semibold text-stone-700">
+                <p className="text-2xl font-semibold text-foreground">
                   {routineTasks.filter(t => t.completedDates.includes(today)).length}
                 </p>
-                <p className="text-xs text-stone-400 uppercase tracking-wide">Done Today</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">Done Today</p>
               </div>
             </div>
           </div>
           
-          <div className="bg-stone-50 rounded-xl border border-stone-200 p-4">
+          <div className="bg-card rounded-xl border border-border p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-amber-100/50 flex items-center justify-center">
-                <Flame className="w-5 h-5 text-amber-500" />
+              <div className="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center">
+                <Flame className="w-5 h-5 text-orange-500" />
               </div>
               <div>
-                <p className="text-2xl font-semibold text-stone-700">
+                <p className="text-2xl font-semibold text-foreground">
                   {Math.max(...routineTasks.map(t => getStreak(t)), 0)}
                 </p>
-                <p className="text-xs text-stone-400 uppercase tracking-wide">Best Streak</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">Best Streak</p>
               </div>
             </div>
           </div>
           
-          <div className="bg-stone-50 rounded-xl border border-stone-200 p-4">
+          <div className="bg-card rounded-xl border border-border p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-stone-200/50 flex items-center justify-center">
-                <Calendar className="w-5 h-5 text-stone-500" />
+              <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
+                <Calendar className="w-5 h-5 text-muted-foreground" />
               </div>
               <div>
-                <p className="text-2xl font-semibold text-stone-700">{todayDay}</p>
-                <p className="text-xs text-stone-400 uppercase tracking-wide">Day of Month</p>
+                <p className="text-2xl font-semibold text-foreground">{todayDay}</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">Day of Month</p>
               </div>
             </div>
           </div>
