@@ -8,6 +8,7 @@ import { ArrowLeft, BookOpen, Calendar, Save, Trash2, Sparkles, Quote, Scroll, F
 import { soundManager } from "@/lib/sounds";
 import { getDailyQuote, getRandomQuote } from "@/lib/quotes";
 import { format } from "date-fns";
+import DarkModeToggle from "@/components/DarkModeToggle";
 
 interface JournalEntry {
   id: string;
@@ -106,52 +107,55 @@ const Journal = () => {
   };
 
   return (
-    <div className="min-h-screen bg-stone-100 p-4 md:p-8">
+    <div className="min-h-screen bg-background p-4 md:p-8 transition-colors duration-300">
       {/* Header */}
       <div className="max-w-5xl mx-auto mb-8">
-        <Button
-          variant="ghost"
-          onClick={handleBack}
-          className="mb-6 text-stone-500 hover:text-stone-700 hover:bg-stone-200/50 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Dashboard
-        </Button>
+        <div className="flex items-center justify-between mb-6">
+          <Button
+            variant="ghost"
+            onClick={handleBack}
+            className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Dashboard
+          </Button>
+          <DarkModeToggle />
+        </div>
         
         <div className="flex items-center gap-4 mb-2">
-          <div className="w-12 h-12 rounded-full bg-stone-50 border-2 border-teal-400 flex items-center justify-center">
-            <Scroll className="w-6 h-6 text-stone-600" />
+          <div className="w-12 h-12 rounded-full bg-card border-2 border-primary flex items-center justify-center">
+            <Scroll className="w-6 h-6 text-foreground" />
           </div>
           <div>
-            <h1 className="text-3xl md:text-4xl font-semibold text-stone-700 tracking-tight">
+            <h1 className="text-3xl md:text-4xl font-semibold text-foreground tracking-tight">
               Daily Journal
             </h1>
-            <p className="text-stone-400 text-sm">Reflect on your day, track your thoughts</p>
+            <p className="text-muted-foreground text-sm">Reflect on your day, track your thoughts</p>
           </div>
         </div>
       </div>
 
       <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Quote Card */}
-        <Card className="lg:col-span-3 p-6 bg-stone-50 border border-teal-200/60">
+        <Card className="lg:col-span-3 p-6 bg-card border border-primary/30">
           <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center shrink-0">
-              <Quote className="w-5 h-5 text-teal-600" />
+            <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+              <Quote className="w-5 h-5 text-primary" />
             </div>
             <div className="flex-1">
-              <p className="text-lg text-stone-600 italic mb-3 leading-relaxed">
+              <p className="text-lg text-foreground italic mb-3 leading-relaxed">
                 "{quote.quote}"
               </p>
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <p className="text-sm text-stone-400">
-                  <span className="font-medium text-stone-500">— {quote.character}</span>
-                  <span className="text-stone-400">, {quote.anime}</span>
+                <p className="text-sm text-muted-foreground">
+                  <span className="font-medium text-foreground">— {quote.character}</span>
+                  <span className="text-muted-foreground">, {quote.anime}</span>
                 </p>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={refreshQuote}
-                  className="text-teal-600 hover:text-teal-700 hover:bg-teal-50 transition-colors"
+                  className="text-primary hover:text-primary hover:bg-primary/10 transition-colors"
                 >
                   <Sparkles className="w-4 h-4 mr-1" />
                   New Quote
@@ -162,18 +166,18 @@ const Journal = () => {
         </Card>
 
         {/* Today's Entry */}
-        <Card className="lg:col-span-2 p-6 bg-stone-50 border border-stone-200">
+        <Card className="lg:col-span-2 p-6 bg-card border border-border">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-stone-200/50 border border-stone-200 flex items-center justify-center">
-                <Calendar className="w-4 h-4 text-stone-500" />
+              <div className="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center">
+                <Calendar className="w-4 h-4 text-muted-foreground" />
               </div>
-              <h2 className="text-lg font-medium text-stone-700">
+              <h2 className="text-lg font-medium text-foreground">
                 {todayFormatted}
               </h2>
             </div>
             {todayEntry && (
-              <span className="text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-600 border border-teal-200 font-medium">
+              <span className="text-xs px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/30 font-medium">
                 ✓ Saved
               </span>
             )}
@@ -181,7 +185,7 @@ const Journal = () => {
 
           {/* Mood Selection */}
           <div className="mb-5">
-            <p className="text-sm text-stone-400 mb-3">How are you feeling today?</p>
+            <p className="text-sm text-muted-foreground mb-3">How are you feeling today?</p>
             <div className="flex flex-wrap gap-2">
               {moods.map((mood) => (
                 <button
@@ -192,8 +196,8 @@ const Journal = () => {
                   }}
                   className={`px-4 py-2 rounded-lg border transition-all ${
                     selectedMood === mood.emoji
-                      ? "bg-teal-50 border-teal-300 text-stone-700"
-                      : "bg-stone-100/50 border-stone-200 text-stone-500 hover:border-teal-200 hover:bg-stone-50"
+                      ? "bg-primary/10 border-primary/50 text-foreground"
+                      : "bg-muted/50 border-border text-muted-foreground hover:border-primary/30 hover:bg-muted"
                   }`}
                 >
                   <span className="mr-2 text-lg">{mood.emoji}</span>
@@ -212,11 +216,11 @@ const Journal = () => {
                 setIsWriting(true);
               }}
               placeholder="Write about your day, your thoughts, your goals, what you're grateful for..."
-              className="min-h-[250px] bg-white border-stone-200 focus:border-teal-300 focus:ring-teal-100 transition-all resize-none placeholder:text-stone-400 text-stone-600"
+              className="min-h-[250px] bg-background border-border focus:border-primary focus:ring-primary/20 transition-all resize-none placeholder:text-muted-foreground text-foreground"
             />
             {isWriting && (
               <div className="absolute bottom-3 right-3">
-                <Feather className="w-5 h-5 text-teal-400 animate-pulse" />
+                <Feather className="w-5 h-5 text-primary animate-pulse" />
               </div>
             )}
           </div>
@@ -225,7 +229,7 @@ const Journal = () => {
             <Button
               onClick={handleSave}
               disabled={!currentEntry.trim()}
-              className="bg-teal-600 hover:bg-teal-700 text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save className="w-4 h-4 mr-2" />
               Save Entry
@@ -234,23 +238,23 @@ const Journal = () => {
         </Card>
 
         {/* Previous Entries */}
-        <Card className="p-6 bg-stone-50 border border-stone-200">
-          <h2 className="text-lg font-medium text-stone-700 mb-4 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-stone-200/50 border border-stone-200 flex items-center justify-center">
-              <BookOpen className="w-4 h-4 text-stone-500" />
+        <Card className="p-6 bg-card border border-border">
+          <h2 className="text-lg font-medium text-foreground mb-4 flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center">
+              <BookOpen className="w-4 h-4 text-muted-foreground" />
             </div>
             Past Entries
           </h2>
           <div className="space-y-3 max-h-[450px] overflow-y-auto pr-2">
             {entries.length === 0 ? (
               <div className="text-center py-8">
-                <div className="w-16 h-16 rounded-full bg-stone-200/50 border border-stone-200 flex items-center justify-center mx-auto mb-4">
-                  <Scroll className="w-8 h-8 text-stone-400" />
+                <div className="w-16 h-16 rounded-full bg-muted border border-border flex items-center justify-center mx-auto mb-4">
+                  <Scroll className="w-8 h-8 text-muted-foreground" />
                 </div>
-                <p className="text-stone-500 text-sm">
+                <p className="text-foreground text-sm">
                   No entries yet.
                 </p>
-                <p className="text-stone-400 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Start writing your first entry!
                 </p>
               </div>
@@ -260,18 +264,18 @@ const Journal = () => {
                   key={entry.id}
                   className={`p-4 rounded-lg border transition-all group ${
                     entry.date === today
-                      ? "bg-teal-50/50 border-teal-200"
-                      : "bg-stone-100/50 border-stone-200 hover:border-stone-300"
+                      ? "bg-primary/5 border-primary/30"
+                      : "bg-muted/30 border-border hover:border-border/80"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       {entry.mood && <span className="text-lg">{entry.mood}</span>}
-                      <span className="text-sm font-medium text-stone-600">
+                      <span className="text-sm font-medium text-foreground">
                         {format(new Date(entry.date), "MMM dd, yyyy")}
                       </span>
                       {entry.date === today && (
-                        <span className="text-xs text-teal-600 font-medium">Today</span>
+                        <span className="text-xs text-primary font-medium">Today</span>
                       )}
                     </div>
                     <Button
@@ -281,12 +285,12 @@ const Journal = () => {
                         e.stopPropagation();
                         handleDelete(entry.id);
                       }}
-                      className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity text-stone-400 hover:text-rose-400 hover:bg-rose-50"
+                      className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
                   </div>
-                  <p className="text-sm text-stone-500 line-clamp-3 leading-relaxed">
+                  <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
                     {entry.content}
                   </p>
                 </div>
