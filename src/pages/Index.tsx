@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Swords, Shield, Crown, Flame, Zap, Star, Sparkles, Trophy, Target, ChevronRight } from "lucide-react";
+import { Swords, Shield, Crown, Flame, Zap, Star, Sparkles, Trophy, ChevronRight, GraduationCap } from "lucide-react";
 import { soundManager } from "@/lib/sounds";
 import NatureAmbience from "@/components/nature/NatureAmbience";
+
 const Index = () => {
   const navigate = useNavigate();
   const [isAnimating, setIsAnimating] = useState(false);
@@ -10,33 +11,38 @@ const Index = () => {
   const [hoveredOrb, setHoveredOrb] = useState<number | null>(null);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
   const [clickRipples, setClickRipples] = useState<Array<{ id: number; x: number; y: number }>>([]);
+  const [glitchText, setGlitchText] = useState(false);
 
-  // Memoized particles for performance
   const particles = useMemo(() => 
-    Array.from({ length: 40 }, (_, i) => ({
+    Array.from({ length: 50 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
       delay: Math.random() * 8,
       duration: 3 + Math.random() * 4,
       color: ['primary', 'secondary', 'accent', 'gold'][Math.floor(Math.random() * 4)],
-      size: Math.random() * 5 + 2,
+      size: Math.random() * 5 + 1,
     }))
   , []);
 
-  // Floating orbs configuration
-  const orbs = useMemo(() => [
-    { id: 1, icon: Swords, label: "QUESTS", color: "primary", x: 15, y: 25, size: 80 },
-    { id: 2, icon: Shield, label: "DEFENSE", color: "secondary", x: 85, y: 20, size: 70 },
-    { id: 3, icon: Crown, label: "RANK UP", color: "gold", x: 20, y: 70, size: 75 },
-    { id: 4, icon: Flame, label: "STREAKS", color: "destructive", x: 80, y: 75, size: 70 },
-    { id: 5, icon: Star, label: "SKILLS", color: "accent", x: 50, y: 15, size: 60 },
-    { id: 6, icon: Trophy, label: "GLORY", color: "gold", x: 50, y: 85, size: 65 },
+  const menuItems = useMemo(() => [
+    { id: 1, icon: Swords, label: "DAILY QUESTS", desc: "Complete tasks, earn EXP", color: "primary", delay: 0 },
+    { id: 2, icon: Shield, label: "SKILL TREE", desc: "Unlock abilities", color: "secondary", delay: 100 },
+    { id: 3, icon: Crown, label: "RANK SYSTEM", desc: "E-Rank to S-Rank", color: "gold", delay: 200 },
+    { id: 4, icon: GraduationCap, label: "CAMPUS AI", desc: "Lucy guides you", color: "accent", delay: 300 },
   ], []);
 
   useEffect(() => {
     const timer = setTimeout(() => setShowContent(true), 300);
     return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setGlitchText(true);
+      setTimeout(() => setGlitchText(false), 150);
+    }, 4000);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -54,13 +60,9 @@ const Index = () => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
-    
     setClickRipples(prev => [...prev, { id: Date.now(), x, y }]);
     soundManager.playClick();
-    
-    setTimeout(() => {
-      setClickRipples(prev => prev.slice(1));
-    }, 1000);
+    setTimeout(() => setClickRipples(prev => prev.slice(1)), 1000);
   }, []);
 
   const handleStart = useCallback(() => {
@@ -74,244 +76,142 @@ const Index = () => {
       className="relative min-h-screen bg-background overflow-hidden flex items-center justify-center cursor-crosshair"
       onClick={handleClick}
     >
-      {/* Nature Ambience Effects */}
-      <NatureAmbience 
-        showLeaves={true} 
-        showFireflies={true} 
-        showBreathing={true}
-        leavesCount={8}
-        firefliesCount={15}
-        breathingVariant="mist"
-      />
+      <NatureAmbience showLeaves showFireflies showBreathing leavesCount={6} firefliesCount={12} breathingVariant="mist" />
       
-      {/* Dynamic Background - Follows Mouse */}
-      <div 
-        className="absolute inset-0 transition-all duration-500"
-        style={{
-          background: `
-            radial-gradient(circle at ${mousePos.x}% ${mousePos.y}%, hsl(var(--primary) / 0.2) 0%, transparent 40%),
-            radial-gradient(circle at ${100 - mousePos.x}% ${100 - mousePos.y}%, hsl(var(--secondary) / 0.15) 0%, transparent 35%),
-            radial-gradient(circle at 50% 50%, hsl(var(--accent) / 0.1) 0%, transparent 50%)
-          `,
-        }}
-      />
-      
-      {/* Cyber Grid with Parallax */}
-      <div 
-        className="absolute inset-0 cyber-grid opacity-40 transition-transform duration-300"
-        style={{ transform: `translate(${(mousePos.x - 50) * 0.1}px, ${(mousePos.y - 50) * 0.1}px)` }}
-      />
-      <div className="absolute inset-0 hex-pattern opacity-20" />
+      {/* Dynamic radial follow */}
+      <div className="absolute inset-0 transition-all duration-700" style={{
+        background: `
+          radial-gradient(circle at ${mousePos.x}% ${mousePos.y}%, hsl(var(--primary) / 0.15) 0%, transparent 40%),
+          radial-gradient(circle at ${100 - mousePos.x}% ${100 - mousePos.y}%, hsl(var(--secondary) / 0.1) 0%, transparent 35%)
+        `,
+      }} />
 
-      {/* Click Ripple Effects */}
-      {clickRipples.map(ripple => (
-        <div
-          key={ripple.id}
-          className="absolute pointer-events-none animate-ripple"
-          style={{
-            left: `${ripple.x}%`,
-            top: `${ripple.y}%`,
-            transform: 'translate(-50%, -50%)',
-          }}
-        >
+      {/* Grid & hex */}
+      <div className="absolute inset-0 cyber-grid opacity-30" style={{ transform: `translate(${(mousePos.x - 50) * 0.05}px, ${(mousePos.y - 50) * 0.05}px)` }} />
+      <div className="absolute inset-0 hex-pattern opacity-15" />
+
+      {/* Click ripples */}
+      {clickRipples.map(r => (
+        <div key={r.id} className="absolute pointer-events-none" style={{ left: `${r.x}%`, top: `${r.y}%`, transform: 'translate(-50%,-50%)' }}>
           <div className="w-4 h-4 rounded-full border-2 border-primary animate-ping" />
-          <div className="absolute inset-0 w-4 h-4 rounded-full bg-primary/30 animate-pulse" />
         </div>
       ))}
 
-      {/* Animated Particles */}
+      {/* Particles */}
       <div className="absolute inset-0 pointer-events-none">
-        {particles.map((particle) => (
-          <div
-            key={particle.id}
-            className="absolute rounded-full animate-particle-float"
-            style={{
-              left: `${particle.x}%`,
-              top: `${particle.y}%`,
-              width: `${particle.size}px`,
-              height: `${particle.size}px`,
-              backgroundColor: `hsl(var(--${particle.color}))`,
-              animationDelay: `${particle.delay}s`,
-              animationDuration: `${particle.duration}s`,
-              boxShadow: `0 0 ${particle.size * 3}px hsl(var(--${particle.color}) / 0.8)`,
-            }}
-          />
+        {particles.map(p => (
+          <div key={p.id} className="absolute rounded-full animate-particle-float" style={{
+            left: `${p.x}%`, top: `${p.y}%`,
+            width: `${p.size}px`, height: `${p.size}px`,
+            backgroundColor: `hsl(var(--${p.color}))`,
+            animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s`,
+            boxShadow: `0 0 ${p.size * 3}px hsl(var(--${p.color}) / 0.6)`,
+          }} />
         ))}
       </div>
 
-      {/* Ambient Energy Waves */}
+      {/* Energy waves */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%]">
-          <div className="absolute inset-0 rounded-full border border-primary/20 animate-energy-wave" />
-          <div className="absolute inset-[5%] rounded-full border border-secondary/15 animate-energy-wave [animation-delay:0.5s]" />
-          <div className="absolute inset-[10%] rounded-full border border-accent/10 animate-energy-wave [animation-delay:1s]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%]">
+          <div className="absolute inset-0 rounded-full border border-primary/15 animate-energy-wave" />
+          <div className="absolute inset-[8%] rounded-full border border-secondary/10 animate-energy-wave [animation-delay:0.6s]" />
         </div>
       </div>
 
-      {/* Interactive Floating Orbs */}
-      {orbs.map((orb) => {
-        const isHovered = hoveredOrb === orb.id;
-        const OrbIcon = orb.icon;
-        return (
-          <div
-            key={orb.id}
-            className={`absolute cursor-pointer transition-all duration-500 z-20 ${showContent ? 'opacity-100 scale-100' : 'opacity-0 scale-0'}`}
-            style={{
-              left: `${orb.x}%`,
-              top: `${orb.y}%`,
-              transform: `translate(-50%, -50%) scale(${isHovered ? 1.3 : 1})`,
-              transitionDelay: `${orb.id * 0.1}s`,
-            }}
-            onMouseEnter={() => {
-              setHoveredOrb(orb.id);
-              soundManager.playHover();
-            }}
-            onMouseLeave={() => setHoveredOrb(null)}
-          >
-            {/* Orb Glow */}
-            <div 
-              className={`absolute inset-0 rounded-full blur-xl transition-all duration-300 ${isHovered ? 'opacity-80 scale-150' : 'opacity-40'}`}
-              style={{ 
-                background: `radial-gradient(circle, hsl(var(--${orb.color})) 0%, transparent 70%)`,
-                width: orb.size,
-                height: orb.size,
-              }}
-            />
+      {/* Main Content */}
+      <div className={`relative z-30 w-full max-w-lg mx-auto px-6 text-center transition-all duration-1000 ${
+        isAnimating ? "opacity-0 scale-[3] blur-lg" : showContent ? "opacity-100 scale-100" : "opacity-0 scale-75"
+      }`}>
+        
+        {/* Anime-style System Window */}
+        <div className="relative mb-8">
+          {/* Window chrome */}
+          <div className="absolute -inset-px rounded-2xl bg-gradient-to-b from-primary/40 via-primary/20 to-primary/5" />
+          <div className="relative rounded-2xl bg-card/80 backdrop-blur-xl border border-primary/30 overflow-hidden">
             
-            {/* Orb Container */}
-            <div 
-              className={`relative rounded-full border-2 flex items-center justify-center animate-float backdrop-blur-sm transition-all duration-300 ${
-                isHovered ? `border-${orb.color} bg-${orb.color}/30` : `border-${orb.color}/50 bg-${orb.color}/10`
-              }`}
-              style={{ 
-                width: orb.size,
-                height: orb.size,
-                animationDelay: `${orb.id * 0.3}s`,
-                boxShadow: isHovered 
-                  ? `0 0 40px hsl(var(--${orb.color}) / 0.6), inset 0 0 20px hsl(var(--${orb.color}) / 0.2)`
-                  : `0 0 20px hsl(var(--${orb.color}) / 0.3)`,
-              }}
-            >
-              <OrbIcon 
-                className={`transition-all duration-300 text-${orb.color}`}
-                style={{ 
-                  width: orb.size * 0.4,
-                  height: orb.size * 0.4,
-                  filter: isHovered ? `drop-shadow(0 0 10px hsl(var(--${orb.color})))` : 'none',
-                }}
-              />
-              
-              {/* Orbiting particles */}
-              {isHovered && (
-                <>
-                  <div className="absolute w-2 h-2 rounded-full bg-current animate-orbit" style={{ color: `hsl(var(--${orb.color}))` }} />
-                  <div className="absolute w-1.5 h-1.5 rounded-full bg-current animate-orbit-reverse" style={{ color: `hsl(var(--${orb.color}))` }} />
-                </>
-              )}
+            {/* Title bar */}
+            <div className="flex items-center justify-between px-4 py-2 bg-primary/10 border-b border-primary/20">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-destructive/80" />
+                <div className="w-2 h-2 rounded-full bg-gold/80" />
+                <div className="w-2 h-2 rounded-full bg-primary/80" />
+              </div>
+              <span className="font-game text-[10px] text-muted-foreground tracking-widest">SYSTEM INTERFACE v2.0</span>
+              <Sparkles className="w-3.5 h-3.5 text-primary animate-pulse" />
             </div>
-            
-            {/* Label */}
-            <div 
-              className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap transition-all duration-300 font-game text-xs tracking-wider ${
-                isHovered ? 'opacity-100 translate-y-2' : 'opacity-0 translate-y-0'
-              }`}
-              style={{ 
-                top: '100%',
-                color: `hsl(var(--${orb.color}))`,
-                textShadow: `0 0 10px hsl(var(--${orb.color}))`,
-              }}
-            >
-              {orb.label}
-            </div>
-          </div>
-        );
-      })}
 
-      {/* Center Portal - Main CTA */}
-      <div
-        className={`relative z-30 text-center transition-all duration-1000 ${
-          isAnimating ? "opacity-0 scale-[3] blur-lg" : showContent ? "opacity-100 scale-100" : "opacity-0 scale-50"
-        }`}
-      >
-        {/* Portal Rings */}
-        <div className="relative w-64 h-64 md:w-80 md:h-80 mx-auto mb-6">
-          {/* Outer rotating ring */}
-          <div className="absolute inset-0 rounded-full border-4 border-primary/30 animate-spin-slow" />
-          <div className="absolute inset-4 rounded-full border-2 border-secondary/40 animate-spin-reverse" />
-          <div className="absolute inset-8 rounded-full border border-accent/50 animate-spin-slow [animation-duration:8s]" />
-          
-          {/* Energy core */}
-          <div className="absolute inset-12 rounded-full bg-gradient-to-br from-primary/20 via-secondary/20 to-accent/20 animate-pulse-glow backdrop-blur-md" />
-          
-          {/* Center content */}
-          <div 
-            className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer group"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleStart();
-            }}
-          >
-            {/* Main icon */}
-            <div className="relative mb-2">
-              <Swords className="w-16 h-16 md:w-20 md:h-20 text-primary group-hover:scale-125 transition-transform duration-300" 
-                style={{ filter: 'drop-shadow(0 0 20px hsl(var(--primary)))' }}
-              />
-              <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-gold animate-pulse" />
+            {/* Content */}
+            <div className="p-6 md:p-8">
+              {/* Main title with glitch effect */}
+              <div className="relative mb-2">
+                <h1 className={`font-game text-4xl md:text-5xl font-black tracking-[0.2em] text-primary text-glow-primary transition-all ${glitchText ? 'translate-x-[2px] opacity-80' : ''}`}>
+                  SOLO
+                </h1>
+                {glitchText && (
+                  <h1 className="absolute inset-0 font-game text-4xl md:text-5xl font-black tracking-[0.2em] text-secondary opacity-50 -translate-x-[2px]">
+                    SOLO
+                  </h1>
+                )}
+              </div>
+              <h2 className="font-game text-2xl md:text-3xl font-bold tracking-wider bg-gradient-to-r from-secondary via-accent to-primary bg-clip-text text-transparent mb-1">
+                LEVELING
+              </h2>
+              <p className="font-ui text-xs text-muted-foreground mb-6">⚔️ Student Hunter System</p>
+
+              {/* Feature cards */}
+              <div className="grid grid-cols-2 gap-2 mb-6">
+                {menuItems.map(item => {
+                  const Icon = item.icon;
+                  return (
+                    <div 
+                      key={item.id}
+                      className={`group p-3 rounded-xl border border-${item.color}/20 bg-${item.color}/5 hover:bg-${item.color}/15 hover:border-${item.color}/40 transition-all duration-300 cursor-pointer animate-fade-in`}
+                      style={{ animationDelay: `${item.delay + 500}ms` }}
+                      onMouseEnter={() => soundManager.playHover()}
+                    >
+                      <Icon className={`w-5 h-5 text-${item.color} mb-1 group-hover:scale-110 transition-transform`} />
+                      <p className={`font-game text-[10px] text-${item.color} tracking-wider`}>{item.label}</p>
+                      <p className="font-ui text-[9px] text-muted-foreground">{item.desc}</p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* CTA Button */}
+              <button
+                onClick={(e) => { e.stopPropagation(); handleStart(); }}
+                className="w-full relative group"
+              >
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-primary via-secondary to-accent rounded-xl blur-sm opacity-60 group-hover:opacity-100 transition-opacity" />
+                <div className="relative flex items-center justify-center gap-3 py-3 px-6 rounded-xl bg-gradient-to-r from-primary to-secondary text-primary-foreground font-game text-lg tracking-wider group-hover:scale-[1.02] transition-transform">
+                  <Swords className="w-5 h-5" />
+                  ENTER THE SYSTEM
+                  <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </button>
             </div>
-            
-            {/* Title */}
-            <h1 className="font-game text-3xl md:text-4xl font-black tracking-widest text-primary text-glow-primary group-hover:scale-110 transition-transform">
-              SOLO
-            </h1>
-            <h2 className="font-game text-2xl md:text-3xl font-bold tracking-wider bg-gradient-to-r from-secondary via-accent to-secondary bg-clip-text text-transparent">
-              LEVELING
-            </h2>
-            
-            {/* Start indicator */}
-            <div className="mt-4 flex items-center gap-2 text-muted-foreground group-hover:text-primary transition-colors">
-              <span className="font-ui text-sm animate-pulse">TAP TO ENTER</span>
-              <ChevronRight className="w-4 h-4 animate-bounce-horizontal" />
-            </div>
-          </div>
-          
-          {/* Rank badges orbiting */}
-          <div className="absolute -top-4 left-1/2 -translate-x-1/2 animate-float">
-            <span className="rank-badge rank-s text-sm animate-glow-pulse">S</span>
-          </div>
-          <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 animate-float [animation-delay:1s]">
-            <span className="rank-badge rank-a text-sm">A</span>
-          </div>
-          <div className="absolute top-1/2 -left-6 -translate-y-1/2 animate-float [animation-delay:0.5s]">
-            <span className="rank-badge rank-b text-xs">B</span>
-          </div>
-          <div className="absolute top-1/2 -right-6 -translate-y-1/2 animate-float [animation-delay:1.5s]">
-            <span className="rank-badge rank-c text-xs">C</span>
           </div>
         </div>
 
-        {/* Bottom Stats - Minimal */}
-        <div className={`flex justify-center gap-8 transition-all duration-700 delay-500 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <div className="text-center group cursor-default">
-            <span className="font-game text-3xl text-primary text-glow-primary group-hover:scale-125 inline-block transition-transform">∞</span>
-            <p className="text-xs text-muted-foreground font-ui opacity-0 group-hover:opacity-100 transition-opacity">LEVELS</p>
-          </div>
-          <div className="text-center group cursor-default">
-            <span className="font-game text-3xl text-gold text-glow-gold group-hover:scale-125 inline-block transition-transform">S</span>
-            <p className="text-xs text-muted-foreground font-ui opacity-0 group-hover:opacity-100 transition-opacity">RANK</p>
-          </div>
-          <div className="text-center group cursor-default">
-            <span className="font-game text-3xl text-destructive group-hover:scale-125 inline-block transition-transform">🔥</span>
-            <p className="text-xs text-muted-foreground font-ui opacity-0 group-hover:opacity-100 transition-opacity">STREAKS</p>
-          </div>
+        {/* Bottom stats */}
+        <div className={`flex justify-center gap-8 transition-all duration-700 delay-700 ${showContent ? 'opacity-100' : 'opacity-0 translate-y-4'}`}>
+          {[
+            { icon: "∞", label: "LEVELS", color: "primary" },
+            { icon: "S", label: "MAX RANK", color: "gold" },
+            { icon: "🔥", label: "STREAKS", color: "destructive" },
+          ].map(stat => (
+            <div key={stat.label} className="text-center group cursor-default">
+              <span className={`font-game text-2xl text-${stat.color} group-hover:scale-125 inline-block transition-transform`}>{stat.icon}</span>
+              <p className="text-[10px] text-muted-foreground font-ui opacity-0 group-hover:opacity-100 transition-opacity">{stat.label}</p>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Scan lines overlay */}
-      <div className="absolute inset-0 scan-lines pointer-events-none opacity-30" />
-      
-      {/* Vignette */}
+      {/* Overlays */}
+      <div className="absolute inset-0 scan-lines pointer-events-none opacity-20" />
       <div className="absolute inset-0 pointer-events-none" style={{
-        background: 'radial-gradient(circle at 50% 50%, transparent 30%, hsl(var(--background)) 100%)'
+        background: 'radial-gradient(circle at 50% 50%, transparent 40%, hsl(var(--background)) 100%)'
       }} />
     </div>
   );
