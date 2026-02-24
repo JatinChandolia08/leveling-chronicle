@@ -11,6 +11,7 @@ import Journal from "./pages/Journal";
 import Streak from "./pages/Streak";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
+import { LucyChat } from "./components/lucy/LucyChat";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <LucyChat />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

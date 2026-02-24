@@ -1,1 +1,4 @@
 project_id = "henvtnwmwznsftyhxiwy"
+
+[functions.lucy-ai]
+verify_jwt = false
