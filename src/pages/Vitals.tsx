@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import PageTransition from "@/components/PageTransition";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { VitalityDashboard } from "@/components/vitals/VitalityDashboard";
@@ -22,7 +23,7 @@ const Vitals = () => {
   if (loading || !user) return null;
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8 relative overflow-hidden">
+    <PageTransition><div className="min-h-screen bg-background p-4 md:p-8 relative overflow-hidden">
       <NatureAmbience showLeaves showFireflies showBreathing showCherryBlossoms leavesCount={3} firefliesCount={5} breathingVariant="mist" />
       
       <div className="relative z-10 max-w-7xl mx-auto">
@@ -56,7 +57,7 @@ const Vitals = () => {
           </div>
         </div>
       </div>
-    </div>
+    </div></PageTransition>
   );
 };
 

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import PageTransition from "@/components/PageTransition";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { QuestPanel } from "@/components/dashboard/QuestPanel";
@@ -44,7 +45,7 @@ const Quests = () => {
   if (loading || !user) return null;
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8 relative overflow-hidden">
+    <PageTransition><div className="min-h-screen bg-background p-4 md:p-8 relative overflow-hidden">
       <NatureAmbience showLeaves showFireflies showBreathing leavesCount={4} firefliesCount={6} breathingVariant="subtle" />
       
       {/* Header */}
@@ -83,7 +84,7 @@ const Quests = () => {
           <TreasuryPanel />
         </div>
       </div>
-    </div>
+    </div></PageTransition>
   );
 };
 

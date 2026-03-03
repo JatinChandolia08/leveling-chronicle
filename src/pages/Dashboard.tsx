@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import PageTransition from "@/components/PageTransition";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
@@ -163,7 +164,7 @@ const Dashboard = () => {
   const playHover = useCallback(() => soundManager.playHover(), []);
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8 relative overflow-hidden">
+    <PageTransition><div className="min-h-screen bg-background p-4 md:p-8 relative overflow-hidden">
       <NatureAmbience showLeaves showFireflies showBreathing showCherryBlossoms leavesCount={5} firefliesCount={10} breathingVariant="mist" />
 
       {/* Header */}
@@ -284,7 +285,7 @@ const Dashboard = () => {
       <AchievementUnlockModal open={newlyUnlocked.length > 0} onClose={clearNewlyUnlocked} achievements={newlyUnlocked} />
 
       <div className="fixed bottom-4 right-4 z-50"><AmbientSoundPlayer /></div>
-    </div>
+    </div></PageTransition>
   );
 };
 

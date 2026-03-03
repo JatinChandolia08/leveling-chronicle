@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import PageTransition from "@/components/PageTransition";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { SkillTreePanel } from "@/components/dashboard/SkillTreePanel";
@@ -32,7 +33,7 @@ const Growth = () => {
   if (loading || !user) return null;
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8 relative overflow-hidden">
+    <PageTransition><div className="min-h-screen bg-background p-4 md:p-8 relative overflow-hidden">
       <NatureAmbience showLeaves showFireflies showBreathing leavesCount={4} firefliesCount={6} breathingVariant="subtle" />
       
       <div className="relative z-10 max-w-7xl mx-auto">
@@ -68,7 +69,7 @@ const Growth = () => {
           </div>
         </div>
       </div>
-    </div>
+    </div></PageTransition>
   );
 };
 

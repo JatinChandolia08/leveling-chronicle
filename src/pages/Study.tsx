@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import PageTransition from "@/components/PageTransition";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { PomodoroTimer } from "@/components/student/PomodoroTimer";
@@ -22,7 +23,7 @@ const Study = () => {
   if (loading || !user) return null;
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8 relative overflow-hidden">
+    <PageTransition><div className="min-h-screen bg-background p-4 md:p-8 relative overflow-hidden">
       <NatureAmbience showLeaves showFireflies showBreathing showCherryBlossoms leavesCount={5} firefliesCount={8} breathingVariant="mist" />
       
       <div className="relative z-10 max-w-7xl mx-auto">
@@ -54,7 +55,7 @@ const Study = () => {
           <HabitTracker onHabitComplete={() => toast({ title: "✓ Habit Done!", description: "Keep it up!" })} />
         </div>
       </div>
-    </div>
+    </div></PageTransition>
   );
 };
 
