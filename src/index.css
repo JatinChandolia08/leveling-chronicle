@@ -90,154 +90,153 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Vibrant Nature Light Theme - Fresh & Clear */
-    --background: 145 25% 97%;
-    --foreground: 160 40% 15%;
+    /* Calm Ocean & Nature Light Theme */
+    --background: 200 30% 97%;
+    --foreground: 210 25% 18%;
 
-    --card: 150 30% 99%;
-    --card-foreground: 160 40% 15%;
+    --card: 200 25% 98%;
+    --card-foreground: 210 25% 18%;
 
-    --popover: 150 30% 99%;
-    --popover-foreground: 160 40% 15%;
+    --popover: 200 25% 98%;
+    --popover-foreground: 210 25% 18%;
 
-    /* Vibrant emerald green - primary */
-    --primary: 152 55% 40%;
+    /* Soft teal - primary */
+    --primary: 190 50% 42%;
     --primary-foreground: 0 0% 100%;
 
-    /* Rich ocean blue */
-    --secondary: 205 70% 50%;
+    /* Gentle ocean blue */
+    --secondary: 215 55% 55%;
     --secondary-foreground: 0 0% 100%;
 
-    /* Soft sage muted backgrounds */
-    --muted: 145 20% 92%;
-    --muted-foreground: 160 30% 35%;
+    /* Soft cloud muted */
+    --muted: 200 20% 93%;
+    --muted-foreground: 210 15% 45%;
 
-    /* Deep forest accent */
-    --accent: 158 60% 35%;
+    /* Seafoam accent */
+    --accent: 170 45% 45%;
     --accent-foreground: 0 0% 100%;
 
-    /* Rich golden amber for highlights */
-    --gold: 42 90% 50%;
-    --gold-foreground: 42 95% 12%;
+    /* Warm sand gold */
+    --gold: 38 70% 55%;
+    --gold-foreground: 38 80% 15%;
 
-    /* Vibrant coral for warnings */
-    --destructive: 0 72% 55%;
+    /* Soft coral */
+    --destructive: 0 55% 58%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 160 20% 85%;
-    --input: 160 15% 90%;
-    --ring: 152 55% 40%;
+    --border: 200 18% 88%;
+    --input: 200 15% 92%;
+    --ring: 190 50% 42%;
 
     --radius: 1rem;
     
-    /* Vibrant nature glow colors */
-    --glow-primary: 152 55% 40%;
-    --glow-secondary: 205 70% 50%;
-    --glow-accent: 158 60% 35%;
-    --glow-gold: 42 90% 50%;
-    --glow-fire: 25 85% 55%;
+    /* Calm glow colors */
+    --glow-primary: 190 50% 42%;
+    --glow-secondary: 215 55% 55%;
+    --glow-accent: 170 45% 45%;
+    --glow-gold: 38 70% 55%;
+    --glow-fire: 15 70% 55%;
     
-    /* Rich gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(152 55% 40% / 0.2), hsl(152 55% 40% / 0.05));
-    --gradient-secondary: linear-gradient(135deg, hsl(205 70% 50% / 0.2), hsl(205 70% 50% / 0.05));
-    --gradient-accent: linear-gradient(135deg, hsl(158 60% 35% / 0.2), hsl(158 60% 35% / 0.05));
-    --gradient-gold: linear-gradient(135deg, hsl(42 90% 50% / 0.25), hsl(42 90% 50% / 0.08));
-    --gradient-fire: linear-gradient(135deg, hsl(25 85% 55% / 0.2), hsl(0 72% 55% / 0.12));
-    --gradient-dark: linear-gradient(180deg, hsl(145 25% 97%), hsl(150 30% 95%));
-    --gradient-epic: linear-gradient(135deg, hsl(152 55% 40% / 0.25), hsl(205 70% 50% / 0.2), hsl(158 60% 35% / 0.15));
+    /* Soft gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(190 50% 42% / 0.15), hsl(190 50% 42% / 0.03));
+    --gradient-secondary: linear-gradient(135deg, hsl(215 55% 55% / 0.15), hsl(215 55% 55% / 0.03));
+    --gradient-accent: linear-gradient(135deg, hsl(170 45% 45% / 0.15), hsl(170 45% 45% / 0.03));
+    --gradient-gold: linear-gradient(135deg, hsl(38 70% 55% / 0.18), hsl(38 70% 55% / 0.05));
+    --gradient-fire: linear-gradient(135deg, hsl(15 70% 55% / 0.15), hsl(0 55% 58% / 0.08));
+    --gradient-dark: linear-gradient(180deg, hsl(200 30% 97%), hsl(200 25% 95%));
+    --gradient-epic: linear-gradient(135deg, hsl(190 50% 42% / 0.18), hsl(215 55% 55% / 0.12), hsl(170 45% 45% / 0.08));
     
-    /* Visible shadows */
-    --shadow-glow: 0 4px 24px hsl(var(--glow-primary) / 0.25);
-    --shadow-glow-secondary: 0 4px 24px hsl(var(--glow-secondary) / 0.25);
-    --shadow-glow-accent: 0 4px 24px hsl(var(--glow-accent) / 0.25);
-    --shadow-glow-gold: 0 4px 24px hsl(var(--glow-gold) / 0.3);
-    --shadow-glow-fire: 0 4px 24px hsl(var(--glow-fire) / 0.25);
+    /* Gentle shadows */
+    --shadow-glow: 0 4px 20px hsl(var(--glow-primary) / 0.15);
+    --shadow-glow-secondary: 0 4px 20px hsl(var(--glow-secondary) / 0.15);
+    --shadow-glow-accent: 0 4px 20px hsl(var(--glow-accent) / 0.15);
+    --shadow-glow-gold: 0 4px 20px hsl(var(--glow-gold) / 0.2);
+    --shadow-glow-fire: 0 4px 20px hsl(var(--glow-fire) / 0.15);
     
-    /* Smooth transitions */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-bounce: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
     --transition-epic: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
-    --sidebar-background: 150 25% 97%;
-    --sidebar-foreground: 160 35% 20%;
-    --sidebar-primary: 152 55% 40%;
+    --sidebar-background: 200 25% 97%;
+    --sidebar-foreground: 210 20% 25%;
+    --sidebar-primary: 190 50% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 145 25% 93%;
-    --sidebar-accent-foreground: 160 40% 15%;
-    --sidebar-border: 160 20% 85%;
-    --sidebar-ring: 152 55% 40%;
+    --sidebar-accent: 200 20% 94%;
+    --sidebar-accent-foreground: 210 25% 18%;
+    --sidebar-border: 200 18% 88%;
+    --sidebar-ring: 190 50% 42%;
   }
 
   .dark {
-    /* Vibrant Nature Dark Theme - Rich & Clear */
-    --background: 165 30% 8%;
-    --foreground: 145 15% 95%;
+    /* Calm Ocean Dark Theme - Deep & Serene */
+    --background: 210 30% 8%;
+    --foreground: 200 15% 92%;
 
-    --card: 165 25% 12%;
-    --card-foreground: 145 15% 95%;
+    --card: 210 25% 12%;
+    --card-foreground: 200 15% 92%;
 
-    --popover: 165 25% 12%;
-    --popover-foreground: 145 15% 95%;
+    --popover: 210 25% 12%;
+    --popover-foreground: 200 15% 92%;
 
-    /* Bright emerald */
-    --primary: 152 65% 45%;
-    --primary-foreground: 165 30% 5%;
+    /* Soft teal */
+    --primary: 190 55% 48%;
+    --primary-foreground: 210 30% 5%;
 
-    /* Vivid ocean blue */
-    --secondary: 205 75% 55%;
-    --secondary-foreground: 165 30% 5%;
+    /* Ocean blue */
+    --secondary: 215 60% 58%;
+    --secondary-foreground: 210 30% 5%;
 
-    /* Deep forest muted */
-    --muted: 165 20% 18%;
-    --muted-foreground: 145 12% 65%;
+    /* Deep sea muted */
+    --muted: 210 20% 18%;
+    --muted-foreground: 200 12% 60%;
 
-    /* Rich forest accent */
-    --accent: 158 55% 42%;
-    --accent-foreground: 165 30% 5%;
+    /* Seafoam */
+    --accent: 170 50% 45%;
+    --accent-foreground: 210 30% 5%;
 
-    /* Bright golden amber */
-    --gold: 42 85% 55%;
-    --gold-foreground: 165 30% 5%;
+    /* Warm sand */
+    --gold: 38 65% 55%;
+    --gold-foreground: 210 30% 5%;
 
-    /* Vibrant coral */
-    --destructive: 0 75% 58%;
+    /* Soft coral */
+    --destructive: 0 60% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 165 18% 25%;
-    --input: 165 20% 18%;
-    --ring: 152 65% 45%;
+    --border: 210 18% 22%;
+    --input: 210 20% 18%;
+    --ring: 190 55% 48%;
 
-    /* Dark theme vibrant glow colors */
-    --glow-primary: 152 65% 45%;
-    --glow-secondary: 205 75% 55%;
-    --glow-accent: 158 55% 42%;
-    --glow-gold: 42 85% 55%;
-    --glow-fire: 25 85% 55%;
+    /* Dark calm glows */
+    --glow-primary: 190 55% 48%;
+    --glow-secondary: 215 60% 58%;
+    --glow-accent: 170 50% 45%;
+    --glow-gold: 38 65% 55%;
+    --glow-fire: 15 70% 55%;
 
-    /* Dark theme rich gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(152 65% 45% / 0.25), hsl(152 65% 45% / 0.08));
-    --gradient-secondary: linear-gradient(135deg, hsl(205 75% 55% / 0.25), hsl(205 75% 55% / 0.08));
-    --gradient-accent: linear-gradient(135deg, hsl(158 55% 42% / 0.25), hsl(158 55% 42% / 0.08));
-    --gradient-gold: linear-gradient(135deg, hsl(42 85% 55% / 0.3), hsl(42 85% 55% / 0.1));
-    --gradient-fire: linear-gradient(135deg, hsl(25 85% 55% / 0.25), hsl(0 75% 58% / 0.15));
-    --gradient-dark: linear-gradient(180deg, hsl(165 30% 8%), hsl(165 28% 10%));
-    --gradient-epic: linear-gradient(135deg, hsl(152 65% 45% / 0.3), hsl(205 75% 55% / 0.2), hsl(158 55% 42% / 0.15));
+    /* Dark soft gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(190 55% 48% / 0.18), hsl(190 55% 48% / 0.05));
+    --gradient-secondary: linear-gradient(135deg, hsl(215 60% 58% / 0.18), hsl(215 60% 58% / 0.05));
+    --gradient-accent: linear-gradient(135deg, hsl(170 50% 45% / 0.18), hsl(170 50% 45% / 0.05));
+    --gradient-gold: linear-gradient(135deg, hsl(38 65% 55% / 0.22), hsl(38 65% 55% / 0.07));
+    --gradient-fire: linear-gradient(135deg, hsl(15 70% 55% / 0.18), hsl(0 60% 55% / 0.1));
+    --gradient-dark: linear-gradient(180deg, hsl(210 30% 8%), hsl(210 28% 10%));
+    --gradient-epic: linear-gradient(135deg, hsl(190 55% 48% / 0.22), hsl(215 60% 58% / 0.15), hsl(170 50% 45% / 0.1));
 
-    /* Dark theme visible shadows */
-    --shadow-glow: 0 4px 30px hsl(var(--glow-primary) / 0.3);
-    --shadow-glow-secondary: 0 4px 30px hsl(var(--glow-secondary) / 0.3);
-    --shadow-glow-accent: 0 4px 30px hsl(var(--glow-accent) / 0.3);
-    --shadow-glow-gold: 0 4px 30px hsl(var(--glow-gold) / 0.35);
-    --shadow-glow-fire: 0 4px 30px hsl(var(--glow-fire) / 0.3);
+    /* Dark gentle shadows */
+    --shadow-glow: 0 4px 25px hsl(var(--glow-primary) / 0.2);
+    --shadow-glow-secondary: 0 4px 25px hsl(var(--glow-secondary) / 0.2);
+    --shadow-glow-accent: 0 4px 25px hsl(var(--glow-accent) / 0.2);
+    --shadow-glow-gold: 0 4px 25px hsl(var(--glow-gold) / 0.25);
+    --shadow-glow-fire: 0 4px 25px hsl(var(--glow-fire) / 0.2);
 
-    --sidebar-background: 165 25% 10%;
-    --sidebar-foreground: 145 15% 90%;
-    --sidebar-primary: 152 65% 45%;
-    --sidebar-primary-foreground: 165 30% 5%;
-    --sidebar-accent: 165 20% 18%;
-    --sidebar-accent-foreground: 145 15% 95%;
-    --sidebar-border: 165 18% 25%;
-    --sidebar-ring: 152 65% 45%;
+    --sidebar-background: 210 25% 10%;
+    --sidebar-foreground: 200 15% 88%;
+    --sidebar-primary: 190 55% 48%;
+    --sidebar-primary-foreground: 210 30% 5%;
+    --sidebar-accent: 210 20% 18%;
+    --sidebar-accent-foreground: 200 15% 92%;
+    --sidebar-border: 210 18% 22%;
+    --sidebar-ring: 190 55% 48%;
   }
 }
 
