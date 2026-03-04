@@ -3,7 +3,6 @@ import PageTransition from "@/components/PageTransition";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { QuestPanel } from "@/components/dashboard/QuestPanel";
-import { TreasuryPanel } from "@/components/dashboard/TreasuryPanel";
 import { useTasks } from "@/hooks/useTasks";
 import NatureAmbience from "@/components/nature/NatureAmbience";
 import DarkModeToggle from "@/components/DarkModeToggle";
@@ -77,9 +76,8 @@ const Quests = () => {
           </div>
 
           {/* Main Content */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="max-w-2xl mx-auto">
             <QuestPanel />
-            <TreasuryPanel />
           </div>
         </div>
       </div>

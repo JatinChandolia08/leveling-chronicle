@@ -15,6 +15,7 @@ const Quests = lazy(() => import("./pages/Quests"));
 const Study = lazy(() => import("./pages/Study"));
 const Growth = lazy(() => import("./pages/Growth"));
 const Vitals = lazy(() => import("./pages/Vitals"));
+const Treasury = lazy(() => import("./pages/Treasury"));
 const Statistics = lazy(() => import("./pages/Statistics"));
 const Journal = lazy(() => import("./pages/Journal"));
 const Streak = lazy(() => import("./pages/Streak"));
@@ -42,6 +43,7 @@ const AnimatedRoutes = () => {
           <Route path="/study" element={<Study />} />
           <Route path="/growth" element={<Growth />} />
           <Route path="/vitals" element={<Vitals />} />
+          <Route path="/treasury" element={<Treasury />} />
           <Route path="/statistics" element={<Statistics />} />
           <Route path="/journal" element={<Journal />} />
           <Route path="/streak" element={<Streak />} />

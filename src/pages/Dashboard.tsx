@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { getDailyQuote } from "@/lib/quotes";
 import { startOfDay, differenceInDays } from "date-fns";
 import {
-  Swords, GraduationCap, Target, Heart, Shield, Flame,
+  Swords, GraduationCap, Target, Heart, Shield, Flame, Wallet,
   Quote, BarChart3, BookOpen, LogOut, Calendar, Settings, ChevronRight
 } from "lucide-react";
 
@@ -31,8 +31,8 @@ export interface StreakData { currentStreak: number; longestStreak: number; last
 const sectionCards = [
   {
     id: "quests",
-    title: "Quests & Goals",
-    desc: "Daily missions, goals & treasury",
+    title: "Quest Board",
+    desc: "Daily missions & objectives",
     icon: Swords,
     color: "primary",
     route: "/quests",
@@ -42,7 +42,7 @@ const sectionCards = [
   {
     id: "study",
     title: "Study Zone",
-    desc: "Pomodoro, schedules & habits",
+    desc: "Deep focus & schedules",
     icon: GraduationCap,
     color: "secondary",
     route: "/study",
@@ -52,7 +52,7 @@ const sectionCards = [
   {
     id: "growth",
     title: "Growth Hub",
-    desc: "Skill trees & achievements",
+    desc: "Skills, goals & achievements",
     icon: Target,
     color: "accent",
     route: "/growth",
@@ -68,6 +68,16 @@ const sectionCards = [
     route: "/vitals",
     gradient: "from-destructive/15 to-destructive/5",
     borderColor: "border-destructive/25",
+  },
+  {
+    id: "treasury",
+    title: "Treasury",
+    desc: "Budget & finance tracking",
+    icon: Wallet,
+    color: "gold",
+    route: "/treasury",
+    gradient: "from-gold/15 to-gold/5",
+    borderColor: "border-gold/25",
   },
 ];
 
