@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { getDailyQuote } from "@/lib/quotes";
 import { startOfDay, differenceInDays } from "date-fns";
 import {
-  Swords, GraduationCap, Target, Heart, Shield, Flame, Wallet,
+  Swords, GraduationCap, Target, Heart, Shield, Flame, Wallet, Brain,
   Quote, BarChart3, BookOpen, LogOut, Calendar, Settings, ChevronRight
 } from "lucide-react";
 
@@ -78,6 +78,16 @@ const sectionCards = [
     route: "/treasury",
     gradient: "from-gold/15 to-gold/5",
     borderColor: "border-gold/25",
+  },
+  {
+    id: "skills-academy",
+    title: "Skills Academy",
+    desc: "Master real-life skills with AI",
+    icon: Brain,
+    color: "primary",
+    route: "/skills-academy",
+    gradient: "from-primary/10 via-secondary/10 to-accent/10",
+    borderColor: "border-primary/25",
   },
 ];
 

@@ -35,6 +35,75 @@ export type Database = {
         }
         Relationships: []
       }
+      character_story: {
+        Row: {
+          chapter: number
+          content: string
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          chapter?: number
+          content?: string
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          chapter?: number
+          content?: string
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      life_skills: {
+        Row: {
+          created_at: string
+          current_level: number
+          id: string
+          max_level: number
+          notes: string | null
+          practice_log: Json | null
+          skill_category: string
+          skill_key: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_level?: number
+          id?: string
+          max_level?: number
+          notes?: string | null
+          practice_log?: Json | null
+          skill_category: string
+          skill_key: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_level?: number
+          id?: string
+          max_level?: number
+          notes?: string | null
+          practice_log?: Json | null
+          skill_category?: string
+          skill_key?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       player_stats: {
         Row: {
           available_talent_points: number
