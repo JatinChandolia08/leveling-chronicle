@@ -14,6 +14,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Quests = lazy(() => import("./pages/Quests"));
 const Study = lazy(() => import("./pages/Study"));
 const Growth = lazy(() => import("./pages/Growth"));
+const SkillsAcademy = lazy(() => import("./pages/SkillsAcademy"));
 const Vitals = lazy(() => import("./pages/Vitals"));
 const Treasury = lazy(() => import("./pages/Treasury"));
 const Statistics = lazy(() => import("./pages/Statistics"));
@@ -42,6 +43,7 @@ const AnimatedRoutes = () => {
           <Route path="/quests" element={<Quests />} />
           <Route path="/study" element={<Study />} />
           <Route path="/growth" element={<Growth />} />
+          <Route path="/skills-academy" element={<SkillsAcademy />} />
           <Route path="/vitals" element={<Vitals />} />
           <Route path="/treasury" element={<Treasury />} />
           <Route path="/statistics" element={<Statistics />} />
