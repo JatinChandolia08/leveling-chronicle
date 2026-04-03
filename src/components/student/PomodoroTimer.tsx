@@ -45,7 +45,7 @@ export const PomodoroTimer = ({ onSessionComplete }: PomodoroTimerProps) => {
   }, [sessionsCompleted, totalFocusTime]);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
 
     if (isRunning && timeLeft > 0) {
       interval = setInterval(() => {
