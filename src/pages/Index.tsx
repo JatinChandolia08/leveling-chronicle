@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Sparkles, Zap, Target, Brain, Shield, Flame } from "lucide-react";
 import NatureAmbience from "@/components/nature/NatureAmbience";
 
-const PRELOADER_DURATION = 2400;
+const PRELOADER_DURATION = 1200;
 
 const preloaderVariants = {
   initial: { opacity: 1 },
