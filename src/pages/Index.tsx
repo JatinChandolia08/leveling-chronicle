@@ -1,218 +1,331 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Swords, Shield, Crown, Flame, Zap, Star, Sparkles, Trophy, ChevronRight, GraduationCap } from "lucide-react";
-import { soundManager } from "@/lib/sounds";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight, Sparkles, Zap, Target, Brain, Shield, Flame } from "lucide-react";
 import NatureAmbience from "@/components/nature/NatureAmbience";
+
+const PRELOADER_DURATION = 2400;
+
+const preloaderVariants = {
+  initial: { opacity: 1 },
+  exit: { opacity: 0, scale: 1.1, filter: "blur(10px)", transition: { duration: 0.8, ease: [0.4, 0, 0.2, 1] } },
+};
+
+const staggerContainer = {
+  animate: { transition: { staggerChildren: 0.12, delayChildren: 0.3 } },
+};
+
+const fadeSlideUp = {
+  initial: { opacity: 0, y: 40, filter: "blur(8px)" },
+  animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] } },
+};
+
+const scaleIn = {
+  initial: { opacity: 0, scale: 0.8 },
+  animate: { opacity: 1, scale: 1, transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] } },
+};
+
+const features = [
+  { icon: Target, label: "Quest System", desc: "Daily missions that level you up", color: "primary" },
+  { icon: Brain, label: "Skills Academy", desc: "Master real-life abilities with AI", color: "secondary" },
+  { icon: Shield, label: "Rank Progression", desc: "E-Rank to S-Rank journey", color: "accent" },
+  { icon: Flame, label: "Streak Engine", desc: "Build unstoppable momentum", color: "gold" },
+];
+
+const Preloader = ({ onComplete }: { onComplete: () => void }) => {
+  const [progress, setProgress] = useState(0);
+  const [currentWord, setCurrentWord] = useState(0);
+  const words = ["Initializing", "Loading Systems", "Preparing Your Journey"];
+
+  useEffect(() => {
+    const interval = setInterval(() => setProgress(p => Math.min(p + 2, 100)), PRELOADER_DURATION / 50);
+    const wordInterval = setInterval(() => setCurrentWord(w => (w + 1) % words.length), 800);
+    const timer = setTimeout(onComplete, PRELOADER_DURATION);
+    return () => { clearInterval(interval); clearInterval(wordInterval); clearTimeout(timer); };
+  }, [onComplete]);
+
+  return (
+    <motion.div
+      variants={preloaderVariants}
+      initial="initial"
+      exit="exit"
+      className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center gap-8"
+    >
+      {/* Ambient glow */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-primary/5 blur-[120px] animate-pulse" />
+        <div className="absolute top-1/3 left-1/3 w-[400px] h-[400px] rounded-full bg-secondary/5 blur-[100px] animate-pulse [animation-delay:0.5s]" />
+      </div>
+
+      <motion.div
+        initial={{ scale: 0, rotate: -180 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ duration: 1, ease: [0.68, -0.55, 0.265, 1.55] }}
+        className="relative"
+      >
+        <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary/20 to-secondary/10 border border-primary/30 flex items-center justify-center backdrop-blur-xl">
+          <Zap className="w-10 h-10 text-primary" />
+        </div>
+        <div className="absolute -inset-4 rounded-[2rem] border border-primary/10 animate-ping [animation-duration:2s]" />
+      </motion.div>
+
+      <div className="flex flex-col items-center gap-3">
+        <motion.p
+          key={currentWord}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="font-ui text-sm text-muted-foreground tracking-widest uppercase"
+        >
+          {words[currentWord]}
+        </motion.p>
+        <div className="w-48 h-1 bg-muted rounded-full overflow-hidden">
+          <motion.div
+            className="h-full bg-gradient-to-r from-primary to-secondary rounded-full"
+            initial={{ width: 0 }}
+            animate={{ width: `${progress}%` }}
+            transition={{ duration: 0.1 }}
+          />
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const FloatingOrb = ({ delay, size, color, x, y }: { delay: number; size: number; color: string; x: string; y: string }) => (
+  <motion.div
+    className={`absolute rounded-full bg-${color}/10 blur-2xl`}
+    style={{ width: size, height: size, left: x, top: y }}
+    animate={{
+      y: [0, -30, 0, 20, 0],
+      x: [0, 15, -10, 5, 0],
+      scale: [1, 1.1, 0.95, 1.05, 1],
+    }}
+    transition={{ duration: 8 + delay, repeat: Infinity, ease: "easeInOut", delay }}
+  />
+);
 
 const Index = () => {
   const navigate = useNavigate();
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [showContent, setShowContent] = useState(false);
-  const [hoveredOrb, setHoveredOrb] = useState<number | null>(null);
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
-  const [clickRipples, setClickRipples] = useState<Array<{ id: number; x: number; y: number }>>([]);
-  const [glitchText, setGlitchText] = useState(false);
-
-  const particles = useMemo(() => 
-    Array.from({ length: 50 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      delay: Math.random() * 8,
-      duration: 3 + Math.random() * 4,
-      color: ['primary', 'secondary', 'accent', 'gold'][Math.floor(Math.random() * 4)],
-      size: Math.random() * 5 + 1,
-    }))
-  , []);
-
-  const menuItems = useMemo(() => [
-    { id: 1, icon: Swords, label: "DAILY QUESTS", desc: "Complete tasks, earn EXP", color: "primary", delay: 0 },
-    { id: 2, icon: Shield, label: "SKILL TREE", desc: "Unlock abilities", color: "secondary", delay: 100 },
-    { id: 3, icon: Crown, label: "RANK SYSTEM", desc: "E-Rank to S-Rank", color: "gold", delay: 200 },
-    { id: 4, icon: GraduationCap, label: "CAMPUS AI", desc: "Lucy guides you", color: "accent", delay: 300 },
-  ], []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setShowContent(true), 300);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setGlitchText(true);
-      setTimeout(() => setGlitchText(false), 150);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
+  const [showPreloader, setShowPreloader] = useState(true);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      setMousePos({
-        x: (e.clientX / window.innerWidth) * 100,
-        y: (e.clientY / window.innerHeight) * 100,
-      });
+      setMousePos({ x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight });
     };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  const handleClick = useCallback((e: React.MouseEvent) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setClickRipples(prev => [...prev, { id: Date.now(), x, y }]);
-    soundManager.playClick();
-    setTimeout(() => setClickRipples(prev => prev.slice(1)), 1000);
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
   const handleStart = useCallback(() => {
-    soundManager.playLevelUp();
-    setIsAnimating(true);
-    setTimeout(() => navigate("/auth"), 1200);
+    navigate("/auth");
   }, [navigate]);
 
   return (
-    <div 
-      className="relative min-h-screen bg-background overflow-hidden flex items-center justify-center cursor-crosshair"
-      onClick={handleClick}
-    >
-      <NatureAmbience showLeaves showFireflies showBreathing leavesCount={6} firefliesCount={12} breathingVariant="mist" />
-      
-      {/* Dynamic radial follow */}
-      <div className="absolute inset-0 transition-all duration-700" style={{
-        background: `
-          radial-gradient(circle at ${mousePos.x}% ${mousePos.y}%, hsl(var(--primary) / 0.15) 0%, transparent 40%),
-          radial-gradient(circle at ${100 - mousePos.x}% ${100 - mousePos.y}%, hsl(var(--secondary) / 0.1) 0%, transparent 35%)
-        `,
+    <div className="relative min-h-screen bg-background overflow-hidden">
+      <AnimatePresence mode="wait">
+        {showPreloader && <Preloader key="preloader" onComplete={() => setShowPreloader(false)} />}
+      </AnimatePresence>
+
+      <NatureAmbience showFireflies firefliesCount={8} showBreathing breathingVariant="mist" />
+
+      {/* Interactive cursor glow */}
+      <motion.div
+        className="fixed w-[500px] h-[500px] rounded-full pointer-events-none z-0"
+        style={{
+          background: "radial-gradient(circle, hsl(var(--primary) / 0.06) 0%, transparent 70%)",
+          left: `calc(${mousePos.x * 100}% - 250px)`,
+          top: `calc(${mousePos.y * 100}% - 250px)`,
+        }}
+        transition={{ type: "tween", duration: 0.3 }}
+      />
+
+      {/* Floating ambient orbs */}
+      <FloatingOrb delay={0} size={300} color="primary" x="10%" y="20%" />
+      <FloatingOrb delay={2} size={200} color="secondary" x="70%" y="60%" />
+      <FloatingOrb delay={4} size={250} color="accent" x="80%" y="10%" />
+      <FloatingOrb delay={1} size={180} color="gold" x="20%" y="70%" />
+
+      {/* Subtle grid */}
+      <div className="absolute inset-0 opacity-[0.03]" style={{
+        backgroundImage: "linear-gradient(hsl(var(--foreground)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground)) 1px, transparent 1px)",
+        backgroundSize: "80px 80px",
       }} />
 
-      {/* Grid & hex */}
-      <div className="absolute inset-0 cyber-grid opacity-30" style={{ transform: `translate(${(mousePos.x - 50) * 0.05}px, ${(mousePos.y - 50) * 0.05}px)` }} />
-      <div className="absolute inset-0 hex-pattern opacity-15" />
-
-      {/* Click ripples */}
-      {clickRipples.map(r => (
-        <div key={r.id} className="absolute pointer-events-none" style={{ left: `${r.x}%`, top: `${r.y}%`, transform: 'translate(-50%,-50%)' }}>
-          <div className="w-4 h-4 rounded-full border-2 border-primary animate-ping" />
-        </div>
-      ))}
-
-      {/* Particles */}
-      <div className="absolute inset-0 pointer-events-none">
-        {particles.map(p => (
-          <div key={p.id} className="absolute rounded-full animate-particle-float" style={{
-            left: `${p.x}%`, top: `${p.y}%`,
-            width: `${p.size}px`, height: `${p.size}px`,
-            backgroundColor: `hsl(var(--${p.color}))`,
-            animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s`,
-            boxShadow: `0 0 ${p.size * 3}px hsl(var(--${p.color}) / 0.6)`,
-          }} />
-        ))}
-      </div>
-
-      {/* Energy waves */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%]">
-          <div className="absolute inset-0 rounded-full border border-primary/15 animate-energy-wave" />
-          <div className="absolute inset-[8%] rounded-full border border-secondary/10 animate-energy-wave [animation-delay:0.6s]" />
-        </div>
-      </div>
-
       {/* Main Content */}
-      <div className={`relative z-30 w-full max-w-lg mx-auto px-6 text-center transition-all duration-1000 ${
-        isAnimating ? "opacity-0 scale-[3] blur-lg" : showContent ? "opacity-100 scale-100" : "opacity-0 scale-75"
-      }`}>
-        
-        {/* Anime-style System Window */}
-        <div className="relative mb-8">
-          {/* Window chrome */}
-          <div className="absolute -inset-px rounded-2xl bg-gradient-to-b from-primary/40 via-primary/20 to-primary/5" />
-          <div className="relative rounded-2xl bg-card/80 backdrop-blur-xl border border-primary/30 overflow-hidden">
-            
-            {/* Title bar */}
-            <div className="flex items-center justify-between px-4 py-2 bg-primary/10 border-b border-primary/20">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-destructive/80" />
-                <div className="w-2 h-2 rounded-full bg-gold/80" />
-                <div className="w-2 h-2 rounded-full bg-primary/80" />
+      {!showPreloader && (
+        <div className="relative z-10 min-h-screen flex flex-col">
+          {/* Nav */}
+          <motion.nav
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="flex items-center justify-between px-6 md:px-12 py-6"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 flex items-center justify-center">
+                <Zap className="w-5 h-5 text-primary" />
               </div>
-              <span className="font-game text-[10px] text-muted-foreground tracking-widest">SYSTEM INTERFACE v2.0</span>
-              <Sparkles className="w-3.5 h-3.5 text-primary animate-pulse" />
+              <span className="font-game text-lg font-bold text-foreground tracking-wider">SOLO LEVELING</span>
             </div>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleStart}
+              className="px-5 py-2 rounded-full bg-card/80 border border-border/50 font-ui text-sm text-foreground hover:bg-card transition-colors backdrop-blur-sm"
+            >
+              Sign In
+            </motion.button>
+          </motion.nav>
 
-            {/* Content */}
-            <div className="p-6 md:p-8">
-              {/* Main title with glitch effect */}
-              <div className="relative mb-2">
-                <h1 className={`font-game text-4xl md:text-5xl font-black tracking-[0.2em] text-primary text-glow-primary transition-all ${glitchText ? 'translate-x-[2px] opacity-80' : ''}`}>
-                  SOLO
-                </h1>
-                {glitchText && (
-                  <h1 className="absolute inset-0 font-game text-4xl md:text-5xl font-black tracking-[0.2em] text-secondary opacity-50 -translate-x-[2px]">
-                    SOLO
-                  </h1>
-                )}
-              </div>
-              <h2 className="font-game text-2xl md:text-3xl font-bold tracking-wider bg-gradient-to-r from-secondary via-accent to-primary bg-clip-text text-transparent mb-1">
-                LEVELING
-              </h2>
-              <p className="font-ui text-xs text-muted-foreground mb-6">⚔️ Student Hunter System</p>
+          {/* Hero */}
+          <div className="flex-1 flex items-center justify-center px-6 md:px-12">
+            <motion.div
+              variants={staggerContainer}
+              initial="initial"
+              animate="animate"
+              className="max-w-3xl mx-auto text-center"
+            >
+              {/* Badge */}
+              <motion.div variants={fadeSlideUp} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/8 border border-primary/15 mb-8">
+                <Sparkles className="w-3.5 h-3.5 text-primary" />
+                <span className="font-ui text-xs text-primary tracking-wider uppercase font-medium">Student Growth System</span>
+              </motion.div>
 
-              {/* Feature cards */}
-              <div className="grid grid-cols-2 gap-2 mb-6">
-                {menuItems.map(item => {
-                  const Icon = item.icon;
+              {/* Headline */}
+              <motion.h1 variants={fadeSlideUp} className="font-game text-5xl md:text-7xl lg:text-8xl font-bold text-foreground leading-[0.95] tracking-tight mb-6">
+                Level Up
+                <br />
+                <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+                  Your Life
+                </span>
+              </motion.h1>
+
+              {/* Subtext */}
+              <motion.p variants={fadeSlideUp} className="font-ui text-lg md:text-xl text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
+                Transform daily habits into quests. Track skills, build streaks, 
+                and watch yourself evolve — one level at a time.
+              </motion.p>
+
+              {/* CTA */}
+              <motion.div variants={fadeSlideUp} className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <motion.button
+                  whileHover={{ scale: 1.03, y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={handleStart}
+                  className="group relative px-8 py-4 rounded-2xl bg-gradient-to-r from-primary to-secondary text-primary-foreground font-game text-lg tracking-wider flex items-center gap-3 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-shadow"
+                >
+                  <span>Begin Your Journey</span>
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary to-secondary opacity-0 group-hover:opacity-100 blur-xl transition-opacity -z-10" />
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}
+                  className="px-8 py-4 rounded-2xl border border-border/50 bg-card/50 backdrop-blur-sm text-foreground font-ui text-base hover:bg-card/80 transition-colors"
+                >
+                  Explore Features
+                </motion.button>
+              </motion.div>
+
+              {/* Scroll indicator */}
+              <motion.div
+                variants={fadeSlideUp}
+                className="mt-16 flex flex-col items-center gap-2"
+              >
+                <span className="font-ui text-xs text-muted-foreground/60 uppercase tracking-widest">Scroll</span>
+                <motion.div
+                  animate={{ y: [0, 8, 0] }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                  className="w-5 h-8 rounded-full border-2 border-muted-foreground/20 flex items-start justify-center pt-1.5"
+                >
+                  <div className="w-1 h-2 rounded-full bg-muted-foreground/40" />
+                </motion.div>
+              </motion.div>
+            </motion.div>
+          </div>
+
+          {/* Features Section */}
+          <div id="features" className="px-6 md:px-12 py-24 md:py-32">
+            <motion.div
+              initial="initial"
+              whileInView="animate"
+              viewport={{ once: true, margin: "-100px" }}
+              variants={staggerContainer}
+              className="max-w-5xl mx-auto"
+            >
+              <motion.p variants={fadeSlideUp} className="font-ui text-xs text-primary tracking-widest uppercase mb-3 text-center">What's Inside</motion.p>
+              <motion.h2 variants={fadeSlideUp} className="font-game text-3xl md:text-5xl font-bold text-foreground text-center mb-4">
+                Everything you need to <span className="text-primary">grow</span>
+              </motion.h2>
+              <motion.p variants={fadeSlideUp} className="font-ui text-muted-foreground text-center max-w-lg mx-auto mb-16">
+                A gamified ecosystem designed to build discipline, track progress, and keep you moving forward.
+              </motion.p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+                {features.map((feat, i) => {
+                  const Icon = feat.icon;
                   return (
-                    <div 
-                      key={item.id}
-                      className={`group p-3 rounded-xl border border-${item.color}/20 bg-${item.color}/5 hover:bg-${item.color}/15 hover:border-${item.color}/40 transition-all duration-300 cursor-pointer animate-fade-in`}
-                      style={{ animationDelay: `${item.delay + 500}ms` }}
-                      onMouseEnter={() => soundManager.playHover()}
+                    <motion.div
+                      key={feat.label}
+                      variants={scaleIn}
+                      whileHover={{ y: -6, scale: 1.02 }}
+                      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                      className={`group relative p-8 rounded-3xl bg-card/60 backdrop-blur-sm border border-border/50 hover:border-${feat.color}/30 transition-colors cursor-default overflow-hidden`}
                     >
-                      <Icon className={`w-5 h-5 text-${item.color} mb-1 group-hover:scale-110 transition-transform`} />
-                      <p className={`font-game text-[10px] text-${item.color} tracking-wider`}>{item.label}</p>
-                      <p className="font-ui text-[9px] text-muted-foreground">{item.desc}</p>
-                    </div>
+                      <div className={`absolute top-0 right-0 w-32 h-32 bg-${feat.color}/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-${feat.color}/10 transition-colors`} />
+                      <div className={`w-12 h-12 rounded-2xl bg-${feat.color}/10 border border-${feat.color}/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform`}>
+                        <Icon className={`w-6 h-6 text-${feat.color}`} />
+                      </div>
+                      <h3 className="font-game text-xl font-bold text-foreground mb-2">{feat.label}</h3>
+                      <p className="font-ui text-sm text-muted-foreground leading-relaxed">{feat.desc}</p>
+                    </motion.div>
                   );
                 })}
               </div>
+            </motion.div>
+          </div>
 
-              {/* CTA Button */}
-              <button
-                onClick={(e) => { e.stopPropagation(); handleStart(); }}
-                className="w-full relative group"
-              >
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-primary via-secondary to-accent rounded-xl blur-sm opacity-60 group-hover:opacity-100 transition-opacity" />
-                <div className="relative flex items-center justify-center gap-3 py-3 px-6 rounded-xl bg-gradient-to-r from-primary to-secondary text-primary-foreground font-game text-lg tracking-wider group-hover:scale-[1.02] transition-transform">
-                  <Swords className="w-5 h-5" />
-                  ENTER THE SYSTEM
-                  <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
+          {/* Bottom CTA */}
+          <div className="px-6 md:px-12 pb-24">
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+              className="max-w-3xl mx-auto text-center"
+            >
+              <div className="p-12 md:p-16 rounded-3xl bg-gradient-to-br from-primary/8 via-card/80 to-secondary/5 border border-primary/15 backdrop-blur-sm relative overflow-hidden">
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+                <h3 className="font-game text-3xl md:text-4xl font-bold text-foreground mb-4">
+                  Ready to begin?
+                </h3>
+                <p className="font-ui text-muted-foreground mb-8 max-w-md mx-auto">
+                  Your character awaits. Start as an E-Rank Hunter and climb your way to the top.
+                </p>
+                <motion.button
+                  whileHover={{ scale: 1.05, y: -2 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleStart}
+                  className="px-10 py-4 rounded-2xl bg-primary text-primary-foreground font-game text-lg tracking-wider shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-shadow"
+                >
+                  Enter the System
+                </motion.button>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Footer */}
+          <div className="px-6 md:px-12 pb-8">
+            <div className="flex items-center justify-center gap-6 text-muted-foreground/40">
+              <span className="font-ui text-xs">Solo Leveling © 2026</span>
+              <span className="w-1 h-1 rounded-full bg-muted-foreground/20" />
+              <span className="font-ui text-xs">Student Hunter System</span>
             </div>
           </div>
         </div>
-
-        {/* Bottom stats */}
-        <div className={`flex justify-center gap-8 transition-all duration-700 delay-700 ${showContent ? 'opacity-100' : 'opacity-0 translate-y-4'}`}>
-          {[
-            { icon: "∞", label: "LEVELS", color: "primary" },
-            { icon: "S", label: "MAX RANK", color: "gold" },
-            { icon: "🔥", label: "STREAKS", color: "destructive" },
-          ].map(stat => (
-            <div key={stat.label} className="text-center group cursor-default">
-              <span className={`font-game text-2xl text-${stat.color} group-hover:scale-125 inline-block transition-transform`}>{stat.icon}</span>
-              <p className="text-[10px] text-muted-foreground font-ui opacity-0 group-hover:opacity-100 transition-opacity">{stat.label}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Overlays */}
-      <div className="absolute inset-0 scan-lines pointer-events-none opacity-20" />
-      <div className="absolute inset-0 pointer-events-none" style={{
-        background: 'radial-gradient(circle at 50% 50%, transparent 40%, hsl(var(--background)) 100%)'
-      }} />
+      )}
     </div>
   );
 };
