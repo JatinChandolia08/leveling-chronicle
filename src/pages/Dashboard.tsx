@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import PageTransition from "@/components/PageTransition";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,6 +13,7 @@ import { AchievementUnlockModal } from "@/components/dashboard/AchievementUnlock
 import { soundManager } from "@/lib/sounds";
 import { supabase } from "@/integrations/supabase/client";
 import NatureAmbience from "@/components/nature/NatureAmbience";
+import SakuraPetals from "@/components/nature/SakuraPetals";
 import AmbientSoundPlayer from "@/components/nature/AmbientSoundPlayer";
 import DarkModeToggle from "@/components/DarkModeToggle";
 import ProfileAvatar from "@/components/profile/ProfileAvatar";
@@ -20,7 +22,7 @@ import { getDailyQuote } from "@/lib/quotes";
 import { startOfDay, differenceInDays } from "date-fns";
 import {
   Swords, GraduationCap, Target, Heart, Shield, Flame, Wallet, Brain,
-  Quote, BarChart3, BookOpen, LogOut, Calendar, Settings, ChevronRight
+  Quote, BarChart3, BookOpen, LogOut, Calendar, Settings, ChevronRight, Sparkles
 } from "lucide-react";
 
 export interface Task { id: string; text: string; completed: boolean; date: Date; }
@@ -28,67 +30,33 @@ export interface Goal { id: string; title: string; description: string; progress
 export interface Achievement { id: string; title: string; completedAt: Date; exp: number; }
 export interface StreakData { currentStreak: number; longestStreak: number; lastCompletionDate: string | null; todayCompleted: boolean; }
 
+// --- Animation Variants ---
+const stagger = {
+  animate: { transition: { staggerChildren: 0.1, delayChildren: 0.2 } },
+};
+
+const fadeSlideUp = {
+  initial: { opacity: 0, y: 24, filter: "blur(6px)" },
+  animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] } },
+};
+
+const scaleIn = {
+  initial: { opacity: 0, scale: 0.9 },
+  animate: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] } },
+};
+
+const slideFromLeft = {
+  initial: { opacity: 0, x: -30 },
+  animate: { opacity: 1, x: 0, transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] } },
+};
+
 const sectionCards = [
-  {
-    id: "quests",
-    title: "Quest Board",
-    desc: "Daily missions & objectives",
-    icon: Swords,
-    color: "primary",
-    route: "/quests",
-    gradient: "from-primary/15 to-primary/5",
-    borderColor: "border-primary/25",
-  },
-  {
-    id: "study",
-    title: "Study Zone",
-    desc: "Deep focus & schedules",
-    icon: GraduationCap,
-    color: "secondary",
-    route: "/study",
-    gradient: "from-secondary/15 to-secondary/5",
-    borderColor: "border-secondary/25",
-  },
-  {
-    id: "growth",
-    title: "Growth Hub",
-    desc: "Skills, goals & achievements",
-    icon: Target,
-    color: "accent",
-    route: "/growth",
-    gradient: "from-accent/15 to-accent/5",
-    borderColor: "border-accent/25",
-  },
-  {
-    id: "vitals",
-    title: "Vitals & Health",
-    desc: "Body metrics & nutrition",
-    icon: Heart,
-    color: "destructive",
-    route: "/vitals",
-    gradient: "from-destructive/15 to-destructive/5",
-    borderColor: "border-destructive/25",
-  },
-  {
-    id: "treasury",
-    title: "Treasury",
-    desc: "Budget & finance tracking",
-    icon: Wallet,
-    color: "gold",
-    route: "/treasury",
-    gradient: "from-gold/15 to-gold/5",
-    borderColor: "border-gold/25",
-  },
-  {
-    id: "skills-academy",
-    title: "Skills Academy",
-    desc: "Master real-life skills with AI",
-    icon: Brain,
-    color: "primary",
-    route: "/skills-academy",
-    gradient: "from-primary/10 via-secondary/10 to-accent/10",
-    borderColor: "border-primary/25",
-  },
+  { id: "quests", title: "Quest Board", desc: "Daily missions & objectives", icon: Swords, color: "primary", route: "/quests", gradient: "from-primary/15 to-primary/5", borderColor: "border-primary/25" },
+  { id: "study", title: "Study Zone", desc: "Deep focus & schedules", icon: GraduationCap, color: "secondary", route: "/study", gradient: "from-secondary/15 to-secondary/5", borderColor: "border-secondary/25" },
+  { id: "growth", title: "Growth Hub", desc: "Skills, goals & achievements", icon: Target, color: "accent", route: "/growth", gradient: "from-accent/15 to-accent/5", borderColor: "border-accent/25" },
+  { id: "vitals", title: "Vitals & Health", desc: "Body metrics & nutrition", icon: Heart, color: "destructive", route: "/vitals", gradient: "from-destructive/15 to-destructive/5", borderColor: "border-destructive/25" },
+  { id: "treasury", title: "Treasury", desc: "Budget & finance tracking", icon: Wallet, color: "gold", route: "/treasury", gradient: "from-gold/15 to-gold/5", borderColor: "border-gold/25" },
+  { id: "skills-academy", title: "Skills Academy", desc: "Master real-life skills with AI", icon: Brain, color: "primary", route: "/skills-academy", gradient: "from-primary/10 via-secondary/10 to-accent/10", borderColor: "border-primary/25" },
 ];
 
 const Dashboard = () => {
@@ -114,6 +82,7 @@ const Dashboard = () => {
   const playerExp = currentExp;
   const expToNextLevel = 20;
 
+  // --- Data Loading (unchanged logic) ---
   useEffect(() => {
     const savedData = localStorage.getItem("soloLevelingData");
     if (savedData) {
@@ -184,128 +153,286 @@ const Dashboard = () => {
   const playHover = useCallback(() => soundManager.playHover(), []);
 
   return (
-    <PageTransition><div className="min-h-screen bg-background p-4 md:p-8 relative overflow-hidden">
-      <NatureAmbience showLeaves showFireflies showBreathing showCherryBlossoms leavesCount={5} firefliesCount={10} breathingVariant="mist" />
+    <PageTransition>
+      <motion.div
+        initial="initial"
+        animate="animate"
+        className="min-h-screen bg-background relative overflow-hidden"
+      >
+        {/* Sakura ambient layers */}
+        <NatureAmbience showFireflies showBreathing showCherryBlossoms leavesCount={3} firefliesCount={8} breathingVariant="mist" cherryBlossomsCount={12} />
+        <SakuraPetals count={18} />
 
-      {/* Header */}
-      <div className="relative z-10 max-w-5xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/15 to-secondary/10 border border-primary/20 flex items-center justify-center">
-                <Shield className="w-8 h-8 text-primary" />
-              </div>
-              <span className={`absolute -top-1.5 -right-1.5 rank-badge ${rankInfo.class} text-[9px]`}>{rankInfo.rank}</span>
-            </div>
-            <div>
-              <h1 className="font-game text-2xl md:text-3xl font-bold text-foreground tracking-wide">
-                Welcome back{profile ? `, ${profile.username}` : ''}
-              </h1>
-              <p className="font-ui text-sm text-muted-foreground">Level {playerLevel} • {rankInfo.rank}-Rank Hunter</p>
-            </div>
-          </div>
-          <div className="flex gap-2 items-center flex-wrap">
-            <ProfileAvatar profile={profile} size="md" onProfileUpdate={setProfile} />
-            <DarkModeToggle />
-            <Button variant="ghost" size="icon" onClick={() => navigate("/settings")} onMouseEnter={playHover} className="rounded-full hover:bg-muted">
-              <Settings className="w-5 h-5 text-muted-foreground" />
-            </Button>
-            <Button variant="ghost" size="icon" onClick={signOut} onMouseEnter={playHover} className="rounded-full hover:bg-destructive/10">
-              <LogOut className="w-5 h-5 text-muted-foreground" />
-            </Button>
-          </div>
+        {/* Kyoto-inspired ambient background */}
+        <div className="fixed inset-0 pointer-events-none z-0">
+          <motion.div
+            className="absolute w-[500px] h-[500px] rounded-full blur-[120px]"
+            style={{ top: "5%", left: "-5%", background: "radial-gradient(circle, hsl(345 60% 80% / 0.08), transparent)" }}
+            animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.8, 0.5] }}
+            transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="absolute w-[400px] h-[400px] rounded-full blur-[100px]"
+            style={{ bottom: "10%", right: "0%", background: "radial-gradient(circle, hsl(190 50% 50% / 0.06), transparent)" }}
+            animate={{ scale: [1, 1.1, 1], y: [0, -20, 0] }}
+            transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 3 }}
+          />
+          <motion.div
+            className="absolute w-[350px] h-[350px] rounded-full blur-[90px]"
+            style={{ top: "40%", right: "30%", background: "radial-gradient(circle, hsl(38 70% 60% / 0.05), transparent)" }}
+            animate={{ x: [0, 30, 0], opacity: [0.3, 0.6, 0.3] }}
+            transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 5 }}
+          />
         </div>
 
-        {/* Level Bar */}
-        <div className="bg-card/70 backdrop-blur-sm rounded-2xl p-4 border border-border/50 mb-6">
-          <div className="flex items-center justify-between text-sm mb-2">
-            <span className="font-game text-primary">LEVEL {playerLevel}</span>
-            <span className="font-ui text-muted-foreground"><span className="text-primary font-bold">{playerExp}</span> / {expToNextLevel} EXP</span>
-          </div>
-          <div className="relative h-3 bg-muted rounded-full overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-primary to-secondary rounded-full transition-all duration-700 relative" style={{ width: `${(playerExp / expToNextLevel) * 100}%` }}>
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
-            </div>
-          </div>
-        </div>
+        <motion.div variants={stagger} className="relative z-10 max-w-5xl mx-auto px-4 md:px-8 py-6 md:py-8">
 
-        {/* Streak + Quote Row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-          {streak.currentStreak > 0 && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-destructive/8 to-gold/8 border border-destructive/20 flex items-center gap-3">
-              <Flame className="w-7 h-7 text-destructive" />
-              <div>
-                <span className="font-game text-lg font-bold text-destructive">{streak.currentStreak} DAY STREAK</span>
-                {streak.todayCompleted && <span className="ml-2 text-[10px] px-2 py-0.5 rounded-full bg-destructive/15 text-destructive">✓ TODAY</span>}
-              </div>
-            </div>
-          )}
-          <div className={`p-4 rounded-2xl bg-gradient-to-r from-gold/8 to-primary/5 border border-gold/20 flex items-center gap-3 ${streak.currentStreak <= 0 ? 'md:col-span-2' : ''}`}>
-            <Quote className="w-5 h-5 text-gold shrink-0" />
-            <p className="font-ui text-sm text-foreground/80 italic line-clamp-2">
-              "{quote.quote}" <span className="text-gold font-semibold">— {quote.character}</span>
-            </p>
-          </div>
-        </div>
-
-        {/* Quick Nav Buttons */}
-        <div className="flex gap-2 flex-wrap mb-8">
-          {[
-            { label: "Streak", icon: Calendar, route: "/streak", hoverColor: "hover:bg-primary/10 hover:text-primary" },
-            { label: "Journal", icon: BookOpen, route: "/journal", hoverColor: "hover:bg-gold/10 hover:text-gold" },
-            { label: "Stats", icon: BarChart3, route: "/statistics", hoverColor: "hover:bg-secondary/10 hover:text-secondary" },
-          ].map(item => (
-            <Button
-              key={item.label}
-              variant="outline"
-              size="sm"
-              onClick={() => { soundManager.playClick(); navigate(item.route); }}
-              onMouseEnter={playHover}
-              className={`font-ui rounded-full border-border/50 text-muted-foreground ${item.hoverColor} transition-all`}
+          {/* ═══ Header ═══ */}
+          <motion.div variants={fadeSlideUp} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <motion.div
+              variants={slideFromLeft}
+              className="flex items-center gap-4"
             >
-              <item.icon className="w-4 h-4 mr-1.5" />
-              {item.label}
-            </Button>
-          ))}
-        </div>
-
-        {/* Section Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {sectionCards.map((card, i) => {
-            const Icon = card.icon;
-            return (
-              <button
-                key={card.id}
-                onClick={() => { soundManager.playClick(); navigate(card.route); }}
-                onMouseEnter={playHover}
-                className={`group relative p-6 rounded-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} backdrop-blur-sm text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-lg animate-fade-in`}
-                style={{ animationDelay: `${i * 100}ms` }}
+              <motion.div
+                className="relative"
+                whileHover={{ scale: 1.08, rotate: 3 }}
+                transition={{ type: "spring", stiffness: 300, damping: 15 }}
               >
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className={`w-11 h-11 rounded-xl bg-${card.color}/10 border border-${card.color}/20 flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                      <Icon className={`w-5 h-5 text-${card.color}`} />
-                    </div>
-                    <div>
-                      <h3 className="font-game text-lg font-bold text-foreground">{card.title}</h3>
-                      <p className="font-ui text-sm text-muted-foreground">{card.desc}</p>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:translate-x-1 group-hover:text-foreground transition-all" />
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/15 to-secondary/10 border border-primary/20 flex items-center justify-center backdrop-blur-sm">
+                  <Shield className="w-8 h-8 text-primary" />
                 </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+                <motion.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.5, type: "spring", stiffness: 400 }}
+                  className={`absolute -top-1.5 -right-1.5 rank-badge ${rankInfo.class} text-[9px]`}
+                >
+                  {rankInfo.rank}
+                </motion.span>
+              </motion.div>
+              <div>
+                <motion.h1
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3, duration: 0.6 }}
+                  className="font-game text-2xl md:text-3xl font-bold text-foreground tracking-wide"
+                >
+                  Welcome back{profile ? `, ${profile.username}` : ''}
+                </motion.h1>
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.5 }}
+                  className="font-ui text-sm text-muted-foreground flex items-center gap-1.5"
+                >
+                  Level {playerLevel} • {rankInfo.rank}-Rank Hunter
+                  <motion.span
+                    animate={{ rotate: [0, 15, -15, 0], scale: [1, 1.2, 1] }}
+                    transition={{ duration: 3, repeat: Infinity, delay: 2 }}
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-gold" />
+                  </motion.span>
+                </motion.p>
+              </div>
+            </motion.div>
 
-      {/* Modals */}
-      <LevelUpModal open={showLevelUp} onClose={() => setShowLevelUp(false)} level={playerLevel} previousLevel={previousLevel ?? undefined} />
-      {newRole && <RoleUpgradeModal open={showRoleUpgrade} onClose={() => { setShowRoleUpgrade(false); setNewRole(null); }} newRole={newRole} level={playerLevel} />}
-      <AchievementUnlockModal open={newlyUnlocked.length > 0} onClose={clearNewlyUnlocked} achievements={newlyUnlocked} />
+            <motion.div
+              variants={fadeSlideUp}
+              className="flex gap-2 items-center flex-wrap"
+            >
+              {[
+                { el: <ProfileAvatar profile={profile} size="md" onProfileUpdate={setProfile} />, key: "avatar" },
+                { el: <DarkModeToggle />, key: "dark" },
+                { el: (
+                  <Button variant="ghost" size="icon" onClick={() => navigate("/settings")} onMouseEnter={playHover} className="rounded-full hover:bg-muted">
+                    <Settings className="w-5 h-5 text-muted-foreground" />
+                  </Button>
+                ), key: "settings" },
+                { el: (
+                  <Button variant="ghost" size="icon" onClick={signOut} onMouseEnter={playHover} className="rounded-full hover:bg-destructive/10">
+                    <LogOut className="w-5 h-5 text-muted-foreground" />
+                  </Button>
+                ), key: "logout" },
+              ].map((item, i) => (
+                <motion.div
+                  key={item.key}
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.4 + i * 0.08, type: "spring", stiffness: 300 }}
+                >
+                  {item.el}
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.div>
 
-      <div className="fixed bottom-4 right-4 z-50"><AmbientSoundPlayer /></div>
-    </div></PageTransition>
+          {/* ═══ Level Bar ═══ */}
+          <motion.div
+            variants={scaleIn}
+            whileHover={{ scale: 1.01 }}
+            className="bg-card/60 backdrop-blur-md rounded-2xl p-4 border border-border/40 mb-6 shadow-sm"
+          >
+            <div className="flex items-center justify-between text-sm mb-2">
+              <motion.span
+                className="font-game text-primary"
+                animate={{ opacity: [0.7, 1, 0.7] }}
+                transition={{ duration: 3, repeat: Infinity }}
+              >
+                LEVEL {playerLevel}
+              </motion.span>
+              <span className="font-ui text-muted-foreground">
+                <span className="text-primary font-bold">{playerExp}</span> / {expToNextLevel} EXP
+              </span>
+            </div>
+            <div className="relative h-3 bg-muted/50 rounded-full overflow-hidden">
+              <motion.div
+                className="h-full bg-gradient-to-r from-primary to-secondary rounded-full relative"
+                initial={{ width: 0 }}
+                animate={{ width: `${(playerExp / expToNextLevel) * 100}%` }}
+                transition={{ duration: 1.2, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.5 }}
+              >
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                  animate={{ x: ["-100%", "200%"] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "linear", delay: 1.5 }}
+                />
+              </motion.div>
+            </div>
+          </motion.div>
+
+          {/* ═══ Streak + Quote ═══ */}
+          <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            <AnimatePresence>
+              {streak.currentStreak > 0 && (
+                <motion.div
+                  variants={fadeSlideUp}
+                  whileHover={{ y: -3, scale: 1.01 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  className="p-4 rounded-2xl bg-gradient-to-r from-destructive/8 to-gold/8 border border-destructive/20 flex items-center gap-3 backdrop-blur-sm"
+                >
+                  <motion.div
+                    animate={{ scale: [1, 1.15, 1], rotate: [0, 5, -5, 0] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  >
+                    <Flame className="w-7 h-7 text-destructive" />
+                  </motion.div>
+                  <div>
+                    <span className="font-game text-lg font-bold text-destructive">{streak.currentStreak} DAY STREAK</span>
+                    {streak.todayCompleted && (
+                      <motion.span
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="ml-2 text-[10px] px-2 py-0.5 rounded-full bg-destructive/15 text-destructive"
+                      >
+                        ✓ TODAY
+                      </motion.span>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <motion.div
+              variants={fadeSlideUp}
+              whileHover={{ y: -3 }}
+              className={`p-4 rounded-2xl bg-gradient-to-r from-gold/8 to-primary/5 border border-gold/20 flex items-center gap-3 backdrop-blur-sm ${streak.currentStreak <= 0 ? 'md:col-span-2' : ''}`}
+            >
+              <motion.div
+                animate={{ rotate: [0, 10, -10, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <Quote className="w-5 h-5 text-gold shrink-0" />
+              </motion.div>
+              <p className="font-ui text-sm text-foreground/80 italic line-clamp-2">
+                "{quote.quote}" <span className="text-gold font-semibold">— {quote.character}</span>
+              </p>
+            </motion.div>
+          </motion.div>
+
+          {/* ═══ Quick Nav ═══ */}
+          <motion.div variants={stagger} className="flex gap-2 flex-wrap mb-8">
+            {[
+              { label: "Streak", icon: Calendar, route: "/streak", hoverColor: "hover:bg-primary/10 hover:text-primary hover:border-primary/30" },
+              { label: "Journal", icon: BookOpen, route: "/journal", hoverColor: "hover:bg-gold/10 hover:text-gold hover:border-gold/30" },
+              { label: "Stats", icon: BarChart3, route: "/statistics", hoverColor: "hover:bg-secondary/10 hover:text-secondary hover:border-secondary/30" },
+            ].map((item, i) => (
+              <motion.div
+                key={item.label}
+                variants={fadeSlideUp}
+                whileHover={{ scale: 1.06, y: -2 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: "spring", stiffness: 400, damping: 15 }}
+              >
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => { soundManager.playClick(); navigate(item.route); }}
+                  onMouseEnter={playHover}
+                  className={`font-ui rounded-full border-border/40 text-muted-foreground ${item.hoverColor} transition-all backdrop-blur-sm`}
+                >
+                  <item.icon className="w-4 h-4 mr-1.5" />
+                  {item.label}
+                </Button>
+              </motion.div>
+            ))}
+          </motion.div>
+
+          {/* ═══ Section Cards ═══ */}
+          <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {sectionCards.map((card, i) => {
+              const Icon = card.icon;
+              return (
+                <motion.button
+                  key={card.id}
+                  variants={fadeSlideUp}
+                  whileHover={{ scale: 1.03, y: -4 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  onClick={() => { soundManager.playClick(); navigate(card.route); }}
+                  onMouseEnter={playHover}
+                  className={`group relative p-6 rounded-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} backdrop-blur-sm text-left transition-colors duration-300`}
+                >
+                  {/* Hover glow overlay */}
+                  <motion.div
+                    className={`absolute inset-0 rounded-2xl bg-${card.color}/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
+                  />
+
+                  <div className="relative z-10 flex items-start justify-between">
+                    <div className="flex items-center gap-3 mb-3">
+                      <motion.div
+                        whileHover={{ rotate: 8, scale: 1.15 }}
+                        transition={{ type: "spring", stiffness: 300 }}
+                        className={`w-11 h-11 rounded-xl bg-${card.color}/10 border border-${card.color}/20 flex items-center justify-center`}
+                      >
+                        <Icon className={`w-5 h-5 text-${card.color}`} />
+                      </motion.div>
+                      <div>
+                        <h3 className="font-game text-lg font-bold text-foreground">{card.title}</h3>
+                        <p className="font-ui text-sm text-muted-foreground">{card.desc}</p>
+                      </div>
+                    </div>
+                    <motion.div
+                      className="mt-1"
+                      animate={{ x: 0 }}
+                      whileHover={{ x: 4 }}
+                    >
+                      <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                    </motion.div>
+                  </div>
+                </motion.button>
+              );
+            })}
+          </motion.div>
+        </motion.div>
+
+        {/* Modals */}
+        <LevelUpModal open={showLevelUp} onClose={() => setShowLevelUp(false)} level={playerLevel} previousLevel={previousLevel ?? undefined} />
+        {newRole && <RoleUpgradeModal open={showRoleUpgrade} onClose={() => { setShowRoleUpgrade(false); setNewRole(null); }} newRole={newRole} level={playerLevel} />}
+        <AchievementUnlockModal open={newlyUnlocked.length > 0} onClose={clearNewlyUnlocked} achievements={newlyUnlocked} />
+
+        <div className="fixed bottom-4 right-4 z-50"><AmbientSoundPlayer /></div>
+      </motion.div>
+    </PageTransition>
   );
 };
 
