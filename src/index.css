@@ -168,59 +168,59 @@ All colors MUST be HSL.
   }
 
   .dark {
-    /* Calm Ocean Dark Theme - Deep & Serene */
-    --background: 210 30% 8%;
-    --foreground: 200 15% 92%;
+    /* Sakura Night Theme - Warm & Serene */
+    --background: 340 25% 8%;
+    --foreground: 340 12% 92%;
 
-    --card: 210 25% 12%;
-    --card-foreground: 200 15% 92%;
+    --card: 340 20% 12%;
+    --card-foreground: 340 12% 92%;
 
-    --popover: 210 25% 12%;
-    --popover-foreground: 200 15% 92%;
+    --popover: 340 20% 12%;
+    --popover-foreground: 340 12% 92%;
 
-    /* Soft teal */
-    --primary: 190 55% 48%;
-    --primary-foreground: 210 30% 5%;
+    /* Warm sakura rose */
+    --primary: 345 60% 58%;
+    --primary-foreground: 340 25% 5%;
 
-    /* Ocean blue */
-    --secondary: 215 60% 58%;
-    --secondary-foreground: 210 30% 5%;
+    /* Soft plum */
+    --secondary: 320 45% 55%;
+    --secondary-foreground: 340 25% 5%;
 
-    /* Deep sea muted */
-    --muted: 210 20% 18%;
-    --muted-foreground: 200 12% 60%;
+    /* Deep rose muted */
+    --muted: 340 18% 18%;
+    --muted-foreground: 340 10% 60%;
 
-    /* Seafoam */
-    --accent: 170 50% 45%;
-    --accent-foreground: 210 30% 5%;
+    /* Cherry blossom */
+    --accent: 350 55% 60%;
+    --accent-foreground: 340 25% 5%;
 
     /* Warm sand */
     --gold: 38 65% 55%;
-    --gold-foreground: 210 30% 5%;
+    --gold-foreground: 340 25% 5%;
 
     /* Soft coral */
     --destructive: 0 60% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 210 18% 22%;
-    --input: 210 20% 18%;
-    --ring: 190 55% 48%;
+    --border: 340 15% 22%;
+    --input: 340 18% 18%;
+    --ring: 345 60% 58%;
 
-    /* Dark calm glows */
-    --glow-primary: 190 55% 48%;
-    --glow-secondary: 215 60% 58%;
-    --glow-accent: 170 50% 45%;
+    /* Dark sakura glows */
+    --glow-primary: 345 60% 58%;
+    --glow-secondary: 320 45% 55%;
+    --glow-accent: 350 55% 60%;
     --glow-gold: 38 65% 55%;
     --glow-fire: 15 70% 55%;
 
-    /* Dark soft gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(190 55% 48% / 0.18), hsl(190 55% 48% / 0.05));
-    --gradient-secondary: linear-gradient(135deg, hsl(215 60% 58% / 0.18), hsl(215 60% 58% / 0.05));
-    --gradient-accent: linear-gradient(135deg, hsl(170 50% 45% / 0.18), hsl(170 50% 45% / 0.05));
+    /* Dark sakura gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(345 60% 58% / 0.18), hsl(345 60% 58% / 0.05));
+    --gradient-secondary: linear-gradient(135deg, hsl(320 45% 55% / 0.18), hsl(320 45% 55% / 0.05));
+    --gradient-accent: linear-gradient(135deg, hsl(350 55% 60% / 0.18), hsl(350 55% 60% / 0.05));
     --gradient-gold: linear-gradient(135deg, hsl(38 65% 55% / 0.22), hsl(38 65% 55% / 0.07));
     --gradient-fire: linear-gradient(135deg, hsl(15 70% 55% / 0.18), hsl(0 60% 55% / 0.1));
-    --gradient-dark: linear-gradient(180deg, hsl(210 30% 8%), hsl(210 28% 10%));
-    --gradient-epic: linear-gradient(135deg, hsl(190 55% 48% / 0.22), hsl(215 60% 58% / 0.15), hsl(170 50% 45% / 0.1));
+    --gradient-dark: linear-gradient(180deg, hsl(340 25% 8%), hsl(340 22% 10%));
+    --gradient-epic: linear-gradient(135deg, hsl(345 60% 58% / 0.22), hsl(320 45% 55% / 0.15), hsl(350 55% 60% / 0.1));
 
     /* Dark gentle shadows */
     --shadow-glow: 0 4px 25px hsl(var(--glow-primary) / 0.2);
@@ -229,14 +229,14 @@ All colors MUST be HSL.
     --shadow-glow-gold: 0 4px 25px hsl(var(--glow-gold) / 0.25);
     --shadow-glow-fire: 0 4px 25px hsl(var(--glow-fire) / 0.2);
 
-    --sidebar-background: 210 25% 10%;
-    --sidebar-foreground: 200 15% 88%;
-    --sidebar-primary: 190 55% 48%;
-    --sidebar-primary-foreground: 210 30% 5%;
-    --sidebar-accent: 210 20% 18%;
-    --sidebar-accent-foreground: 200 15% 92%;
-    --sidebar-border: 210 18% 22%;
-    --sidebar-ring: 190 55% 48%;
+    --sidebar-background: 340 22% 10%;
+    --sidebar-foreground: 340 12% 88%;
+    --sidebar-primary: 345 60% 58%;
+    --sidebar-primary-foreground: 340 25% 5%;
+    --sidebar-accent: 340 18% 18%;
+    --sidebar-accent-foreground: 340 12% 92%;
+    --sidebar-border: 340 15% 22%;
+    --sidebar-ring: 345 60% 58%;
   }
 }
 
