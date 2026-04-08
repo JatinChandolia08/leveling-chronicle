@@ -100,20 +100,20 @@ All colors MUST be HSL.
     --popover: 340 25% 98%;
     --popover-foreground: 340 20% 18%;
 
-    /* Soft teal - primary */
-    --primary: 190 50% 42%;
+    /* Warm sakura rose - primary */
+    --primary: 345 55% 55%;
     --primary-foreground: 0 0% 100%;
 
-    /* Gentle ocean blue */
-    --secondary: 215 55% 55%;
+    /* Soft plum */
+    --secondary: 320 40% 52%;
     --secondary-foreground: 0 0% 100%;
 
-    /* Soft cloud muted */
-    --muted: 200 20% 93%;
-    --muted-foreground: 210 15% 45%;
+    /* Warm blush muted */
+    --muted: 340 18% 93%;
+    --muted-foreground: 340 12% 45%;
 
-    /* Seafoam accent */
-    --accent: 170 45% 45%;
+    /* Cherry blossom accent */
+    --accent: 350 50% 65%;
     --accent-foreground: 0 0% 100%;
 
     /* Warm sand gold */
@@ -124,27 +124,27 @@ All colors MUST be HSL.
     --destructive: 0 55% 58%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 200 18% 88%;
-    --input: 200 15% 92%;
-    --ring: 190 50% 42%;
+    --border: 340 18% 88%;
+    --input: 340 15% 92%;
+    --ring: 345 55% 55%;
 
     --radius: 1rem;
     
-    /* Calm glow colors */
-    --glow-primary: 190 50% 42%;
-    --glow-secondary: 215 55% 55%;
-    --glow-accent: 170 45% 45%;
+    /* Sakura glow colors */
+    --glow-primary: 345 55% 55%;
+    --glow-secondary: 320 40% 52%;
+    --glow-accent: 350 50% 65%;
     --glow-gold: 38 70% 55%;
     --glow-fire: 15 70% 55%;
     
-    /* Soft gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(190 50% 42% / 0.15), hsl(190 50% 42% / 0.03));
-    --gradient-secondary: linear-gradient(135deg, hsl(215 55% 55% / 0.15), hsl(215 55% 55% / 0.03));
-    --gradient-accent: linear-gradient(135deg, hsl(170 45% 45% / 0.15), hsl(170 45% 45% / 0.03));
+    /* Sakura gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(345 55% 55% / 0.15), hsl(345 55% 55% / 0.03));
+    --gradient-secondary: linear-gradient(135deg, hsl(320 40% 52% / 0.15), hsl(320 40% 52% / 0.03));
+    --gradient-accent: linear-gradient(135deg, hsl(350 50% 65% / 0.15), hsl(350 50% 65% / 0.03));
     --gradient-gold: linear-gradient(135deg, hsl(38 70% 55% / 0.18), hsl(38 70% 55% / 0.05));
     --gradient-fire: linear-gradient(135deg, hsl(15 70% 55% / 0.15), hsl(0 55% 58% / 0.08));
-    --gradient-dark: linear-gradient(180deg, hsl(200 30% 97%), hsl(200 25% 95%));
-    --gradient-epic: linear-gradient(135deg, hsl(190 50% 42% / 0.18), hsl(215 55% 55% / 0.12), hsl(170 45% 45% / 0.08));
+    --gradient-dark: linear-gradient(180deg, hsl(340 30% 97%), hsl(340 25% 95%));
+    --gradient-epic: linear-gradient(135deg, hsl(345 55% 55% / 0.18), hsl(320 40% 52% / 0.12), hsl(350 50% 65% / 0.08));
     
     /* Gentle shadows */
     --shadow-glow: 0 4px 20px hsl(var(--glow-primary) / 0.15);
@@ -157,14 +157,14 @@ All colors MUST be HSL.
     --transition-bounce: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
     --transition-epic: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
-    --sidebar-background: 200 25% 97%;
-    --sidebar-foreground: 210 20% 25%;
-    --sidebar-primary: 190 50% 42%;
+    --sidebar-background: 340 25% 97%;
+    --sidebar-foreground: 340 20% 25%;
+    --sidebar-primary: 345 55% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 200 20% 94%;
-    --sidebar-accent-foreground: 210 25% 18%;
-    --sidebar-border: 200 18% 88%;
-    --sidebar-ring: 190 50% 42%;
+    --sidebar-accent: 340 20% 94%;
+    --sidebar-accent-foreground: 340 20% 18%;
+    --sidebar-border: 340 18% 88%;
+    --sidebar-ring: 345 55% 55%;
   }
 
   .dark {
