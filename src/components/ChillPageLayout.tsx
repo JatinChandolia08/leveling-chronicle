@@ -9,17 +9,17 @@ import ArcticSilhouettes from "@/components/nature/ArcticSilhouettes";
 import DarkModeToggle from "@/components/DarkModeToggle";
 
 const stagger = {
-  animate: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } },
+  animate: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } },
 };
 
 const fadeUp = {
-  initial: { opacity: 0, y: 24, filter: "blur(6px)" },
-  animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] } },
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } },
 };
 
 const scaleUp = {
-  initial: { opacity: 0, scale: 0.9 },
-  animate: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] } },
+  initial: { opacity: 0, scale: 0.95 },
+  animate: { opacity: 1, scale: 1, transition: { duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] } },
 };
 
 interface ChillPageLayoutProps {
