@@ -90,15 +90,15 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Calm Ocean & Nature Light Theme */
-    --background: 200 30% 97%;
-    --foreground: 210 25% 18%;
+    /* Warm Sakura Light Theme */
+    --background: 340 30% 97%;
+    --foreground: 340 20% 18%;
 
-    --card: 200 25% 98%;
-    --card-foreground: 210 25% 18%;
+    --card: 340 25% 98%;
+    --card-foreground: 340 20% 18%;
 
-    --popover: 200 25% 98%;
-    --popover-foreground: 210 25% 18%;
+    --popover: 340 25% 98%;
+    --popover-foreground: 340 20% 18%;
 
     /* Soft teal - primary */
     --primary: 190 50% 42%;
