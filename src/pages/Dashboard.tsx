@@ -167,19 +167,19 @@ const Dashboard = () => {
         <div className="fixed inset-0 pointer-events-none z-0">
           <motion.div
             className="absolute w-[500px] h-[500px] rounded-full blur-[120px]"
-            style={{ top: "5%", left: "-5%", background: "radial-gradient(circle, hsl(345 60% 80% / 0.08), transparent)" }}
+            style={{ top: "5%", left: "-5%", background: "radial-gradient(circle, hsl(345 55% 75% / 0.12), transparent)" }}
             animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.8, 0.5] }}
             transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
             className="absolute w-[400px] h-[400px] rounded-full blur-[100px]"
-            style={{ bottom: "10%", right: "0%", background: "radial-gradient(circle, hsl(190 50% 50% / 0.06), transparent)" }}
+            style={{ bottom: "10%", right: "0%", background: "radial-gradient(circle, hsl(320 40% 65% / 0.1), transparent)" }}
             animate={{ scale: [1, 1.1, 1], y: [0, -20, 0] }}
             transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 3 }}
           />
           <motion.div
             className="absolute w-[350px] h-[350px] rounded-full blur-[90px]"
-            style={{ top: "40%", right: "30%", background: "radial-gradient(circle, hsl(38 70% 60% / 0.05), transparent)" }}
+            style={{ top: "40%", right: "30%", background: "radial-gradient(circle, hsl(350 50% 70% / 0.08), transparent)" }}
             animate={{ x: [0, 30, 0], opacity: [0.3, 0.6, 0.3] }}
             transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 5 }}
           />
