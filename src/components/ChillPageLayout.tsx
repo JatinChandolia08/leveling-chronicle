@@ -47,7 +47,7 @@ const ChillPageLayout = ({
     <motion.div
       initial="initial"
       animate="animate"
-      exit={{ opacity: 0, y: -10 }}
+      exit={{ opacity: 0, y: -8 }}
       className="min-h-screen bg-background relative overflow-hidden"
     >
       {/* Arctic ambient layers */}
