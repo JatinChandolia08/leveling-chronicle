@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import NatureAmbience from "@/components/nature/NatureAmbience";
 import SakuraPetals from "@/components/nature/SakuraPetals";
+import ArcticSilhouettes from "@/components/nature/ArcticSilhouettes";
 import DarkModeToggle from "@/components/DarkModeToggle";
 
 const stagger = {

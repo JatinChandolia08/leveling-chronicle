@@ -14,6 +14,7 @@ import { soundManager } from "@/lib/sounds";
 import { supabase } from "@/integrations/supabase/client";
 import NatureAmbience from "@/components/nature/NatureAmbience";
 import SakuraPetals from "@/components/nature/SakuraPetals";
+import ArcticSilhouettes from "@/components/nature/ArcticSilhouettes";
 import AmbientSoundPlayer from "@/components/nature/AmbientSoundPlayer";
 import DarkModeToggle from "@/components/DarkModeToggle";
 import ProfileAvatar from "@/components/profile/ProfileAvatar";
@@ -159,27 +160,28 @@ const Dashboard = () => {
         animate="animate"
         className="min-h-screen bg-background relative overflow-hidden"
       >
-        {/* Sakura ambient layers */}
-        <NatureAmbience showFireflies showBreathing showCherryBlossoms leavesCount={3} firefliesCount={8} breathingVariant="mist" cherryBlossomsCount={12} />
-        <SakuraPetals count={18} />
+        {/* Arctic ambient layers */}
+        <NatureAmbience showFireflies showBreathing leavesCount={2} firefliesCount={6} breathingVariant="mist" showCherryBlossoms={false} />
+        <SakuraPetals count={10} />
+        <ArcticSilhouettes />
 
-        {/* Kyoto-inspired ambient background */}
+        {/* Arctic blue animated gradient orbs */}
         <div className="fixed inset-0 pointer-events-none z-0">
           <motion.div
             className="absolute w-[500px] h-[500px] rounded-full blur-[120px]"
-            style={{ top: "5%", left: "-5%", background: "radial-gradient(circle, hsl(345 55% 75% / 0.12), transparent)" }}
+            style={{ top: "5%", left: "-5%", background: "radial-gradient(circle, hsl(200 65% 60% / 0.1), transparent)" }}
             animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.8, 0.5] }}
             transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
             className="absolute w-[400px] h-[400px] rounded-full blur-[100px]"
-            style={{ bottom: "10%", right: "0%", background: "radial-gradient(circle, hsl(320 40% 65% / 0.1), transparent)" }}
+            style={{ bottom: "10%", right: "0%", background: "radial-gradient(circle, hsl(215 55% 55% / 0.08), transparent)" }}
             animate={{ scale: [1, 1.1, 1], y: [0, -20, 0] }}
             transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 3 }}
           />
           <motion.div
             className="absolute w-[350px] h-[350px] rounded-full blur-[90px]"
-            style={{ top: "40%", right: "30%", background: "radial-gradient(circle, hsl(350 50% 70% / 0.08), transparent)" }}
+            style={{ top: "40%", right: "30%", background: "radial-gradient(circle, hsl(190 60% 55% / 0.06), transparent)" }}
             animate={{ x: [0, 30, 0], opacity: [0.3, 0.6, 0.3] }}
             transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 5 }}
           />
