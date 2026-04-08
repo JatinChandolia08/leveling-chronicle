@@ -101,27 +101,27 @@ All colors MUST be HSL.
     --popover-foreground: 210 30% 15%;
 
     /* Glacial blue - primary */
-    --primary: 200 65% 50%;
+    --primary: 200 65% 42%;
     --primary-foreground: 0 0% 100%;
 
     /* Deep arctic */
-    --secondary: 215 55% 48%;
+    --secondary: 215 55% 40%;
     --secondary-foreground: 0 0% 100%;
 
     /* Frost muted */
     --muted: 205 20% 92%;
-    --muted-foreground: 210 15% 45%;
+    --muted-foreground: 210 20% 35%;
 
     /* Ice cyan accent */
-    --accent: 190 60% 50%;
+    --accent: 190 60% 40%;
     --accent-foreground: 0 0% 100%;
 
     /* Warm sand gold */
-    --gold: 38 70% 55%;
+    --gold: 38 75% 45%;
     --gold-foreground: 38 80% 15%;
 
     /* Soft coral */
-    --destructive: 0 55% 58%;
+    --destructive: 0 60% 48%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 205 20% 88%;
