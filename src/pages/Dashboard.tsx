@@ -165,6 +165,7 @@ const Dashboard = () => {
         <NatureAmbience showFireflies showBreathing leavesCount={2} firefliesCount={6} breathingVariant="mist" showCherryBlossoms={false} />
         <SakuraPetals count={10} />
         <ArcticSilhouettes />
+        <AuroraBorealis />
 
         {/* Arctic blue animated gradient orbs */}
         <div className="fixed inset-0 pointer-events-none z-0">
