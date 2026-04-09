@@ -16,6 +16,7 @@ import NatureAmbience from "@/components/nature/NatureAmbience";
 import SakuraPetals from "@/components/nature/SakuraPetals";
 import ArcticSilhouettes from "@/components/nature/ArcticSilhouettes";
 import AuroraBorealis from "@/components/nature/AuroraBorealis";
+import ArcticFoxIntro from "@/components/ArcticFoxIntro";
 import AmbientSoundPlayer from "@/components/nature/AmbientSoundPlayer";
 import DarkModeToggle from "@/components/DarkModeToggle";
 import ProfileAvatar from "@/components/profile/ProfileAvatar";
@@ -76,6 +77,10 @@ const Dashboard = () => {
   const [previousLevel, setPreviousLevel] = useState<number | null>(null);
   const [quote] = useState(getDailyQuote());
   const [streak, setStreak] = useState<StreakData>({ currentStreak: 0, longestStreak: 0, lastCompletionDate: null, todayCompleted: false });
+  const [showIntro, setShowIntro] = useState(() => {
+    const seen = sessionStorage.getItem("arctic-fox-intro-seen");
+    return !seen;
+  });
 
   const prevLevelRef = useRef<number | null>(null);
   const prevRoleRef = useRef<string | null>(null);
@@ -155,7 +160,11 @@ const Dashboard = () => {
   const playHover = useCallback(() => soundManager.playHover(), []);
 
   return (
-    <PageTransition>
+    <>
+      {showIntro && (
+        <ArcticFoxIntro onComplete={() => { setShowIntro(false); sessionStorage.setItem("arctic-fox-intro-seen", "1"); }} />
+      )}
+      <PageTransition>
       <motion.div
         initial="initial"
         animate="animate"
@@ -437,6 +446,7 @@ const Dashboard = () => {
         <div className="fixed bottom-4 right-4 z-50"><AmbientSoundPlayer /></div>
       </motion.div>
     </PageTransition>
+    </>
   );
 };
 
