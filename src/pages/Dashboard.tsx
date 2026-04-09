@@ -160,7 +160,11 @@ const Dashboard = () => {
   const playHover = useCallback(() => soundManager.playHover(), []);
 
   return (
-    <PageTransition>
+    <>
+      {showIntro && (
+        <ArcticFoxIntro onComplete={() => { setShowIntro(false); sessionStorage.setItem("arctic-fox-intro-seen", "1"); }} />
+      )}
+      <PageTransition>
       <motion.div
         initial="initial"
         animate="animate"
