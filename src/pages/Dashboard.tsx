@@ -16,6 +16,7 @@ import NatureAmbience from "@/components/nature/NatureAmbience";
 import SakuraPetals from "@/components/nature/SakuraPetals";
 import ArcticSilhouettes from "@/components/nature/ArcticSilhouettes";
 import AuroraBorealis from "@/components/nature/AuroraBorealis";
+import ArcticFoxIntro from "@/components/ArcticFoxIntro";
 import AmbientSoundPlayer from "@/components/nature/AmbientSoundPlayer";
 import DarkModeToggle from "@/components/DarkModeToggle";
 import ProfileAvatar from "@/components/profile/ProfileAvatar";
