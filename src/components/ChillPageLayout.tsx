@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import NatureAmbience from "@/components/nature/NatureAmbience";
 import SakuraPetals from "@/components/nature/SakuraPetals";
 import ArcticSilhouettes from "@/components/nature/ArcticSilhouettes";
+import AuroraBorealis from "@/components/nature/AuroraBorealis";
 import DarkModeToggle from "@/components/DarkModeToggle";
 
 const stagger = {
