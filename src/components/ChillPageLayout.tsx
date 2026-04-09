@@ -3,9 +3,11 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { soundManager } from "@/lib/sounds";
 import NatureAmbience from "@/components/nature/NatureAmbience";
 import SakuraPetals from "@/components/nature/SakuraPetals";
 import ArcticSilhouettes from "@/components/nature/ArcticSilhouettes";
+import AuroraBorealis from "@/components/nature/AuroraBorealis";
 import DarkModeToggle from "@/components/DarkModeToggle";
 
 const stagger = {
@@ -54,6 +56,7 @@ const ChillPageLayout = ({
       <NatureAmbience showFireflies showBreathing leavesCount={2} firefliesCount={6} breathingVariant="mist" showCherryBlossoms={false} />
       <SakuraPetals count={10} />
       <ArcticSilhouettes />
+      <AuroraBorealis />
 
       {/* Arctic blue animated gradient orbs */}
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -84,7 +87,7 @@ const ChillPageLayout = ({
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => navigate("/dashboard")}
+              onClick={() => { soundManager.playNavigate(); navigate("/dashboard"); }}
               className="rounded-full hover:bg-primary/10 transition-colors"
             >
               <ArrowLeft className="w-5 h-5 text-muted-foreground" />

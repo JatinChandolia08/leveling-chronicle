@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import NatureAmbience from "@/components/nature/NatureAmbience";
 import SakuraPetals from "@/components/nature/SakuraPetals";
 import ArcticSilhouettes from "@/components/nature/ArcticSilhouettes";
+import AuroraBorealis from "@/components/nature/AuroraBorealis";
 import AmbientSoundPlayer from "@/components/nature/AmbientSoundPlayer";
 import DarkModeToggle from "@/components/DarkModeToggle";
 import ProfileAvatar from "@/components/profile/ProfileAvatar";
@@ -164,6 +165,7 @@ const Dashboard = () => {
         <NatureAmbience showFireflies showBreathing leavesCount={2} firefliesCount={6} breathingVariant="mist" showCherryBlossoms={false} />
         <SakuraPetals count={10} />
         <ArcticSilhouettes />
+        <AuroraBorealis />
 
         {/* Arctic blue animated gradient orbs */}
         <div className="fixed inset-0 pointer-events-none z-0">
@@ -368,7 +370,7 @@ const Dashboard = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => { soundManager.playClick(); navigate(item.route); }}
+                  onClick={() => { soundManager.playNavigate(); navigate(item.route); }}
                   onMouseEnter={playHover}
                   className={`font-ui rounded-full border-border/40 text-muted-foreground ${item.hoverColor} transition-all backdrop-blur-sm`}
                 >
@@ -390,7 +392,7 @@ const Dashboard = () => {
                   whileHover={{ scale: 1.03, y: -4 }}
                   whileTap={{ scale: 0.98 }}
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  onClick={() => { soundManager.playClick(); navigate(card.route); }}
+                  onClick={() => { soundManager.playNavigate(); navigate(card.route); }}
                   onMouseEnter={playHover}
                   className={`group relative p-6 rounded-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} backdrop-blur-sm text-left transition-colors duration-300`}
                 >
