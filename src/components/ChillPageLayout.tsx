@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { soundManager } from "@/lib/sounds";
 import NatureAmbience from "@/components/nature/NatureAmbience";
 import SakuraPetals from "@/components/nature/SakuraPetals";
 import ArcticSilhouettes from "@/components/nature/ArcticSilhouettes";
@@ -86,7 +87,7 @@ const ChillPageLayout = ({
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => navigate("/dashboard")}
+              onClick={() => { soundManager.playNavigate(); navigate("/dashboard"); }}
               className="rounded-full hover:bg-primary/10 transition-colors"
             >
               <ArrowLeft className="w-5 h-5 text-muted-foreground" />
