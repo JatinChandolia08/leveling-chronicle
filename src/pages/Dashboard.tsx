@@ -77,6 +77,10 @@ const Dashboard = () => {
   const [previousLevel, setPreviousLevel] = useState<number | null>(null);
   const [quote] = useState(getDailyQuote());
   const [streak, setStreak] = useState<StreakData>({ currentStreak: 0, longestStreak: 0, lastCompletionDate: null, todayCompleted: false });
+  const [showIntro, setShowIntro] = useState(() => {
+    const seen = sessionStorage.getItem("arctic-fox-intro-seen");
+    return !seen;
+  });
 
   const prevLevelRef = useRef<number | null>(null);
   const prevRoleRef = useRef<string | null>(null);
