@@ -18,7 +18,7 @@ const Quests = () => {
     if (!loading && !user) navigate("/auth");
   }, [user, loading, navigate]);
 
-  if (loading || !user) return null;
+  if (!loading && !user) return null;
 
   const activeTasks = tasks?.filter(t => !t.is_completed)?.length || 0;
 

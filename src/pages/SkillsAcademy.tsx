@@ -20,7 +20,7 @@ const SkillsAcademy = () => {
     if (!loading && !user) navigate("/auth");
   }, [user, loading, navigate]);
 
-  if (loading || !user) return null;
+  if (!loading && !user) return null;
 
   const { practiced, total } = getTotalProgress();
   const overallProgress = (practiced / total) * 100;

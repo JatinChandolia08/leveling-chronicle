@@ -18,7 +18,7 @@ const Vitals = () => {
     if (!loading && !user) navigate("/auth");
   }, [user, loading, navigate]);
 
-  if (loading || !user) return null;
+  if (!loading && !user) return null;
 
   return (
     <ChillPageLayout
