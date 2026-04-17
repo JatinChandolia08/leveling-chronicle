@@ -26,27 +26,11 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
-const PageLoader = () => (
-  <div className="min-h-screen bg-background flex items-center justify-center">
-    <motion.div
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="flex flex-col items-center gap-4"
-    >
-      <div className="relative">
-        <div className="w-12 h-12 rounded-2xl border-2 border-primary/30 border-t-primary animate-spin" />
-        <div className="absolute inset-0 w-12 h-12 rounded-2xl border-2 border-secondary/20 border-b-secondary animate-spin [animation-direction:reverse] [animation-duration:1.5s]" />
-      </div>
-      <p className="font-ui text-xs text-muted-foreground tracking-widest uppercase animate-pulse">Loading</p>
-    </motion.div>
-  </div>
-);
-
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
     <AnimatePresence mode="wait">
-      <Suspense fallback={<PageLoader />}>
+      <Suspense fallback={null}>
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
