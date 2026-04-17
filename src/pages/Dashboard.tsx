@@ -434,7 +434,7 @@ const Dashboard = () => {
               );
             })}
           </motion.div>
-
+        </motion.div>
 
         {/* Modals */}
         <LevelUpModal open={showLevelUp} onClose={() => setShowLevelUp(false)} level={playerLevel} previousLevel={previousLevel ?? undefined} />
