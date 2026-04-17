@@ -55,7 +55,7 @@ const Treasury = () => {
     if (!loading && !user) navigate("/auth");
   }, [user, loading, navigate]);
 
-  if (loading || !user || txLoading) return null;
+  if (!loading && !user) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

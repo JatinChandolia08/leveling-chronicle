@@ -38,7 +38,7 @@ const Growth = () => {
     localStorage.setItem("soloLevelingData", JSON.stringify(data));
   }, [goals]);
 
-  if (loading || !user) return null;
+  if (!loading && !user) return null;
 
   const masteredGoals = goals.filter(g => g.progress >= 100).length;
 

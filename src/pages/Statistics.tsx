@@ -129,15 +129,7 @@ const Statistics = () => {
     URL.revokeObjectURL(url);
   };
 
-  const isLoading = authLoading || tasksLoading || statsLoading;
-
-  if (isLoading || !user) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Loading statistics...</p>
-      </div>
-    );
-  }
+  if (!authLoading && !user) return null;
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-6">
