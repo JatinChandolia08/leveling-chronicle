@@ -384,51 +384,57 @@ const Dashboard = () => {
 
           {/* ═══ Section Cards ═══ */}
           <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {sectionCards.map((card, i) => {
+            {sectionCards.map((card) => {
               const Icon = card.icon;
+              const colorStyles: Record<string, { iconBg: string; iconBorder: string; iconText: string; glow: string; ring: string }> = {
+                primary:     { iconBg: "bg-primary/10",     iconBorder: "border-primary/25",     iconText: "text-primary",     glow: "shadow-[0_0_30px_-5px_hsl(var(--primary)/0.35)]",     ring: "group-hover:border-primary/50" },
+                secondary:   { iconBg: "bg-secondary/10",   iconBorder: "border-secondary/25",   iconText: "text-secondary",   glow: "shadow-[0_0_30px_-5px_hsl(var(--secondary)/0.35)]",   ring: "group-hover:border-secondary/50" },
+                accent:      { iconBg: "bg-accent/10",      iconBorder: "border-accent/25",      iconText: "text-accent",      glow: "shadow-[0_0_30px_-5px_hsl(var(--accent)/0.35)]",      ring: "group-hover:border-accent/50" },
+                destructive: { iconBg: "bg-destructive/10", iconBorder: "border-destructive/25", iconText: "text-destructive", glow: "shadow-[0_0_30px_-5px_hsl(var(--destructive)/0.35)]", ring: "group-hover:border-destructive/50" },
+                gold:        { iconBg: "bg-gold/10",        iconBorder: "border-gold/25",        iconText: "text-gold",        glow: "shadow-[0_0_30px_-5px_hsl(var(--gold)/0.35)]",        ring: "group-hover:border-gold/50" },
+              };
+              const cs = colorStyles[card.color] ?? colorStyles.primary;
+
               return (
                 <motion.button
                   key={card.id}
                   variants={fadeSlideUp}
-                  whileHover={{ scale: 1.03, y: -4 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  whileHover={{ y: -6, scale: 1.015 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 22 }}
                   onClick={() => { soundManager.playNavigate(); navigate(card.route); }}
                   onMouseEnter={playHover}
-                  className={`group relative p-6 rounded-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} backdrop-blur-sm text-left transition-colors duration-300`}
+                  className={`group relative overflow-hidden p-6 rounded-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} ${cs.ring} backdrop-blur-sm text-left transition-all duration-300 hover:${cs.glow}`}
                 >
-                  {/* Hover glow overlay */}
-                  <motion.div
-                    className={`absolute inset-0 rounded-2xl bg-${card.color}/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
-                  />
+                  {/* Soft inner glow on hover */}
+                  <div className={`pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br ${card.gradient}`} />
+
+                  {/* Diagonal shimmer sweep */}
+                  <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                    <div className="absolute -inset-y-4 -left-1/2 w-1/2 rotate-12 bg-gradient-to-r from-transparent via-foreground/[0.07] to-transparent translate-x-0 group-hover:translate-x-[300%] transition-transform duration-[1100ms] ease-out" />
+                  </div>
 
                   <div className="relative z-10 flex items-start justify-between">
                     <div className="flex items-center gap-3 mb-3">
                       <motion.div
-                        whileHover={{ rotate: 8, scale: 1.15 }}
-                        transition={{ type: "spring", stiffness: 300 }}
-                        className={`w-11 h-11 rounded-xl bg-${card.color}/10 border border-${card.color}/20 flex items-center justify-center`}
+                        whileHover={{ rotate: 6, scale: 1.12 }}
+                        transition={{ type: "spring", stiffness: 320, damping: 14 }}
+                        className={`w-11 h-11 rounded-xl ${cs.iconBg} border ${cs.iconBorder} flex items-center justify-center transition-shadow duration-300 group-hover:shadow-[0_0_18px_-2px_currentColor] ${cs.iconText}`}
                       >
-                        <Icon className={`w-5 h-5 text-${card.color}`} />
+                        <Icon className={`w-5 h-5 ${cs.iconText} transition-transform duration-500 group-hover:rotate-[-4deg]`} />
                       </motion.div>
                       <div>
-                        <h3 className="font-game text-lg font-bold text-foreground">{card.title}</h3>
+                        <h3 className="font-game text-lg font-bold text-foreground tracking-wide">{card.title}</h3>
                         <p className="font-ui text-sm text-muted-foreground">{card.desc}</p>
                       </div>
                     </div>
-                    <motion.div
-                      className="mt-1"
-                      animate={{ x: 0 }}
-                      whileHover={{ x: 4 }}
-                    >
-                      <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
-                    </motion.div>
+                    <ChevronRight className="w-5 h-5 mt-1 text-muted-foreground transition-all duration-300 group-hover:text-foreground group-hover:translate-x-1" />
                   </div>
                 </motion.button>
               );
             })}
           </motion.div>
-        </motion.div>
+
 
         {/* Modals */}
         <LevelUpModal open={showLevelUp} onClose={() => setShowLevelUp(false)} level={playerLevel} previousLevel={previousLevel ?? undefined} />
