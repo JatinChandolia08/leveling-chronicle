@@ -7,6 +7,7 @@ import { AnimatePresence } from "framer-motion";
 import { lazy, Suspense } from "react";
 import { LucyChat } from "./components/lucy/LucyChat";
 import { motion } from "framer-motion";
+import RouteProgressBar from "./components/RouteProgressBar";
 
 const Index = lazy(() => import("./pages/Index"));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -73,6 +74,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <RouteProgressBar />
         <AnimatedRoutes />
         <LucyChat />
       </BrowserRouter>
