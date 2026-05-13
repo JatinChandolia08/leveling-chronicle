@@ -9,9 +9,30 @@ class SoundManager {
     return this.audioContext;
   }
 
-  // Click — silenced per user preference (was irritating)
+  // Click — very soft, mellow tap
   playClick() {
-    return;
+    const ctx = this.getContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(900, ctx.currentTime);
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(280, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.05);
+
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.04, ctx.currentTime + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
+
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.08);
   }
 
   // Task complete — warm two-tone chime
