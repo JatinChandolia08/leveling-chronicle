@@ -13,7 +13,7 @@ import {
 import { format, subDays, startOfDay, eachDayOfInterval } from "date-fns";
 import {
   TrendingUp, TrendingDown, Wallet, Plus, Trash2, DollarSign,
-  PiggyBank, Receipt, Filter,
+  PiggyBank, Receipt, Filter, Target, Minus, Pencil, Check,
 } from "lucide-react";
 import { ChillPageLayout, fadeUp, scaleUp } from "@/components/ChillPageLayout";
 import { soundManager } from "@/lib/sounds";
@@ -51,6 +51,18 @@ const Treasury = () => {
   const [newCategory, setNewCategory] = useState("");
   const [filterType, setFilterType] = useState<"all" | "income" | "expense">("all");
 
+  // Monthly budget (stored locally)
+  const [monthlyBudget, setMonthlyBudget] = useState<number>(() => {
+    const saved = localStorage.getItem("monthlyBudget");
+    return saved ? parseFloat(saved) : 0;
+  });
+  const [editingBudget, setEditingBudget] = useState(false);
+  const [budgetInput, setBudgetInput] = useState(String(monthlyBudget || ""));
+
+  useEffect(() => {
+    localStorage.setItem("monthlyBudget", String(monthlyBudget));
+  }, [monthlyBudget]);
+
   useEffect(() => {
     if (!loading && !user) navigate("/auth");
   }, [user, loading, navigate]);
@@ -68,6 +80,24 @@ const Treasury = () => {
   const balance = getBalance();
   const totalIncome = getTotalIncome();
   const totalExpenses = getTotalExpenses();
+
+  // This month's expenses
+  const now = new Date();
+  const monthExpenses = transactions
+    .filter(t => t.type === "expense")
+    .filter(t => {
+      const d = new Date(t.created_at);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    })
+    .reduce((s, t) => s + Number(t.amount), 0);
+
+  const budgetRemaining = monthlyBudget - monthExpenses;
+  const budgetPct = monthlyBudget > 0 ? Math.min(100, (monthExpenses / monthlyBudget) * 100) : 0;
+  const overBudget = monthlyBudget > 0 && monthExpenses > monthlyBudget;
+
+  const adjustBudget = (delta: number) => {
+    setMonthlyBudget((b) => Math.max(0, +(b + delta).toFixed(2)));
+  };
 
   const chartData = (() => {
     const today = new Date();
@@ -118,6 +148,83 @@ const Treasury = () => {
             </Card>
           </motion.div>
         ))}
+      </motion.div>
+
+      {/* Monthly Budget */}
+      <motion.div variants={fadeUp} className="mb-6">
+        <Card className={`bg-card/60 backdrop-blur-sm ${overBudget ? "border-destructive/40" : "border-primary/20"}`}>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
+              <div className="flex items-center gap-2">
+                <Target className={`w-5 h-5 ${overBudget ? "text-destructive" : "text-primary"}`} />
+                <span className="font-game text-sm tracking-wide text-foreground">Monthly Budget</span>
+              </div>
+
+              {editingBudget ? (
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    value={budgetInput}
+                    onChange={(e) => setBudgetInput(e.target.value)}
+                    placeholder="0.00"
+                    className="h-8 w-28 text-sm bg-background/50 border-border/30"
+                    step="0.01"
+                    autoFocus
+                  />
+                  <Button
+                    size="sm"
+                    className="h-8 px-3 bg-primary text-primary-foreground"
+                    onClick={() => {
+                      const v = parseFloat(budgetInput);
+                      setMonthlyBudget(isNaN(v) ? 0 : Math.max(0, v));
+                      setEditingBudget(false);
+                    }}
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Button size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => adjustBudget(-50)} title="-50">
+                    <Minus className="w-3.5 h-3.5" />
+                  </Button>
+                  <button
+                    onClick={() => { setBudgetInput(String(monthlyBudget || "")); setEditingBudget(true); }}
+                    className="font-game text-lg text-foreground px-2 hover:text-primary transition-colors flex items-center gap-1.5"
+                  >
+                    ${monthlyBudget.toFixed(2)} <Pencil className="w-3 h-3 opacity-60" />
+                  </button>
+                  <Button size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => adjustBudget(50)} title="+50">
+                    <Plus className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {monthlyBudget > 0 ? (
+              <>
+                <div className="h-2 w-full bg-muted/40 rounded-full overflow-hidden">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${budgetPct}%` }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                    className={`h-full rounded-full ${overBudget ? "bg-destructive" : "bg-primary"}`}
+                  />
+                </div>
+                <div className="flex items-center justify-between mt-2 text-xs font-ui">
+                  <span className="text-muted-foreground">
+                    Spent <span className="text-destructive font-semibold">${monthExpenses.toFixed(2)}</span> of ${monthlyBudget.toFixed(2)}
+                  </span>
+                  <span className={overBudget ? "text-destructive font-semibold" : "text-accent font-semibold"}>
+                    {overBudget ? `Over by $${Math.abs(budgetRemaining).toFixed(2)}` : `$${budgetRemaining.toFixed(2)} left`}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <p className="text-xs text-muted-foreground font-ui">Set a budget to track your monthly spending.</p>
+            )}
+          </CardContent>
+        </Card>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
