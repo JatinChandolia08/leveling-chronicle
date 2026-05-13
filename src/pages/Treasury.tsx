@@ -59,6 +59,10 @@ const Treasury = () => {
   const [editingBudget, setEditingBudget] = useState(false);
   const [budgetInput, setBudgetInput] = useState(String(monthlyBudget || ""));
 
+  // Quick-add expense
+  const [quickTitle, setQuickTitle] = useState("");
+  const [quickAmount, setQuickAmount] = useState("");
+
   useEffect(() => {
     localStorage.setItem("monthlyBudget", String(monthlyBudget));
   }, [monthlyBudget]);
@@ -97,6 +101,16 @@ const Treasury = () => {
 
   const adjustBudget = (delta: number) => {
     setMonthlyBudget((b) => Math.max(0, +(b + delta).toFixed(2)));
+  };
+
+  const handleQuickAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const amt = parseFloat(quickAmount);
+    if (!quickTitle.trim() || isNaN(amt) || amt <= 0) return;
+    soundManager.playClick();
+    await addTransaction(quickTitle.trim(), amt, "expense", "Other");
+    setQuickTitle("");
+    setQuickAmount("");
   };
 
   const chartData = (() => {
@@ -223,6 +237,41 @@ const Treasury = () => {
             ) : (
               <p className="text-xs text-muted-foreground font-ui">Set a budget to track your monthly spending.</p>
             )}
+          </CardContent>
+        </Card>
+      </motion.div>
+
+      {/* Quick Add Expense */}
+      <motion.div variants={fadeUp} className="mb-6">
+        <Card className="border-destructive/20 bg-card/60 backdrop-blur-sm">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <TrendingDown className="w-4 h-4 text-destructive" />
+              <span className="font-game text-sm tracking-wide text-foreground">Quick Add Expense</span>
+            </div>
+            <form onSubmit={handleQuickAdd} className="flex flex-col sm:flex-row gap-2">
+              <Input
+                placeholder="What did you spend on?"
+                value={quickTitle}
+                onChange={(e) => setQuickTitle(e.target.value)}
+                className="flex-1 bg-background/50 font-ui border-border/30"
+              />
+              <Input
+                type="number"
+                placeholder="Amount"
+                value={quickAmount}
+                onChange={(e) => setQuickAmount(e.target.value)}
+                className="sm:w-32 bg-background/50 font-ui border-border/30"
+                step="0.01"
+                min="0"
+              />
+              <Button
+                type="submit"
+                className="sm:w-auto font-ui bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                <Plus className="w-4 h-4 mr-1" /> Add ${quickAmount && !isNaN(parseFloat(quickAmount)) ? parseFloat(quickAmount).toFixed(2) : "0.00"}
+              </Button>
+            </form>
           </CardContent>
         </Card>
       </motion.div>
