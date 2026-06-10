@@ -362,7 +362,7 @@ const Auth = () => {
               <TabsContent value="signup">
                 <form onSubmit={handleSignUp} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-username" className="font-ui text-foreground/80">
+                    <Label htmlFor="signup-username" className="font-ui text-foreground/60">
                       <User className="inline mr-2" size={16} />
                       Hunter Name
                     </Label>
@@ -387,7 +387,7 @@ const Auth = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="signup-email" className="font-ui text-foreground/80">
+                    <Label htmlFor="signup-email" className="font-ui text-foreground/60">
                       <Mail className="inline mr-2" size={16} />
                       Email
                     </Label>
@@ -413,7 +413,7 @@ const Auth = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="signup-password" className="font-ui text-foreground/80">
+                    <Label htmlFor="signup-password" className="font-ui text-foreground/60">
                       <Lock className="inline mr-2" size={16} />
                       Password
                     </Label>
@@ -499,7 +499,7 @@ const Auth = () => {
                       Enter your email and we'll send you a reset link.
                     </p>
                     <div className="space-y-2">
-                      <Label htmlFor="reset-email" className="font-ui text-foreground/80">
+                      <Label htmlFor="reset-email" className="font-ui text-foreground/60">
                         <Mail className="inline mr-2" size={16} />
                         Email
                       </Label>
@@ -544,7 +544,7 @@ const Auth = () => {
                 ) : (
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="login-email" className="font-ui text-foreground/80">
+                      <Label htmlFor="login-email" className="font-ui text-foreground/60">
                         <Mail className="inline mr-2" size={16} />
                         Email
                       </Label>
@@ -570,7 +570,7 @@ const Auth = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="login-password" className="font-ui text-foreground/80">
+                      <Label htmlFor="login-password" className="font-ui text-foreground/60">
                         <Lock className="inline mr-2" size={16} />
                         Password
                       </Label>
