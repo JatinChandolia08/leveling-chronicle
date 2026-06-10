@@ -92,13 +92,13 @@ All colors MUST be HSL.
   :root {
     /* Arctic Blue Light Theme — icy, calm, expansive */
     --background: 205 35% 96%;
-    --foreground: 210 30% 15%;
+    --foreground: 215 40% 10%;
 
     --card: 205 30% 97%;
-    --card-foreground: 210 30% 15%;
+    --card-foreground: 215 40% 10%;
 
     --popover: 205 30% 97%;
-    --popover-foreground: 210 30% 15%;
+    --popover-foreground: 215 40% 10%;
 
     /* Glacial blue - primary */
     --primary: 200 65% 42%;
@@ -110,7 +110,7 @@ All colors MUST be HSL.
 
     /* Frost muted */
     --muted: 205 20% 92%;
-    --muted-foreground: 210 20% 35%;
+    --muted-foreground: 215 30% 22%;
 
     /* Ice cyan accent */
     --accent: 190 60% 40%;
