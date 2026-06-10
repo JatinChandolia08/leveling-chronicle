@@ -302,7 +302,7 @@ const Auth = () => {
           </div>
 
           {/* Auth Card */}
-          <div className="card-anime bg-card/80 backdrop-blur-xl border-2 border-primary/20 rounded-2xl p-8 shadow-2xl">
+          <div className="card-anime bg-white/70 backdrop-blur-xl border border-primary/10 rounded-2xl p-8 shadow-xl">
             {/* Google Sign In Button */}
             <Button
               type="button"
