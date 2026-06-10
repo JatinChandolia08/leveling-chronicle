@@ -257,30 +257,30 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-background via-background to-accent/10">
+    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-white via-white to-accent/5">
       {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-20 right-20 w-96 h-96 bg-gold/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/10 rounded-full blur-3xl" />
+        <div className="absolute top-20 left-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-20 right-20 w-96 h-96 bg-gold/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/5 rounded-full blur-3xl" />
       </div>
 
       {/* 3D Elements */}
-      <div className="absolute top-20 right-20 w-32 h-32 opacity-60">
+      <div className="absolute top-20 right-20 w-32 h-32 opacity-40">
         <FloatingCrystal />
       </div>
-      <div className="absolute bottom-20 left-20 w-32 h-32 opacity-60">
+      <div className="absolute bottom-20 left-20 w-32 h-32 opacity-40">
         <FloatingOrb />
       </div>
 
       {/* Floating Icons */}
-      <div className="absolute top-10 left-10 text-primary/30 animate-float">
+      <div className="absolute top-10 left-10 text-primary/15 animate-float">
         <Swords size={40} />
       </div>
-      <div className="absolute top-40 right-10 text-gold/30 animate-float" style={{ animationDelay: "1s" }}>
+      <div className="absolute top-40 right-10 text-gold/15 animate-float" style={{ animationDelay: "1s" }}>
         <Shield size={40} />
       </div>
-      <div className="absolute bottom-20 right-40 text-accent/30 animate-float" style={{ animationDelay: "2s" }}>
+      <div className="absolute bottom-20 right-40 text-accent/15 animate-float" style={{ animationDelay: "2s" }}>
         <Crown size={40} />
       </div>
 
@@ -302,7 +302,7 @@ const Auth = () => {
           </div>
 
           {/* Auth Card */}
-          <div className="card-anime bg-card/80 backdrop-blur-xl border-2 border-primary/20 rounded-2xl p-8 shadow-2xl">
+          <div className="card-anime bg-white/70 backdrop-blur-xl border border-primary/10 rounded-2xl p-8 shadow-xl">
             {/* Google Sign In Button */}
             <Button
               type="button"
@@ -362,7 +362,7 @@ const Auth = () => {
               <TabsContent value="signup">
                 <form onSubmit={handleSignUp} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-username" className="font-ui text-foreground/80">
+                    <Label htmlFor="signup-username" className="font-ui text-foreground/60">
                       <User className="inline mr-2" size={16} />
                       Hunter Name
                     </Label>
@@ -387,7 +387,7 @@ const Auth = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="signup-email" className="font-ui text-foreground/80">
+                    <Label htmlFor="signup-email" className="font-ui text-foreground/60">
                       <Mail className="inline mr-2" size={16} />
                       Email
                     </Label>
@@ -413,7 +413,7 @@ const Auth = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="signup-password" className="font-ui text-foreground/80">
+                    <Label htmlFor="signup-password" className="font-ui text-foreground/60">
                       <Lock className="inline mr-2" size={16} />
                       Password
                     </Label>
@@ -499,7 +499,7 @@ const Auth = () => {
                       Enter your email and we'll send you a reset link.
                     </p>
                     <div className="space-y-2">
-                      <Label htmlFor="reset-email" className="font-ui text-foreground/80">
+                      <Label htmlFor="reset-email" className="font-ui text-foreground/60">
                         <Mail className="inline mr-2" size={16} />
                         Email
                       </Label>
@@ -544,7 +544,7 @@ const Auth = () => {
                 ) : (
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="login-email" className="font-ui text-foreground/80">
+                      <Label htmlFor="login-email" className="font-ui text-foreground/60">
                         <Mail className="inline mr-2" size={16} />
                         Email
                       </Label>
@@ -570,7 +570,7 @@ const Auth = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="login-password" className="font-ui text-foreground/80">
+                      <Label htmlFor="login-password" className="font-ui text-foreground/60">
                         <Lock className="inline mr-2" size={16} />
                         Password
                       </Label>
