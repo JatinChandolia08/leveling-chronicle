@@ -6,7 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Plus, Star, Trash2, Swords, Sparkles, CheckCircle2, Circle, 
-  Calendar, CalendarDays, Clock
+  Calendar, CalendarDays, Clock, Pencil, Check, X
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { soundManager } from "@/lib/sounds";
@@ -18,7 +18,7 @@ const CATEGORY_CONFIG: Record<TaskCategory, { label: string; icon: typeof Calend
 };
 
 export const QuestPanel = () => {
-  const { tasks, addTask, toggleTask, deleteTask, pendingTasks, completedTasks, dailyTasks, weeklyTasks, specialCategoryTasks } = useTasks();
+  const { tasks, addTask, toggleTask, deleteTask, updateTaskTitle, pendingTasks, completedTasks } = useTasks();
   const [newTask, setNewTask] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<TaskCategory>('daily');
   const [activeTab, setActiveTab] = useState<TaskCategory | 'all'>('all');
@@ -151,6 +151,7 @@ export const QuestPanel = () => {
                   task={task} 
                   onToggle={toggleTask} 
                   onDelete={deleteTask}
+                  onEdit={updateTaskTitle}
                 />
               ))}
             </div>
@@ -168,6 +169,7 @@ export const QuestPanel = () => {
                   task={task} 
                   onToggle={toggleTask} 
                   onDelete={deleteTask}
+                  onEdit={updateTaskTitle}
                 />
               ))}
             </div>
@@ -196,20 +198,30 @@ interface TaskItemProps {
   task: Task;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
+  onEdit: (id: string, newTitle: string) => void;
 }
 
-const TaskItem = ({ task, onToggle, onDelete }: TaskItemProps) => {
+const TaskItem = ({ task, onToggle, onDelete, onEdit }: TaskItemProps) => {
   const config = CATEGORY_CONFIG[task.category];
   const Icon = config.icon;
   const isOverdue = task.deadline && new Date(task.deadline) < new Date() && !task.is_completed;
+  const [isEditing, setIsEditing] = useState(false);
+  const [editValue, setEditValue] = useState(task.title);
 
   const handleHover = () => {
     soundManager.playHover();
   };
 
   const handleToggle = () => {
+    if (isEditing) return;
     soundManager.playClick();
     onToggle(task.id);
+  };
+
+  const saveEdit = () => {
+    const v = editValue.trim();
+    if (v && v !== task.title) onEdit(task.id, v);
+    setIsEditing(false);
   };
 
   return (
@@ -241,9 +253,31 @@ const TaskItem = ({ task, onToggle, onDelete }: TaskItemProps) => {
       </div>
       
       <div className="flex-1 min-w-0">
-        <p className={`font-ui text-sm ${task.is_completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
-          {task.title}
-        </p>
+        {isEditing ? (
+          <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+            <Input
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") saveEdit();
+                if (e.key === "Escape") { setEditValue(task.title); setIsEditing(false); }
+              }}
+              className="h-7 text-sm bg-background/70"
+              autoFocus
+              maxLength={200}
+            />
+            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={saveEdit}>
+              <Check className="w-3.5 h-3.5 text-accent" />
+            </Button>
+            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => { setEditValue(task.title); setIsEditing(false); }}>
+              <X className="w-3.5 h-3.5 text-muted-foreground" />
+            </Button>
+          </div>
+        ) : (
+          <p className={`font-ui text-sm ${task.is_completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
+            {task.title}
+          </p>
+        )}
         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
           <span className={`text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 ${
             task.category === 'special' 
@@ -265,6 +299,20 @@ const TaskItem = ({ task, onToggle, onDelete }: TaskItemProps) => {
         </div>
       </div>
 
+      {!task.is_completed && !isEditing && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity h-7 w-7"
+          onClick={(e) => {
+            e.stopPropagation();
+            setEditValue(task.title);
+            setIsEditing(true);
+          }}
+        >
+          <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
+        </Button>
+      )}
       <Button
         variant="ghost"
         size="icon"
