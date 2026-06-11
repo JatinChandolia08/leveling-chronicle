@@ -3,29 +3,22 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
 import { SkillTreePanel } from "@/components/dashboard/SkillTreePanel";
-import { AchievementsColumn } from "@/components/dashboard/AchievementsColumn";
 import { GoalsColumn } from "@/components/dashboard/GoalsColumn";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { useTasks } from "@/hooks/useTasks";
 import { ChillPageLayout, fadeUp, scaleUp } from "@/components/ChillPageLayout";
 import { Target, TrendingUp, Trophy } from "lucide-react";
-import type { Goal, StreakData } from "@/pages/Dashboard";
+import type { Goal } from "@/pages/Dashboard";
 
 const Growth = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const { currentLevel, currentExp } = usePlayerStats();
-  const { completedTasks } = useTasks();
+  const { currentLevel } = usePlayerStats();
 
   const [goals, setGoals] = useState<Goal[]>(() => {
     const saved = localStorage.getItem("soloLevelingData");
     return saved ? JSON.parse(saved).goals || [] : [];
   });
-
-  const streak: StreakData = (() => {
-    const saved = localStorage.getItem("soloLevelingData");
-    return saved ? JSON.parse(saved).streak || { currentStreak: 0, longestStreak: 0, lastCompletionDate: null, todayCompleted: false } : { currentStreak: 0, longestStreak: 0, lastCompletionDate: null, todayCompleted: false };
-  })();
 
   useEffect(() => {
     if (!loading && !user) navigate("/auth");
@@ -58,15 +51,6 @@ const Growth = () => {
         <motion.div variants={scaleUp}><SkillTreePanel /></motion.div>
         <motion.div variants={scaleUp}><GoalsColumn goals={goals} setGoals={setGoals} /></motion.div>
       </div>
-      <motion.div variants={fadeUp} className="mt-6">
-        <AchievementsColumn
-          achievements={[]}
-          level={currentLevel}
-          exp={currentExp}
-          tasksCompleted={completedTasks.length}
-          streak={streak}
-        />
-      </motion.div>
     </ChillPageLayout>
   );
 };

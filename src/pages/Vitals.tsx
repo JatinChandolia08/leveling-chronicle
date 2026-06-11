@@ -29,14 +29,14 @@ const Vitals = () => {
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <motion.div variants={scaleUp}><VitalityDashboard /></motion.div>
-        <motion.div variants={scaleUp}><BodyMetricsTracker /></motion.div>
+        <motion.div variants={scaleUp}><HealthTracker /></motion.div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <motion.div variants={fadeUp}><BodyMetricsTracker /></motion.div>
         <motion.div variants={fadeUp}><NutritionTracker /></motion.div>
-        <motion.div variants={fadeUp} className="space-y-6">
-          <ProteinFoodGuide />
-          <HealthTracker />
-        </motion.div>
+      </div>
+      <div className="mt-6">
+        <motion.div variants={fadeUp}><ProteinFoodGuide /></motion.div>
       </div>
     </ChillPageLayout>
   );
