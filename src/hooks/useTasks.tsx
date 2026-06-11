@@ -213,6 +213,28 @@ export const useTasks = () => {
     }
   };
 
+  const updateTaskTitle = async (taskId: string, newTitle: string) => {
+    const validationResult = taskTitleSchema.safeParse(newTitle);
+    if (!validationResult.success) {
+      toast({
+        title: "Invalid Quest Title",
+        description: validationResult.error.errors[0]?.message || "Please enter a valid title",
+        variant: "destructive",
+      });
+      return;
+    }
+    const { error } = await supabase
+      .from("tasks")
+      .update({ title: validationResult.data })
+      .eq("id", taskId);
+    if (error) {
+      toast({ title: "Error", description: "Failed to update quest", variant: "destructive" });
+    } else {
+      soundManager.playClick();
+      toast({ title: "✏️ Quest Updated" });
+    }
+  };
+
   const completedTasks = tasks.filter((t) => t.is_completed);
   const pendingTasks = tasks.filter((t) => !t.is_completed);
   const specialTasks = tasks.filter((t) => t.is_special);
@@ -229,6 +251,7 @@ export const useTasks = () => {
     addTask,
     toggleTask,
     deleteTask,
+    updateTaskTitle,
     completedTasks,
     pendingTasks,
     specialTasks,
