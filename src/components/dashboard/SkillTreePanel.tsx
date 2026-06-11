@@ -316,9 +316,14 @@ export const SkillTreePanel = () => {
 
         {/* Next talent point info */}
         {currentLevel < 300 && (
-          <div className="mb-4 p-2 bg-muted/50 rounded-lg text-center">
+          <div className="mb-4 p-3 bg-muted/50 rounded-lg text-center space-y-1">
             <p className="text-xs text-muted-foreground font-ui">
-              Next talent point at Level {Math.ceil((currentLevel + 1) / 5) * 5}
+              You earn <span className="text-gold font-semibold">+1 Talent Point</span> every 5 levels.
+              Spend points by clicking a glowing skill node.
+            </p>
+            <p className="text-[11px] text-muted-foreground/80">
+              Next point at <span className="text-primary font-semibold">Level {Math.ceil((currentLevel + 1) / 5) * 5}</span>
+              {availablePoints === 0 && " — keep completing quests!"}
             </p>
           </div>
         )}
