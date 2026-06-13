@@ -7,8 +7,9 @@ import { soundManager } from "@/lib/sounds";
 import { useScreenEffects } from "./useScreenEffects";
 
 const taskTitleSchema = z.string().min(1, "Task title is required").max(200, "Task title must be 200 characters or less").trim();
+const proofNoteSchema = z.string().min(3, "Add at least a few words about what you did").max(280, "Keep proof under 280 chars").trim();
 
-export type TaskCategory = 'daily' | 'weekly' | 'special';
+export type TaskCategory = 'daily' | 'weekly' | 'monthly' | 'special';
 
 export interface Task {
   id: string;
@@ -23,11 +24,14 @@ export interface Task {
   updated_at: string;
   category: TaskCategory;
   deadline: string | null;
+  proof_note?: string | null;
+  is_ai_generated?: boolean;
 }
 
 const CATEGORY_EXP: Record<TaskCategory, number> = {
   daily: 1,
   weekly: 3,
+  monthly: 5,
   special: 5,
 };
 
@@ -37,6 +41,7 @@ export const useTasks = () => {
   const { triggerTaskComplete } = useScreenEffects();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
 
   const fetchTasks = async () => {
     if (!user) return;
@@ -120,6 +125,9 @@ export const useTasks = () => {
       endOfWeek.setDate(now.getDate() + (7 - now.getDay()));
       endOfWeek.setHours(23, 59, 59);
       deadline = endOfWeek.toISOString();
+    } else if (category === 'monthly') {
+      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+      deadline = endOfMonth.toISOString();
     }
 
     const { error } = await supabase.from("tasks").insert({
@@ -139,7 +147,7 @@ export const useTasks = () => {
       });
     } else {
       soundManager.playClick();
-      const categoryLabels = { daily: '📅 Daily', weekly: '📆 Weekly', special: '⭐ Special' };
+      const categoryLabels: Record<TaskCategory, string> = { daily: '📅 Daily', weekly: '📆 Weekly', monthly: '🗓️ Monthly', special: '⭐ Special' };
       toast({
         title: `${categoryLabels[category]} Quest Created!`,
         description: `+${expReward} EXP on completion`,
@@ -147,24 +155,41 @@ export const useTasks = () => {
     }
   };
 
-  const toggleTask = async (taskId: string) => {
+  const toggleTask = async (taskId: string, proofNote?: string) => {
     const task = tasks.find((t) => t.id === taskId);
     if (!task) return;
 
     const wasCompleted = task.is_completed;
     const newCompleted = !wasCompleted;
 
+    // If completing, require proof
+    let validatedProof: string | null = null;
+    if (newCompleted) {
+      const result = proofNoteSchema.safeParse(proofNote ?? "");
+      if (!result.success) {
+        toast({ title: "Proof required", description: result.error.errors[0]?.message || "Add a short proof note", variant: "destructive" });
+        return false;
+      }
+      validatedProof = result.data;
+    }
+
+    // Optimistic update
+    setTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, is_completed: newCompleted, proof_note: newCompleted ? validatedProof : null, completed_at: newCompleted ? new Date().toISOString() : null } : t));
+
     const { error } = await supabase
       .from("tasks")
-      .update({ is_completed: newCompleted })
+      .update({ is_completed: newCompleted, proof_note: newCompleted ? validatedProof : null })
       .eq("id", taskId);
 
     if (error) {
+      // Rollback
+      setTasks((prev) => prev.map((t) => t.id === taskId ? task : t));
       toast({
         title: "Error",
         description: "Failed to update task",
         variant: "destructive",
       });
+      return false;
     } else {
       if (newCompleted) {
         soundManager.playTaskComplete();
@@ -180,12 +205,16 @@ export const useTasks = () => {
           description: `-${task.exp_reward} EXP removed. The journey continues!`,
         });
       }
+      return true;
     }
   };
 
   const deleteTask = async (taskId: string) => {
     const task = tasks.find((t) => t.id === taskId);
     if (!task) return;
+
+    // Optimistic removal
+    setTasks((prev) => prev.filter((t) => t.id !== taskId));
 
     // If task was completed, it will lose EXP when deleted
     if (task.is_completed) {
@@ -199,6 +228,8 @@ export const useTasks = () => {
     const { error } = await supabase.from("tasks").delete().eq("id", taskId);
 
     if (error) {
+      // Rollback
+      setTasks((prev) => [task, ...prev]);
       toast({
         title: "Error",
         description: "Failed to delete task",
@@ -223,6 +254,8 @@ export const useTasks = () => {
       });
       return;
     }
+    // Optimistic
+    setTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, title: validationResult.data } : t));
     const { error } = await supabase
       .from("tasks")
       .update({ title: validationResult.data })
@@ -232,6 +265,45 @@ export const useTasks = () => {
     } else {
       soundManager.playClick();
       toast({ title: "✏️ Quest Updated" });
+    }
+  };
+
+  const generateQuests = async (period: 'daily' | 'weekly' | 'monthly') => {
+    if (!user || generating) return;
+    setGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-quests", { body: { period } });
+      if (error) throw error;
+      const quests: { title: string; exp_reward: number }[] = data?.quests || [];
+      if (quests.length === 0) {
+        toast({ title: "No quests generated", description: "Try again in a moment.", variant: "destructive" });
+        return;
+      }
+      // Compute deadline
+      const now = new Date();
+      let deadline: string;
+      if (period === 'daily') deadline = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59).toISOString();
+      else if (period === 'weekly') { const e = new Date(now); e.setDate(now.getDate() + (7 - now.getDay())); e.setHours(23,59,59); deadline = e.toISOString(); }
+      else deadline = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59).toISOString();
+
+      const rows = quests.map((q) => ({
+        user_id: user.id,
+        title: q.title.slice(0, 200),
+        exp_reward: q.exp_reward,
+        is_special: false,
+        category: period,
+        deadline,
+        is_ai_generated: true,
+      }));
+      const { error: insErr } = await supabase.from("tasks").insert(rows);
+      if (insErr) throw insErr;
+      soundManager.playTaskComplete();
+      toast({ title: `✨ ${quests.length} ${period} quests summoned!`, description: "Complete them and log your proof." });
+    } catch (e: any) {
+      console.error("generateQuests", e);
+      toast({ title: "Generation failed", description: e?.message || "Try again later", variant: "destructive" });
+    } finally {
+      setGenerating(false);
     }
   };
 
@@ -248,10 +320,12 @@ export const useTasks = () => {
   return {
     tasks,
     loading,
+    generating,
     addTask,
     toggleTask,
     deleteTask,
     updateTaskTitle,
+    generateQuests,
     completedTasks,
     pendingTasks,
     specialTasks,
