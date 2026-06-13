@@ -10,6 +10,8 @@ import {
 import { soundManager } from "@/lib/sounds";
 import { format, getDaysInMonth, startOfMonth, getDay } from "date-fns";
 import DarkModeToggle from "@/components/DarkModeToggle";
+import GoalsSection from "@/components/streak/GoalsSection";
+import ProgressChart from "@/components/streak/ProgressChart";
 
 interface RoutineTask {
   id: string;
@@ -321,6 +323,12 @@ const Streak = () => {
               )}
             </div>
           </div>
+        </div>
+
+        {/* Goals + Progress */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+          <GoalsSection />
+          <ProgressChart />
         </div>
 
         {/* Summary Cards */}
