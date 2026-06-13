@@ -65,6 +65,48 @@ export type Database = {
         }
         Relationships: []
       }
+      goals: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          is_completed: boolean
+          period: string
+          period_end: string
+          period_start: string
+          target_count: number
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          is_completed?: boolean
+          period: string
+          period_end: string
+          period_start: string
+          target_count?: number
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          is_completed?: boolean
+          period?: string
+          period_end?: string
+          period_start?: string
+          target_count?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       life_skills: {
         Row: {
           created_at: string
@@ -209,8 +251,10 @@ export type Database = {
           description: string | null
           exp_reward: number
           id: string
+          is_ai_generated: boolean
           is_completed: boolean
           is_special: boolean
+          proof_note: string | null
           title: string
           updated_at: string | null
           user_id: string
@@ -223,8 +267,10 @@ export type Database = {
           description?: string | null
           exp_reward?: number
           id?: string
+          is_ai_generated?: boolean
           is_completed?: boolean
           is_special?: boolean
+          proof_note?: string | null
           title: string
           updated_at?: string | null
           user_id: string
@@ -237,8 +283,10 @@ export type Database = {
           description?: string | null
           exp_reward?: number
           id?: string
+          is_ai_generated?: boolean
           is_completed?: boolean
           is_special?: boolean
+          proof_note?: string | null
           title?: string
           updated_at?: string | null
           user_id?: string
