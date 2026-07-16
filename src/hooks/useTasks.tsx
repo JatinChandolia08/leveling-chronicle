@@ -7,6 +7,7 @@ import { soundManager } from "@/lib/sounds";
 import { useScreenEffects } from "./useScreenEffects";
 
 const taskTitleSchema = z.string().min(1, "Task title is required").max(200, "Task title must be 200 characters or less").trim();
+// Proof floor (3 chars) is enforced by the complete_task RPC; ceiling is UX-only.
 const proofNoteSchema = z.string().min(3, "Add at least a few words about what you did").max(280, "Keep proof under 280 chars").trim();
 
 export type TaskCategory = 'daily' | 'weekly' | 'monthly' | 'special';
@@ -157,12 +158,12 @@ export const useTasks = () => {
 
   const toggleTask = async (taskId: string, proofNote?: string) => {
     const task = tasks.find((t) => t.id === taskId);
-    if (!task) return;
+    if (!task) return false;
 
     const wasCompleted = task.is_completed;
     const newCompleted = !wasCompleted;
 
-    // If completing, require proof
+    // Client pre-check for a friendlier error; RPC re-validates authoritatively.
     let validatedProof: string | null = null;
     if (newCompleted) {
       const result = proofNoteSchema.safeParse(proofNote ?? "");
@@ -173,29 +174,24 @@ export const useTasks = () => {
       validatedProof = result.data;
     }
 
-    // Optimistic update
+    // Optimistic
     setTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, is_completed: newCompleted, proof_note: newCompleted ? validatedProof : null, completed_at: newCompleted ? new Date().toISOString() : null } : t));
 
-    const { error } = await supabase
-      .from("tasks")
-      .update({ is_completed: newCompleted, proof_note: newCompleted ? validatedProof : null })
-      .eq("id", taskId);
+    // All completion/EXP mutations go through the cheat-proof RPC.
+    const { data, error } = await supabase.rpc("complete_task", { _task_id: taskId, _proof: validatedProof });
 
     if (error) {
-      // Rollback
       setTasks((prev) => prev.map((t) => t.id === taskId ? task : t));
-      toast({
-        title: "Error",
-        description: "Failed to update task",
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: error.message || "Failed to update task", variant: "destructive" });
       return false;
-    } else {
+    }
+    if (data) setTasks((prev) => prev.map((t) => t.id === taskId ? (data as Task) : t));
+    {
       if (newCompleted) {
         soundManager.playTaskComplete();
         triggerTaskComplete();
         toast({
-          title: task.is_special ? "⭐ Special Quest Complete!" : "✅ Quest Complete!",
+          title: task.category === "special" ? "⭐ Special Quest Complete!" : "✅ Quest Complete!",
           description: `+${task.exp_reward} EXP earned!`,
         });
       } else {
@@ -216,15 +212,11 @@ export const useTasks = () => {
     // Optimistic removal
     setTasks((prev) => prev.filter((t) => t.id !== taskId));
 
-    // If task was completed, it will lose EXP when deleted
+    // Un-complete first so the trigger refunds EXP (RPC also allowed here — it flips state).
     if (task.is_completed) {
-      // First uncomplete to remove EXP
-      await supabase
-        .from("tasks")
-        .update({ is_completed: false })
-        .eq("id", taskId);
+      const { error: rpcErr } = await supabase.rpc("complete_task", { _task_id: taskId, _proof: null });
+      if (rpcErr) console.warn("un-complete before delete:", rpcErr.message);
     }
-
     const { error } = await supabase.from("tasks").delete().eq("id", taskId);
 
     if (error) {
