@@ -197,6 +197,7 @@ export type Database = {
           created_at: string | null
           id: string
           rank: string | null
+          timezone: string
           updated_at: string | null
           username: string
         }
@@ -205,6 +206,7 @@ export type Database = {
           created_at?: string | null
           id: string
           rank?: string | null
+          timezone?: string
           updated_at?: string | null
           username: string
         }
@@ -213,6 +215,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           rank?: string | null
+          timezone?: string
           updated_at?: string | null
           username?: string
         }
@@ -253,7 +256,6 @@ export type Database = {
           id: string
           is_ai_generated: boolean
           is_completed: boolean
-          is_special: boolean
           proof_note: string | null
           title: string
           updated_at: string | null
@@ -269,7 +271,6 @@ export type Database = {
           id?: string
           is_ai_generated?: boolean
           is_completed?: boolean
-          is_special?: boolean
           proof_note?: string | null
           title: string
           updated_at?: string | null
@@ -285,7 +286,6 @@ export type Database = {
           id?: string
           is_ai_generated?: boolean
           is_completed?: boolean
-          is_special?: boolean
           proof_note?: string | null
           title?: string
           updated_at?: string | null
@@ -326,6 +326,27 @@ export type Database = {
         }
         Relationships: []
       }
+      usage_log: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           assigned_at: string | null
@@ -361,6 +382,30 @@ export type Database = {
       calculate_talent_points: {
         Args: { player_level: number }
         Returns: number
+      }
+      complete_task: {
+        Args: { _proof?: string; _task_id: string }
+        Returns: {
+          category: string
+          completed_at: string | null
+          created_at: string | null
+          deadline: string | null
+          description: string | null
+          exp_reward: number
+          id: string
+          is_ai_generated: boolean
+          is_completed: boolean
+          proof_note: string | null
+          title: string
+          updated_at: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tasks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       get_user_achievements: {
         Args: { p_user_id: string }
