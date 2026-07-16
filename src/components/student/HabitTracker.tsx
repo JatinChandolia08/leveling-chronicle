@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,8 @@ import {
   Moon, Droplets, Apple, Brain, Target, X
 } from "lucide-react";
 import { soundManager } from "@/lib/sounds";
-import { format, startOfDay, differenceInDays } from "date-fns";
+import { format } from "date-fns";
+import { useUserData } from "@/hooks/useUserData";
 
 interface Habit {
   id: string;
@@ -37,53 +38,19 @@ interface HabitTrackerProps {
   onHabitComplete?: () => void;
 }
 
+const DEFAULT_HABITS: Habit[] = [
+  { id: '1', name: 'Exercise', icon: 'dumbbell', color: 'destructive', streak: 0, lastCompleted: null, completedToday: false },
+  { id: '2', name: 'Read', icon: 'book', color: 'secondary', streak: 0, lastCompleted: null, completedToday: false },
+  { id: '3', name: 'Meditate', icon: 'brain', color: 'accent', streak: 0, lastCompleted: null, completedToday: false },
+  { id: '4', name: 'Hydrate', icon: 'droplets', color: 'primary', streak: 0, lastCompleted: null, completedToday: false },
+];
+
 export const HabitTracker = ({ onHabitComplete }: HabitTrackerProps) => {
-  const [habits, setHabits] = useState<Habit[]>([]);
+  const [habits, setHabits] = useUserData<Habit[]>("habits", DEFAULT_HABITS, "habitTracker");
   const [newHabitName, setNewHabitName] = useState("");
   const [selectedIcon, setSelectedIcon] = useState("sparkles");
   const [selectedColor, setSelectedColor] = useState("primary");
   const [dialogOpen, setDialogOpen] = useState(false);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('habitTracker');
-    if (saved) {
-      const data = JSON.parse(saved);
-      const today = startOfDay(new Date());
-      
-      // Reset completedToday for habits not completed today
-      const updatedHabits = data.map((habit: Habit) => {
-        if (habit.lastCompleted) {
-          const lastDate = startOfDay(new Date(habit.lastCompleted));
-          const daysDiff = differenceInDays(today, lastDate);
-          
-          if (daysDiff === 0) {
-            return habit;
-          } else if (daysDiff === 1) {
-            return { ...habit, completedToday: false };
-          } else {
-            return { ...habit, completedToday: false, streak: 0 };
-          }
-        }
-        return habit;
-      });
-      
-      setHabits(updatedHabits);
-    } else {
-      // Default habits
-      setHabits([
-        { id: '1', name: 'Exercise', icon: 'dumbbell', color: 'destructive', streak: 0, lastCompleted: null, completedToday: false },
-        { id: '2', name: 'Read', icon: 'book', color: 'secondary', streak: 0, lastCompleted: null, completedToday: false },
-        { id: '3', name: 'Meditate', icon: 'brain', color: 'accent', streak: 0, lastCompleted: null, completedToday: false },
-        { id: '4', name: 'Hydrate', icon: 'droplets', color: 'primary', streak: 0, lastCompleted: null, completedToday: false },
-      ]);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (habits.length > 0) {
-      localStorage.setItem('habitTracker', JSON.stringify(habits));
-    }
-  }, [habits]);
 
   const toggleHabit = (habitId: string) => {
     soundManager.playTaskComplete();

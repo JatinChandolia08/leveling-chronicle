@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useUserData } from "@/hooks/useUserData";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,7 +36,7 @@ const EVENT_ICONS = {
 type EventType = 'class' | 'exam' | 'assignment' | 'study';
 
 export const StudySchedule = () => {
-  const [events, setEvents] = useState<StudyEvent[]>([]);
+  const [events, setEvents] = useUserData<StudyEvent[]>("study", [], "studySchedule");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [newEvent, setNewEvent] = useState<{
     title: string;
@@ -50,19 +51,6 @@ export const StudySchedule = () => {
     time: '09:00',
     subject: '',
   });
-
-  useEffect(() => {
-    const saved = localStorage.getItem('studySchedule');
-    if (saved) {
-      setEvents(JSON.parse(saved));
-    }
-  }, []);
-
-  useEffect(() => {
-    if (events.length > 0) {
-      localStorage.setItem('studySchedule', JSON.stringify(events));
-    }
-  }, [events]);
 
   const addEvent = () => {
     if (!newEvent.title.trim()) return;

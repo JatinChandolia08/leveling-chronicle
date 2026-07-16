@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
+import { useUserData } from "@/hooks/useUserData";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { 
@@ -18,6 +19,9 @@ interface VitalityScore {
 }
 
 export const VitalityDashboard = () => {
+  const [health] = useUserData<any>("health", null, "healthTracker");
+  const [nutri]  = useUserData<any>("nutrition", null, "nutritionTracker");
+  const [body]   = useUserData<any>("body", null, "bodyMetrics");
   const [scores, setScores] = useState<VitalityScore>({
     overall: 0,
     physical: 0,
@@ -28,39 +32,30 @@ export const VitalityDashboard = () => {
   });
 
   useEffect(() => {
-    // Calculate scores from localStorage data
-    const healthData = localStorage.getItem('healthTracker');
-    const nutritionData = localStorage.getItem('nutritionTracker');
-    const bodyData = localStorage.getItem('bodyMetrics');
-
     let physical = 50;
     let nutrition = 50;
     let hydration = 50;
     let recovery = 50;
     let consistency = 50;
 
-    if (healthData) {
-      const health = JSON.parse(healthData);
+    if (health) {
       hydration = Math.min((health.water / 8) * 100, 100);
       recovery = Math.min((health.sleep / 8) * 100, 100);
       physical = Math.min((health.exercise / 30) * 50 + (health.energy * 5), 100);
     }
 
-    if (nutritionData) {
-      const nutri = JSON.parse(nutritionData);
-      const proteinScore = Math.min((nutri.protein / 150) * 40, 40);
-      const calorieScore = nutri.calories >= 1800 && nutri.calories <= 2500 ? 30 : 15;
-      const waterScore = Math.min((nutri.water / 3) * 30, 30);
+    if (nutri) {
+      const n = nutri.nutrition ?? nutri;
+      const proteinScore = Math.min((n.protein / 150) * 40, 40);
+      const calorieScore = n.calories >= 1800 && n.calories <= 2500 ? 30 : 15;
+      const waterScore = Math.min((n.water / 3) * 30, 30);
       nutrition = proteinScore + calorieScore + waterScore;
     }
 
-    if (bodyData) {
-      const body = JSON.parse(bodyData);
-      if (body.current) {
+    if (body?.current) {
         const bmiScore = body.current.bmi >= 18.5 && body.current.bmi < 25 ? 30 : 15;
         const bfScore = body.current.bodyFat >= 10 && body.current.bodyFat <= 25 ? 30 : 15;
         consistency = bmiScore + bfScore + 40;
-      }
     }
 
     const overall = Math.round((physical + nutrition + hydration + recovery + consistency) / 5);
@@ -73,7 +68,7 @@ export const VitalityDashboard = () => {
       recovery: Math.round(recovery),
       consistency: Math.round(consistency),
     });
-  }, []);
+  }, [health, nutri, body]);
 
   const getScoreGrade = (score: number) => {
     if (score >= 90) return { grade: 'S', color: 'gold', label: 'Legendary' };

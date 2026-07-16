@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useUserData } from "@/hooks/useUserData";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -66,23 +67,14 @@ const DeepFocusSession = ({ onSessionComplete }: DeepFocusSessionProps) => {
   const [isRunning, setIsRunning] = useState(false);
   const [isBreak, setIsBreak] = useState(false);
   const [sessionStarted, setSessionStarted] = useState(false);
-  const [totalFocusTime, setTotalFocusTime] = useState(0);
-  const [sessionsCompleted, setSessionsCompleted] = useState(0);
-
-  // Load stats
-  useEffect(() => {
-    const saved = localStorage.getItem('deepFocusStats');
-    if (saved) {
-      const data = JSON.parse(saved);
-      setTotalFocusTime(data.totalFocusTime || 0);
-      setSessionsCompleted(data.sessionsCompleted || 0);
-    }
-  }, []);
-
-  // Save stats
-  useEffect(() => {
-    localStorage.setItem('deepFocusStats', JSON.stringify({ totalFocusTime, sessionsCompleted }));
-  }, [totalFocusTime, sessionsCompleted]);
+  type Stats = { totalFocusTime: number; sessionsCompleted: number };
+  const [stats, setStats] = useUserData<Stats>("deepFocus", { totalFocusTime: 0, sessionsCompleted: 0 }, "deepFocusStats");
+  const totalFocusTime = stats.totalFocusTime;
+  const sessionsCompleted = stats.sessionsCompleted;
+  const setTotalFocusTime = (u: number | ((p: number) => number)) =>
+    setStats(p => ({ ...p, totalFocusTime: typeof u === "function" ? (u as any)(p.totalFocusTime) : u }));
+  const setSessionsCompleted = (u: number | ((p: number) => number)) =>
+    setStats(p => ({ ...p, sessionsCompleted: typeof u === "function" ? (u as any)(p.sessionsCompleted) : u }));
 
   // Timer logic
   useEffect(() => {

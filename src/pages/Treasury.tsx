@@ -1,3 +1,4 @@
+import { useUserData } from "@/hooks/useUserData";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -51,21 +52,14 @@ const Treasury = () => {
   const [newCategory, setNewCategory] = useState("");
   const [filterType, setFilterType] = useState<"all" | "income" | "expense">("all");
 
-  // Monthly budget (stored locally)
-  const [monthlyBudget, setMonthlyBudget] = useState<number>(() => {
-    const saved = localStorage.getItem("monthlyBudget");
-    return saved ? parseFloat(saved) : 0;
-  });
+  // Monthly budget (per-user, DB-backed with legacy localStorage migration)
+  const [monthlyBudget, setMonthlyBudget] = useUserData<number>("monthlyBudget", 0, "monthlyBudget");
   const [editingBudget, setEditingBudget] = useState(false);
   const [budgetInput, setBudgetInput] = useState(String(monthlyBudget || ""));
 
   // Quick-add expense
   const [quickTitle, setQuickTitle] = useState("");
   const [quickAmount, setQuickAmount] = useState("");
-
-  useEffect(() => {
-    localStorage.setItem("monthlyBudget", String(monthlyBudget));
-  }, [monthlyBudget]);
 
   useEffect(() => {
     if (!loading && !user) navigate("/auth");

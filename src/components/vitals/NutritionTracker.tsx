@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useUserData } from "@/hooks/useUserData";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,39 +53,21 @@ const DEFAULT_GOALS = {
 };
 
 export const NutritionTracker = () => {
-  const [nutrition, setNutrition] = useState<NutritionData>({
-    date: format(new Date(), 'yyyy-MM-dd'),
-    calories: 0,
-    protein: 0,
-    carbs: 0,
-    fats: 0,
-    fiber: 0,
-    water: 0,
-  });
-  const [goals, setGoals] = useState(DEFAULT_GOALS);
-  const [addedFoods, setAddedFoods] = useState<string[]>([]);
+  type Persisted = { nutrition: NutritionData; goals: typeof DEFAULT_GOALS; addedFoods: string[] };
+  const [store, setStore] = useUserData<Persisted>("nutrition", {
+    nutrition: { date: format(new Date(), 'yyyy-MM-dd'), calories: 0, protein: 0, carbs: 0, fats: 0, fiber: 0, water: 0 },
+    goals: DEFAULT_GOALS,
+    addedFoods: [],
+  }, "nutritionTracker");
+  const { nutrition, goals, addedFoods } = store;
+  const setNutrition = (updater: NutritionData | ((p: NutritionData) => NutritionData)) =>
+    setStore(prev => ({ ...prev, nutrition: typeof updater === "function" ? (updater as any)(prev.nutrition) : updater }));
+  const setGoals = (updater: typeof DEFAULT_GOALS | ((p: typeof DEFAULT_GOALS) => typeof DEFAULT_GOALS)) =>
+    setStore(prev => ({ ...prev, goals: typeof updater === "function" ? (updater as any)(prev.goals) : updater }));
+  const setAddedFoods = (updater: string[] | ((p: string[]) => string[])) =>
+    setStore(prev => ({ ...prev, addedFoods: typeof updater === "function" ? (updater as any)(prev.addedFoods) : updater }));
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [editingGoals, setEditingGoals] = useState(false);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('nutritionTracker');
-    if (saved) {
-      const data = JSON.parse(saved);
-      if (data.date === format(new Date(), 'yyyy-MM-dd')) {
-        setNutrition(data);
-        setAddedFoods(data.addedFoods || []);
-      }
-      if (data.goals) setGoals(data.goals);
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('nutritionTracker', JSON.stringify({
-      ...nutrition,
-      addedFoods,
-      goals
-    }));
-  }, [nutrition, addedFoods, goals]);
 
   const addFood = (food: FoodItem) => {
     soundManager.playClick();
