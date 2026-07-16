@@ -16,6 +16,15 @@ export const useAuth = () => {
         setSession(session);
         setUser(session?.user ?? null);
         setLoading(false);
+        // Backfill browser timezone once for users still on the 'UTC' default
+        // (OAuth signups and pre-migration accounts have no metadata timezone).
+        if (session?.user) {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          if (tz) {
+            void supabase.from("profiles").update({ timezone: tz })
+              .eq("id", session.user.id).eq("timezone", "UTC");
+          }
+        }
       }
     );
 

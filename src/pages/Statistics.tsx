@@ -109,7 +109,7 @@ const Statistics = () => {
       title: task.title,
       completed: task.is_completed,
       exp_reward: task.exp_reward,
-      is_special: task.is_special,
+      is_special: task.category === "special",
       completed_at: task.completed_at || "",
       created_at: task.created_at,
     }));

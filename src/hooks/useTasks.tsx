@@ -18,7 +18,6 @@ export interface Task {
   title: string;
   description: string | null;
   exp_reward: number;
-  is_special: boolean;
   is_completed: boolean;
   completed_at: string | null;
   created_at: string;
@@ -114,8 +113,7 @@ export const useTasks = () => {
 
     const validatedTitle = validationResult.data;
     const expReward = CATEGORY_EXP[category];
-    const isSpecial = category === 'special';
-    
+
     // Calculate deadline based on category
     let deadline: string | null = null;
     const now = new Date();
@@ -135,10 +133,9 @@ export const useTasks = () => {
       user_id: user.id,
       title: validatedTitle,
       exp_reward: expReward,
-      is_special: isSpecial,
       category,
       deadline,
-    });
+    } as any);
 
     if (error) {
       toast({
@@ -282,12 +279,11 @@ export const useTasks = () => {
         user_id: user.id,
         title: q.title.slice(0, 200),
         exp_reward: q.exp_reward,
-        is_special: false,
         category: period,
         deadline,
         is_ai_generated: true,
       }));
-      const { error: insErr } = await supabase.from("tasks").insert(rows);
+      const { error: insErr } = await supabase.from("tasks").insert(rows as any);
       if (insErr) throw insErr;
       soundManager.playTaskComplete();
       toast({ title: `✨ ${quests.length} ${period} quests summoned!`, description: "Complete them and log your proof." });
@@ -301,7 +297,7 @@ export const useTasks = () => {
 
   const completedTasks = tasks.filter((t) => t.is_completed);
   const pendingTasks = tasks.filter((t) => !t.is_completed);
-  const specialTasks = tasks.filter((t) => t.is_special);
+  const specialTasks = tasks.filter((t) => t.category === 'special');
   const completedSpecialTasks = specialTasks.filter((t) => t.is_completed);
   
   // Category-based filtering
