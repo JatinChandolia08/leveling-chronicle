@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useUserData } from "@/hooks/useUserData";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
