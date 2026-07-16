@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Heart, Droplets, Moon, Zap, Plus, Minus, Dumbbell } from "lucide-react";
 import { soundManager } from "@/lib/sounds";
 import { format, isToday } from "date-fns";
+import { useUserData } from "@/hooks/useUserData";
 
 interface HealthData {
   date: string;
@@ -19,36 +20,10 @@ const SLEEP_GOAL = 8;
 const EXERCISE_GOAL = 30;
 
 export const HealthTracker = () => {
-  const [health, setHealth] = useState<HealthData>({
+  const [health, setHealth] = useUserData<HealthData>("health", {
     date: format(new Date(), 'yyyy-MM-dd'),
-    water: 0,
-    sleep: 7,
-    energy: 5,
-    exercise: 0,
-  });
-
-  useEffect(() => {
-    const saved = localStorage.getItem('healthTracker');
-    if (saved) {
-      const data = JSON.parse(saved);
-      if (data.date === format(new Date(), 'yyyy-MM-dd')) {
-        setHealth(data);
-      } else {
-        // Reset for new day but keep sleep from last night
-        setHealth({
-          date: format(new Date(), 'yyyy-MM-dd'),
-          water: 0,
-          sleep: data.sleep || 7,
-          energy: 5,
-          exercise: 0,
-        });
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('healthTracker', JSON.stringify(health));
-  }, [health]);
+    water: 0, sleep: 7, energy: 5, exercise: 0,
+  }, "healthTracker");
 
   const adjustWater = (amount: number) => {
     soundManager.playClick();

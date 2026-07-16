@@ -32,7 +32,7 @@ const moods = [
 const Journal = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const [entries, setEntries] = useState<JournalEntry[]>([]);
+  const [entries, setEntries] = useUserData<JournalEntry[]>("journal", [], "soloLevelingJournal");
   const [currentEntry, setCurrentEntry] = useState("");
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [quote, setQuote] = useState(getDailyQuote());
@@ -46,17 +46,6 @@ const Journal = () => {
       navigate("/auth");
     }
   }, [user, loading, navigate]);
-
-  useEffect(() => {
-    const savedEntries = localStorage.getItem("soloLevelingJournal");
-    if (savedEntries) {
-      setEntries(JSON.parse(savedEntries));
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem("soloLevelingJournal", JSON.stringify(entries));
-  }, [entries]);
 
   const todayEntry = entries.find((e) => e.date === today);
 

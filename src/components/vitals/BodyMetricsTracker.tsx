@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useUserData } from "@/hooks/useUserData";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,24 +36,14 @@ const INITIAL_METRICS: BodyMetrics = {
 };
 
 export const BodyMetricsTracker = () => {
-  const [metrics, setMetrics] = useState<BodyMetrics>(INITIAL_METRICS);
-  const [history, setHistory] = useState<MetricsHistory>({ metrics: [] });
-
-  useEffect(() => {
-    const saved = localStorage.getItem('bodyMetrics');
-    if (saved) {
-      const data = JSON.parse(saved);
-      if (data.current) setMetrics(data.current);
-      if (data.history) setHistory(data.history);
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('bodyMetrics', JSON.stringify({
-      current: metrics,
-      history: history
-    }));
-  }, [metrics, history]);
+  type Persisted = { current: BodyMetrics; history: MetricsHistory };
+  const [store, setStore] = useUserData<Persisted>("body", { current: INITIAL_METRICS, history: { metrics: [] } }, "bodyMetrics");
+  const metrics = store.current;
+  const history = store.history;
+  const setMetrics = (updater: BodyMetrics | ((p: BodyMetrics) => BodyMetrics)) =>
+    setStore(prev => ({ ...prev, current: typeof updater === "function" ? (updater as any)(prev.current) : updater }));
+  const setHistory = (updater: MetricsHistory | ((p: MetricsHistory) => MetricsHistory)) =>
+    setStore(prev => ({ ...prev, history: typeof updater === "function" ? (updater as any)(prev.history) : updater }));
 
   const calculateBMI = (weight: number, height: number) => {
     const heightM = height / 100;

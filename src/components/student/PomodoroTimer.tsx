@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useUserData } from "@/hooks/useUserData";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -17,8 +18,14 @@ export const PomodoroTimer = ({ onSessionComplete }: PomodoroTimerProps) => {
   const [timeLeft, setTimeLeft] = useState(WORK_TIME);
   const [isRunning, setIsRunning] = useState(false);
   const [mode, setMode] = useState<'work' | 'shortBreak' | 'longBreak'>('work');
-  const [sessionsCompleted, setSessionsCompleted] = useState(0);
-  const [totalFocusTime, setTotalFocusTime] = useState(0);
+  type Stats = { sessionsCompleted: number; totalFocusTime: number };
+  const [stats, setStats] = useUserData<Stats>("pomodoro", { sessionsCompleted: 0, totalFocusTime: 0 }, "pomodoroStats");
+  const sessionsCompleted = stats.sessionsCompleted;
+  const totalFocusTime = stats.totalFocusTime;
+  const setSessionsCompleted = (updater: number | ((p: number) => number)) =>
+    setStats(prev => ({ ...prev, sessionsCompleted: typeof updater === "function" ? (updater as any)(prev.sessionsCompleted) : updater }));
+  const setTotalFocusTime = (updater: number | ((p: number) => number)) =>
+    setStats(prev => ({ ...prev, totalFocusTime: typeof updater === "function" ? (updater as any)(prev.totalFocusTime) : updater }));
 
   const getMaxTime = useCallback(() => {
     switch (mode) {
@@ -27,22 +34,6 @@ export const PomodoroTimer = ({ onSessionComplete }: PomodoroTimerProps) => {
       case 'longBreak': return LONG_BREAK;
     }
   }, [mode]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('pomodoroStats');
-    if (saved) {
-      const data = JSON.parse(saved);
-      setSessionsCompleted(data.sessionsCompleted || 0);
-      setTotalFocusTime(data.totalFocusTime || 0);
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('pomodoroStats', JSON.stringify({
-      sessionsCompleted,
-      totalFocusTime,
-    }));
-  }, [sessionsCompleted, totalFocusTime]);
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
