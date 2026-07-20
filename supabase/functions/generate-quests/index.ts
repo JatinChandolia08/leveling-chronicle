@@ -1,9 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders, jsonResp, requireUser, rateLimit } from "../_shared/guard.ts";
 
 const EXP_BY_PERIOD: Record<string, number> = { daily: 1, weekly: 3, monthly: 5 };
 const COUNT_BY_PERIOD: Record<string, number> = { daily: 5, weekly: 4, monthly: 3 };
@@ -12,11 +8,14 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    const g = await requireUser(req);
+    if (g instanceof Response) return g;
+    const rl = await rateLimit(g, "generate-quests", 20, 3600);
+    if (rl) return rl;
+
     const { period = "daily", context = "" } = await req.json();
     if (!["daily", "weekly", "monthly"].includes(period)) {
-      return new Response(JSON.stringify({ error: "Invalid period" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResp({ error: "Invalid period" }, 400);
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -46,8 +45,8 @@ Return ONLY a JSON array of strings (quest titles). No prose, no markdown fences
     });
 
     if (!r.ok) {
-      if (r.status === 429) return new Response(JSON.stringify({ error: "Too many requests, try again soon." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      if (r.status === 402) return new Response(JSON.stringify({ error: "AI credits exhausted." }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      if (r.status === 429) return jsonResp({ error: "Too many requests, try again soon." }, 429);
+      if (r.status === 402) return jsonResp({ error: "AI credits exhausted." }, 402);
       const t = await r.text();
       console.error("AI gateway", r.status, t);
       throw new Error("AI gateway error");
@@ -69,13 +68,9 @@ Return ONLY a JSON array of strings (quest titles). No prose, no markdown fences
 
     const quests = titles.slice(0, count).map((title) => ({ title, exp_reward: expReward }));
 
-    return new Response(JSON.stringify({ quests, period }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResp({ quests, period });
   } catch (e) {
     console.error("generate-quests error", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResp({ error: e instanceof Error ? e.message : "Unknown error" }, 500);
   }
 });
