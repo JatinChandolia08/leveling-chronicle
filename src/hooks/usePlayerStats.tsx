@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
+import { calcLevel, calcRank, EXP_PER_LEVEL, MAX_LEVEL } from "@/lib/game";
 
 export interface PlayerStats {
   id: string;
@@ -20,16 +21,18 @@ export const usePlayerStats = () => {
   const [stats, setStats] = useState<PlayerStats | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const expToNextLevel = 20;
-  const maxLevel = 300;
+  const expToNextLevel = EXP_PER_LEVEL;
+  const maxLevel = MAX_LEVEL;
 
-  const getRank = (level: number) => {
-    if (level >= 251) return { rank: "S", label: "S-RANK", class: "rank-s", color: "gold" };
-    if (level >= 201) return { rank: "A", label: "A-RANK", class: "rank-a", color: "primary" };
-    if (level >= 151) return { rank: "B", label: "B-RANK", class: "rank-b", color: "secondary" };
-    if (level >= 101) return { rank: "C", label: "C-RANK", class: "rank-c", color: "accent" };
-    if (level >= 51) return { rank: "D", label: "D-RANK", class: "rank-d", color: "muted-foreground" };
-    return { rank: "E", label: "E-RANK", class: "rank-e", color: "muted-foreground" };
+  // Rank styling table keyed by the canonical rank label from game.ts.
+  // Kept local because it's presentation-only.
+  const RANK_STYLE: Record<string, { rank: string; class: string; color: string }> = {
+    "E-RANK": { rank: "E", class: "rank-e", color: "muted-foreground" },
+    "D-RANK": { rank: "D", class: "rank-d", color: "muted-foreground" },
+    "C-RANK": { rank: "C", class: "rank-c", color: "accent" },
+    "B-RANK": { rank: "B", class: "rank-b", color: "secondary" },
+    "A-RANK": { rank: "A", class: "rank-a", color: "primary" },
+    "S-RANK": { rank: "S", class: "rank-s", color: "gold" },
   };
 
   const fetchStats = async () => {
@@ -104,10 +107,15 @@ export const usePlayerStats = () => {
     };
   }, [user]);
 
-  const currentExp = stats?.current_exp ?? 0;
-  const currentLevel = stats?.level ?? 1;
+  // Derive from total_exp — the single source of truth. Stored `level`/
+  // `current_exp` are ignored to prevent drift if a trigger lags or a
+  // migration replays.
+  const totalExp = stats?.total_exp ?? 0;
+  const currentLevel = calcLevel(totalExp);
+  const currentExp = currentLevel >= maxLevel ? expToNextLevel : totalExp % expToNextLevel;
   const expProgress = (currentExp / expToNextLevel) * 100;
-  const rankInfo = getRank(currentLevel);
+  const rankLabel = calcRank(currentLevel);
+  const rankInfo = { ...RANK_STYLE[rankLabel], label: rankLabel };
 
   return {
     stats,
