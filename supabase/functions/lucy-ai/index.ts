@@ -1,16 +1,15 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.86.0";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { corsHeaders, jsonResp, requireUser, rateLimit } from "../_shared/guard.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    const g = await requireUser(req);
+    if (g instanceof Response) return g;
+    const rl = await rateLimit(g, "lucy-ai", 40, 3600);
+    if (rl) return rl;
+
     const { messages, userContext } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
@@ -84,23 +83,14 @@ ${userContext ? JSON.stringify(userContext) : "No context available yet. Ask the
 
     if (!response.ok) {
       if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded. Lucy needs a moment to catch her breath! Try again shortly. 💫" }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return jsonResp({ error: "Rate limit exceeded. Lucy needs a moment to catch her breath! Try again shortly. 💫" }, 429);
       }
       if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "Lucy's energy is depleted! Please add credits to continue chatting. ⚡" }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return jsonResp({ error: "Lucy's energy is depleted! Please add credits to continue chatting. ⚡" }, 402);
       }
       const t = await response.text();
       console.error("AI gateway error:", response.status, t);
-      return new Response(JSON.stringify({ error: "Lucy is experiencing difficulties. Please try again." }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResp({ error: "Lucy is experiencing difficulties. Please try again." }, 500);
     }
 
     return new Response(response.body, {
@@ -108,9 +98,6 @@ ${userContext ? JSON.stringify(userContext) : "No context available yet. Ask the
     });
   } catch (e) {
     console.error("Lucy AI error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResp({ error: e instanceof Error ? e.message : "Unknown error" }, 500);
   }
 });
