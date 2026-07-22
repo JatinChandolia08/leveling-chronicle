@@ -12,6 +12,7 @@ import { format, getDaysInMonth, startOfMonth, getDay } from "date-fns";
 import DarkModeToggle from "@/components/DarkModeToggle";
 import GoalsSection from "@/components/streak/GoalsSection";
 import ProgressChart from "@/components/streak/ProgressChart";
+import { useUserData } from "@/hooks/useUserData";
 
 interface RoutineTask {
   id: string;
@@ -22,7 +23,18 @@ interface RoutineTask {
 const Streak = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const [routineTasks, setRoutineTasks] = useState<RoutineTask[]>([]);
+  const DEFAULT_ROUTINES: RoutineTask[] = [
+    { id: '1', name: 'Morning Exercise', completedDates: [] },
+    { id: '2', name: 'Study Session', completedDates: [] },
+    { id: '3', name: 'Reading', completedDates: [] },
+    { id: '4', name: 'Meditation', completedDates: [] },
+    { id: '5', name: 'Healthy Eating', completedDates: [] },
+  ];
+  const [routineTasks, setRoutineTasks] = useUserData<RoutineTask[]>(
+    "streakRoutines",
+    DEFAULT_ROUTINES,
+    "streakTrackerData",
+  );
   const [newTaskName, setNewTaskName] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [currentDate] = useState(new Date());
@@ -38,27 +50,6 @@ const Streak = () => {
     }
   }, [user, loading, navigate]);
 
-  useEffect(() => {
-    const saved = localStorage.getItem('streakTrackerData');
-    if (saved) {
-      setRoutineTasks(JSON.parse(saved));
-    } else {
-      setRoutineTasks([
-        { id: '1', name: 'Morning Exercise', completedDates: [] },
-        { id: '2', name: 'Study Session', completedDates: [] },
-        { id: '3', name: 'Reading', completedDates: [] },
-        { id: '4', name: 'Meditation', completedDates: [] },
-        { id: '5', name: 'Healthy Eating', completedDates: [] },
-      ]);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (routineTasks.length > 0) {
-      localStorage.setItem('streakTrackerData', JSON.stringify(routineTasks));
-    }
-  }, [routineTasks]);
-
   const days = Array.from({ length: Math.min(30, daysInMonth) }, (_, i) => {
     const dayNum = i + 1;
     const dateStr = format(new Date(currentDate.getFullYear(), currentDate.getMonth(), dayNum), 'yyyy-MM-dd');
@@ -73,7 +64,7 @@ const Streak = () => {
   const toggleTaskForDate = (taskId: string, dateStr: string) => {
     soundManager.playClick();
     
-    setRoutineTasks(tasks => tasks.map(task => {
+    setRoutineTasks((tasks) => tasks.map(task => {
       if (task.id === taskId) {
         const hasDate = task.completedDates.includes(dateStr);
         return {
@@ -97,14 +88,14 @@ const Streak = () => {
       completedDates: [],
     };
     
-    setRoutineTasks([...routineTasks, newTask]);
+    setRoutineTasks((prev) => [...prev, newTask]);
     setNewTaskName("");
     setDialogOpen(false);
   };
 
   const deleteTask = (taskId: string) => {
     soundManager.playClick();
-    setRoutineTasks(routineTasks.filter(t => t.id !== taskId));
+    setRoutineTasks((prev) => prev.filter(t => t.id !== taskId));
   };
 
   const getStreak = (task: RoutineTask) => {
