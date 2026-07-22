@@ -1,35 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
 import { SkillTreePanel } from "@/components/dashboard/SkillTreePanel";
 import { GoalsColumn } from "@/components/dashboard/GoalsColumn";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
-import { useTasks } from "@/hooks/useTasks";
 import { ChillPageLayout, fadeUp, scaleUp } from "@/components/ChillPageLayout";
 import { Target, TrendingUp, Trophy } from "lucide-react";
 import type { Goal } from "@/pages/Dashboard";
+import { useUserData } from "@/hooks/useUserData";
 
 const Growth = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const { currentLevel } = usePlayerStats();
 
-  const [goals, setGoals] = useState<Goal[]>(() => {
-    const saved = localStorage.getItem("soloLevelingData");
-    return saved ? JSON.parse(saved).goals || [] : [];
-  });
+  const [goals, setGoals] = useUserData<Goal[]>("growthGoals", [], "soloLevelingGoals");
 
   useEffect(() => {
     if (!loading && !user) navigate("/auth");
   }, [user, loading, navigate]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("soloLevelingData");
-    const data = saved ? JSON.parse(saved) : {};
-    data.goals = goals;
-    localStorage.setItem("soloLevelingData", JSON.stringify(data));
-  }, [goals]);
 
   if (!loading && !user) return null;
 
