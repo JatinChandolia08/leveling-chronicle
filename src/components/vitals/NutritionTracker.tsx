@@ -54,12 +54,15 @@ const DEFAULT_GOALS = {
 
 export const NutritionTracker = () => {
   type Persisted = { nutrition: NutritionData; goals: typeof DEFAULT_GOALS; addedFoods: string[] };
+  const DEFAULT_NUTRITION: NutritionData = { date: format(new Date(), 'yyyy-MM-dd'), calories: 0, protein: 0, carbs: 0, fats: 0, fiber: 0, water: 0 };
   const [store, setStore] = useUserData<Persisted>("nutrition", {
-    nutrition: { date: format(new Date(), 'yyyy-MM-dd'), calories: 0, protein: 0, carbs: 0, fats: 0, fiber: 0, water: 0 },
+    nutrition: DEFAULT_NUTRITION,
     goals: DEFAULT_GOALS,
     addedFoods: [],
   }, "nutritionTracker");
-  const { nutrition, goals, addedFoods } = store;
+  const nutrition: NutritionData = { ...DEFAULT_NUTRITION, ...(store?.nutrition ?? {}) };
+  const goals = { ...DEFAULT_GOALS, ...(store?.goals ?? {}) };
+  const addedFoods = store?.addedFoods ?? [];
   const setNutrition = (updater: NutritionData | ((p: NutritionData) => NutritionData)) =>
     setStore(prev => ({ ...prev, nutrition: typeof updater === "function" ? (updater as any)(prev.nutrition) : updater }));
   const setGoals = (updater: typeof DEFAULT_GOALS | ((p: typeof DEFAULT_GOALS) => typeof DEFAULT_GOALS)) =>
