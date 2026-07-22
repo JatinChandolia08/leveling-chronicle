@@ -18,7 +18,7 @@ type Message = { role: "user" | "assistant"; content: string };
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/lucy-ai`;
 
 export const LucyChat = () => {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const { currentLevel, currentExp, rankInfo, stats } = usePlayerStats();
   const { pendingTasks, completedTasks, dailyTasks, weeklyTasks } = useTasks();
   const { campus, setCampus, detectLocation, locationLoading } = useCampus();
@@ -64,7 +64,14 @@ export const LucyChat = () => {
 
   const sendMessage = async () => {
     if (!input.trim() || isLoading) return;
-    
+    if (!session?.access_token) {
+      setMessages(prev => [...prev, {
+        role: "assistant",
+        content: "You need to be signed in to chat with me, Hunter! ✨",
+      }]);
+      return;
+    }
+
     soundManager.playClick();
     const userMsg: Message = { role: "user", content: input.trim() };
     setMessages(prev => [...prev, userMsg]);
@@ -79,7 +86,8 @@ export const LucyChat = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
         body: JSON.stringify({ 
           messages: allMessages,
