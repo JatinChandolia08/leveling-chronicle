@@ -87,24 +87,15 @@ const Settings = () => {
   const [passwordStrength, setPasswordStrength] = useState(0);
 
   // Preferences state
-  const [preferences, setPreferences] = useState<Preferences>({
-    soundEnabled: true,
-    notificationsEnabled: true,
-    animationsEnabled: true,
-    ambientSoundsEnabled: true,
-  });
+  const [preferences, setPreferences] = useUserData<Preferences>(
+    "preferences",
+    { soundEnabled: true, notificationsEnabled: true, animationsEnabled: true, ambientSoundsEnabled: true },
+    "userPreferences",
+  );
   const [savingPreferences, setSavingPreferences] = useState(false);
 
   // Delete account state
   const [deletingAccount, setDeletingAccount] = useState(false);
-
-  // Load preferences from localStorage
-  useEffect(() => {
-    const savedPrefs = localStorage.getItem("userPreferences");
-    if (savedPrefs) {
-      setPreferences(JSON.parse(savedPrefs));
-    }
-  }, []);
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -306,8 +297,6 @@ const Settings = () => {
   const handleSavePreferences = () => {
     setSavingPreferences(true);
     soundManager.playClick();
-
-    localStorage.setItem("userPreferences", JSON.stringify(preferences));
 
     setTimeout(() => {
       setSavingPreferences(false);
