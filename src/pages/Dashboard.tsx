@@ -76,32 +76,18 @@ const Dashboard = () => {
   const [newRole, setNewRole] = useState<'elite_hunter' | 'guild_master' | 'shadow_monarch' | null>(null);
   const [previousLevel, setPreviousLevel] = useState<number | null>(null);
   const [quote] = useState(getDailyQuote());
-  const [streak, setStreak] = useState<StreakData>({ currentStreak: 0, longestStreak: 0, lastCompletionDate: null, todayCompleted: false });
+  const streak: StreakData = {
+    currentStreak: stats?.current_streak ?? 0,
+    longestStreak: stats?.longest_streak ?? 0,
+    lastCompletionDate: null,
+    todayCompleted: false,
+  };
   const prevLevelRef = useRef<number | null>(null);
   const prevRoleRef = useRef<string | null>(null);
 
   const playerLevel = currentLevel;
   const playerExp = currentExp;
   const expToNextLevel = 20;
-
-  // --- Data Loading (unchanged logic) ---
-  useEffect(() => {
-    const savedData = localStorage.getItem("soloLevelingData");
-    if (savedData) {
-      const data = JSON.parse(savedData);
-      if (data.streak) {
-        const loadedStreak = data.streak as StreakData;
-        const today = startOfDay(new Date());
-        const lastCompletion = loadedStreak.lastCompletionDate ? startOfDay(new Date(loadedStreak.lastCompletionDate)) : null;
-        if (lastCompletion) {
-          const daysDiff = differenceInDays(today, lastCompletion);
-          if (daysDiff === 0) setStreak(loadedStreak);
-          else if (daysDiff === 1) setStreak({ ...loadedStreak, todayCompleted: false });
-          else setStreak({ currentStreak: 0, longestStreak: loadedStreak.longestStreak, lastCompletionDate: null, todayCompleted: false });
-        }
-      }
-    }
-  }, []);
 
   useEffect(() => {
     if (authLoading) return;
