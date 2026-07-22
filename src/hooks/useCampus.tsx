@@ -1,20 +1,15 @@
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useToast } from "./use-toast";
+import { useUserData } from "./useUserData";
 
 export const useCampus = () => {
   const { toast } = useToast();
-  const [campus, setCampus] = useState<string | null>(null);
+  const [campus, setCampus] = useUserData<string | null>("campus", null, "userCampus");
   const [locationLoading, setLocationLoading] = useState(false);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("userCampus");
-    if (saved) setCampus(saved);
-  }, []);
 
   const saveCampus = useCallback((name: string) => {
     setCampus(name);
-    localStorage.setItem("userCampus", name);
-  }, []);
+  }, [setCampus]);
 
   const detectLocation = useCallback(async () => {
     if (!navigator.geolocation) {
