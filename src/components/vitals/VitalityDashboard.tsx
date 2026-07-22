@@ -45,16 +45,21 @@ export const VitalityDashboard = () => {
     }
 
     if (nutri) {
-      const n = nutri.nutrition ?? nutri;
-      const proteinScore = Math.min((n.protein / 150) * 40, 40);
-      const calorieScore = n.calories >= 1800 && n.calories <= 2500 ? 30 : 15;
-      const waterScore = Math.min((n.water / 3) * 30, 30);
+      const n = nutri.nutrition ?? nutri ?? {};
+      const protein = Number(n.protein) || 0;
+      const calories = Number(n.calories) || 0;
+      const water = Number(n.water) || 0;
+      const proteinScore = Math.min((protein / 150) * 40, 40);
+      const calorieScore = calories >= 1800 && calories <= 2500 ? 30 : 15;
+      const waterScore = Math.min((water / 3) * 30, 30);
       nutrition = proteinScore + calorieScore + waterScore;
     }
 
     if (body?.current) {
-        const bmiScore = body.current.bmi >= 18.5 && body.current.bmi < 25 ? 30 : 15;
-        const bfScore = body.current.bodyFat >= 10 && body.current.bodyFat <= 25 ? 30 : 15;
+        const bmi = Number(body.current.bmi) || 0;
+        const bodyFat = Number(body.current.bodyFat) || 0;
+        const bmiScore = bmi >= 18.5 && bmi < 25 ? 30 : 15;
+        const bfScore = bodyFat >= 10 && bodyFat <= 25 ? 30 : 15;
         consistency = bmiScore + bfScore + 40;
     }
 
